@@ -1,0 +1,13 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Blocked members{% endblock %}
+{% block content %}
+<div class="narrow swap stack">
+<div class="page-h"><div><h1 class="h1">Blocked members</h1><p class="muted">People you blocked cannot see your profile or posts, message you or invite you.</p></div><a class="btn-line sm" href="{% url 'portal:settings' %}">{% icon "left" 15 %}Settings</a></div>
+<div class="cd pad">{% for b in items %}<div class="row-p">{% if b.blocked.profile.photo %}<img loading="lazy" decoding="async" class="av" src="{{ b.blocked.profile.photo|thumb }}" alt="">{% else %}<span class="av">{{ b.blocked.initials }}</span>{% endif %}
+<span class="pi"><b>{{ b.blocked }}</b><small class="muted">Blocked {{ b.created_at|date:"j M Y" }}</small></span>
+<form method="post" action="{% url 'network:unblock' b.blocked.public_id %}">{% csrf_token %}<button class="btn-line sm" type="submit">Unblock</button></form></div>
+{% empty %}<div class="empty">{% icon "people" 26 1.6 %}<b>Nobody is blocked</b></div>{% endfor %}</div>
+{% include "partials_pages.html" %}
+</div>
+{% endblock %}

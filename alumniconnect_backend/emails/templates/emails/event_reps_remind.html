@@ -1,0 +1,7 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">Please remind your class to register</h1>
+<p style="margin:0 0 10px">Hello {{ name }}, as a class representative, please remind your class to register for {{ event.title }}.</p>
+<p style="margin:0 0 14px">{{ when }}{% if event.place %}, {{ event.place }}{% endif %}.</p>
+<p style="margin:0"><a href="{{ link }}" style="display:inline-block;padding:11px 20px;border-radius:999px;background:#6E1423;color:#fff;text-decoration:none;font-weight:600">Open the event</a></p>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base_management.html" %}
+{% block title %}Members{% endblock %}
+{% block crumb %} / Members{% endblock %}
+{% block heading %}Members{% endblock %}
+{% block content %}
+<div class="cd pad swap" data-list>
+<div class="cd-h">
+<div class="seg" role="tablist" aria-label="Member status">{% for key, label in tabs %}<a role="tab" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&{% endif %}tab={{ key }}" class="{% if tab == key %}on{% endif %}"{% if tab == key %} aria-selected="true"{% endif %}>{{ label }}</a>{% endfor %}</div>
+<div class="acts">
+<a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel" data-download>Export to Excel</a>
+<a class="btn" href="{% url 'dashboard:member_reports' %}">Reports</a>
+<a class="btn" href="{% url 'dashboard:member_invite' %}">Invite</a>
+<a class="btn p" href="{% url 'dashboard:member_add' %}">Add member</a></div>
+</div>
+<form method="get" class="filters" data-filters>
+<input type="hidden" name="tab" value="{{ tab }}">
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Search members" placeholder="Name, email, phone or member ID"></label>
+<select name="school" aria-label="School"><option value="">All schools</option>{% for s in schools %}<option value="{{ s.pk }}"{% if request.GET.school == s.pk|stringformat:"d" %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+<select name="year" aria-label="Class year"><option value="">All years</option>{% for y in years %}<option{% if request.GET.year == y|stringformat:"d" %} selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+<select name="country" aria-label="Country"><option value="">All countries</option>{% for c in countries %}<option{% if request.GET.country == c %} selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+</form>
+<form method="post" action="{% url 'dashboard:member_bulk' %}" data-select>
+{% csrf_token %}<input type="hidden" name="qs" value="{{ request.GET.urlencode }}">
+<div class="sel-bar" hidden data-sel-bar><b><span data-sel-count>0</span> selected</b>
+<button type="submit" name="action" value="activate" class="btn sm">Make active</button>
+<button type="button" class="btn sm" data-show="#bulk-email">Send email</button>
+<button type="submit" name="action" value="suspend" class="btn sm d" data-confirm="Suspend the selected members? They will not be able to sign in.">Suspend</button>{% if request.user.is_superuser %}<button type="submit" name="action" value="delete" class="btn sm d" data-confirm="Delete the selected members for good? Their profiles, posts, messages and files are removed. This cannot be undone.">Delete</button>{% endif %}</div>
+<div class="cd pad" id="bulk-email" hidden style="margin-top:10px"><div class="form"><label class="fld full">Subject{{ email_form.subject }}</label><label class="fld full">Message{{ email_form.body }}</label></div><div class="acts" style="margin-top:10px;justify-content:flex-end"><button type="submit" name="action" value="email" class="btn p">Send to selected</button></div></div>
+<div class="list-body">
+<div class="tw tbl-d"><table class="tbl" style="min-width:860px"><thead><tr><th style="width:28px"><input type="checkbox" class="chk" aria-label="Select all" data-all></th><th>Member</th><th>Member ID</th><th>School and class</th><th>City</th><th>Status</th><th>Joined</th><th></th></tr></thead><tbody>
+{% for p in page %}<tr><td><input type="checkbox" class="chk" name="ids" value="{{ p.pk }}" aria-label="Select {{ p.user }}"></td>
+<td><div class="person"><span class="av t{% cycle '0' '1' '2' %}">{{ p.user.initials }}</span><div><b>{{ p.user }}</b><small>{{ p.user.email }}</small></div></div></td>
+<td class="mono">{{ p.member_id }}</td><td>{{ p.class_label }}</td><td>{{ p.city }}</td>
+<td>{% if p.user.is_active %}<span class="tag g">Active</span>{% else %}<span class="tag b">Suspended</span>{% endif %}</td>
+<td style="color:var(--muted)">{{ p.created_at|date:"j M Y" }}</td>
+<td class="r"><a class="btn sm" href="{% url 'dashboard:member_detail' p.pk %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="8"><div class="empty"><b>No members found</b>Try another search or filter.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for p in page %}<div class="mcard"><div class="l1"><label class="person" style="gap:10px"><input type="checkbox" class="chk" name="ids" value="{{ p.pk }}" aria-label="Select {{ p.user }}"><span><b>{{ p.user }}</b><small>{{ p.member_id }}</small></span></label>{% if p.user.is_active %}<span class="tag g">Active</span>{% else %}<span class="tag b">Suspended</span>{% endif %}</div><div class="l2">{{ p.class_label }}{% if p.city %}. {{ p.city }}{% endif %}</div><a class="btn sm" style="margin-top:10px" href="{% url 'dashboard:member_detail' p.pk %}">Open</a></div>{% empty %}<div class="empty"><b>No members found</b>Try another search or filter.</div>{% endfor %}</div>
+</div>
+</form>
+{% include "partials/pager.html" %}
+</div>
+{% endblock %}

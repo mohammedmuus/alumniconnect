@@ -1,0 +1,21 @@
+{% extends "base_management.html" %}
+{% block title %}Approvals{% endblock %}
+{% block crumb %} / Approvals{% endblock %}
+{% block heading %}Approvals{% endblock %}
+{% block content %}
+<div class="cd pad swap" data-list>
+<div class="cd-h"><div><b>Membership approvals by school</b><div class="sub">New members can only view and like posts until a class representative of their batch or an alumni admin approves them. Open a school to see its classes.</div></div>
+<div class="acts">{% if can_change %}<a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel" data-download>Export everyone waiting</a>{% endif %}</div></div>
+<form method="get" class="filters" data-filters>
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ q }}" aria-label="Search schools" placeholder="School name or code"></label>
+<select name="only" aria-label="Show"><option value="">All schools</option><option value="waiting"{% if only == "waiting" %} selected{% endif %}>Only schools with members waiting</option></select>
+</form>
+<div class="list-body">
+<div class="tw tbl-d"><table class="tbl" style="min-width:640px"><thead><tr><th>School</th><th>Code</th><th>Waiting</th><th>Members</th><th>Class representatives</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td><b>{{ r.school.name }}</b></td><td class="mono">{{ r.school.code }}</td><td>{% if r.waiting %}<span class="tag w">{{ r.waiting }} waiting</span>{% else %}<span class="tag g">None</span>{% endif %}</td><td>{{ r.total }}</td><td>{{ r.reps }}</td><td class="r"><a class="btn sm" href="{% url 'dashboard:approval_school' r.school.pk %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty"><b>No schools found</b>Try another search.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for r in rows %}<a class="mcard" href="{% url 'dashboard:approval_school' r.school.pk %}"><div class="l1"><b>{{ r.school.name }}</b>{% if r.waiting %}<span class="tag w">{{ r.waiting }} waiting</span>{% else %}<span class="tag g">None waiting</span>{% endif %}</div><div class="l2">{{ r.total }} members. {{ r.reps }} class representatives.</div></a>{% empty %}<div class="empty"><b>No schools found</b>Try another search.</div>{% endfor %}</div>
+</div>
+</div>
+{% endblock %}

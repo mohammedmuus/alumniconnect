@@ -1,0 +1,7 @@
+{% load ui %}<aside class="cd chat-list">
+<nav class="chat-tabs" aria-label="Chats and groups"><a href="{% url 'messaging:inbox' %}"{% if tab == "chats" %} class="on" aria-current="page"{% endif %}>Chats</a><a href="{% url 'messaging:inbox' %}?tab=classmates"{% if tab == "classmates" %} class="on" aria-current="page"{% endif %}>Classmates</a><a href="{% url 'messaging:inbox' %}?tab=connections"{% if tab == "connections" %} class="on" aria-current="page"{% endif %}>Groups</a></nav>
+<label class="field-search">{% icon "search" 16 %}<span class="sr">Search</span><input type="search" placeholder="{% if tab == 'chats' %}Search messages{% else %}Search groups{% endif %}" maxlength="80" data-conv-search></label>
+{% if tab != "chats" %}<a class="btn-line sm new-group" href="{% url 'messaging:group_create' %}?kind={{ tab }}">{% icon "plus" 15 %}New {% if tab == "classmates" %}classmates {% endif %}group</a>{% endif %}
+<div class="convs" data-convs data-url="{% url 'messaging:list' %}" data-tab="{{ tab }}" data-active="{% if other %}{{ other.public_id }}{% elif group %}{{ group.public_id }}{% endif %}">{% if tab == "chats" %}{% include "conversation_list.html" with first=True %}{% else %}{% include "group_list.html" with first=True %}{% endif %}</div>
+<button type="button" class="btn-line sm conv-more" data-conv-more{% if not more %} hidden{% endif %}>Show more</button>
+</aside>

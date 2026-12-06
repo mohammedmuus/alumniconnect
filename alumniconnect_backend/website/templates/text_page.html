@@ -1,0 +1,8 @@
+{% extends "base_site.html" %}
+{% block title %}{{ title }} | {{ site.site_name }}{% endblock %}
+{% block content %}
+<section class="page"><div class="wrap" style="max-width:880px"><article class="panel">
+<h1 style="font-size:40px">{{ title }}</h1>
+<div class="prose" style="margin-top:18px">{% if text %}{{ text|linebreaks }}{% else %}<p>This page is being prepared. For questions write to <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>{% endif %}</div>
+</article></div></section>
+{% endblock %}

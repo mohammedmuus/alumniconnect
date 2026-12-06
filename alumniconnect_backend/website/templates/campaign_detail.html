@@ -1,0 +1,74 @@
+{% extends "base_site.html" %}
+{% load ui humanize %}
+{% block title %}{{ campaign.title }} | {{ site.site_name }}{% endblock %}
+{% block description %}{{ campaign.summary }}{% endblock %}
+{% block og_title %}{{ campaign.title }}{% endblock %}
+{% block og_image %}{% if campaign.cover %}{{ site_url }}{{ campaign.cover.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block content %}
+<section class="page"><div class="wrap">
+<div class="crumbs"><a href="{% url 'website:home' %}">Home</a> / <a href="{% url 'website:home' %}#giving">Giving</a></div>
+<div class="detail">
+<article class="panel">
+{% if campaign.cover %}<img class="cover" src="{{ campaign.cover.url }}" alt="">{% endif %}
+<h1>{{ campaign.title }}</h1>
+<p style="font-size:17px;color:var(--text2)">{{ campaign.summary }}</p>
+<div class="prog-l" style="margin-top:18px"><span>{{ campaign.raised|tsh }} given</span><span>Goal {{ campaign.goal|tsh }}</span></div>
+<div class="prog"><i data-w="{{ campaign.percent }}"></i></div>
+<div class="stats">{% if campaign.impact_label and campaign.impact_value is not None %}<div><b>{{ campaign.impact_value|intcomma }}</b><small>{{ campaign.impact_label }}</small></div>{% endif %}<div><b>{{ campaign.givers|intcomma }}</b><small>People giving</small></div><div><b>{{ campaign.percent }}%</b><small>Of the goal</small></div></div>
+{% if campaign.description %}<div class="prose" style="margin-top:22px">{{ campaign.description|linebreaks }}</div>{% endif %}
+</article>
+<aside class="panel" id="give">
+{% if campaign.is_complete %}
+<h2 style="font-size:28px">Goal reached</h2><p>Thank you to everyone who gave to this campaign.</p>
+{% else %}
+<h2 style="font-size:28px">Give</h2>
+<div class="give-tabs" role="tablist"><a role="tab" href="?way=give#give" class="{% if mode == 'give' %}on{% endif %}" aria-selected="{% if mode == 'give' %}true{% else %}false{% endif %}">Give now</a><a role="tab" href="?way=pledge#give" class="{% if mode == 'pledge' %}on{% endif %}" aria-selected="{% if mode == 'pledge' %}true{% else %}false{% endif %}">Pledge now, pay later</a></div>
+{% if mode == "pledge" %}
+<form method="post" class="form" style="margin-top:14px" data-busy novalidate>
+{% csrf_token %}<input type="hidden" name="way" value="pledge">
+{% if pledge_form.non_field_errors %}<div class="note bad">{{ pledge_form.non_field_errors.0 }}</div>{% endif %}
+<div class="amounts" data-amounts><button type="button" data-v="20000">20,000</button><button type="button" data-v="50000">50,000</button><button type="button" data-v="100000">100,000</button><button type="button" data-v="500000">500,000</button></div>
+<label>Amount in TSh<input type="number" name="amount" min="1000" step="500" required value="{{ pledge_form.amount.value|default:'' }}" inputmode="numeric">{% for e in pledge_form.amount.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label>Your name<input type="text" name="name" maxlength="120" required autocomplete="name" value="{{ pledge_form.name.value|default:'' }}">{% for e in pledge_form.name.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label>Email<input type="email" name="email" maxlength="254" required autocomplete="email" value="{{ pledge_form.email.value|default:'' }}">{% for e in pledge_form.email.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label>Phone<input type="tel" name="phone" maxlength="20" autocomplete="tel" placeholder="0712 345 678" value="{{ pledge_form.phone.value|default:'' }}">{% for e in pledge_form.phone.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<fieldset class="ways"><legend>How will you pay?</legend>
+<label class="way"><input type="radio" name="channel" value="office"{% if pledge_form.channel.value == "office" %} checked{% endif %} required><span><b>In person at the alumni office</b><small>We email you a pledge ID to bring with you.</small></span></label>
+<label class="way"><input type="radio" name="channel" value="transfer"{% if pledge_form.channel.value == "transfer" %} checked{% endif %}><span><b>Bank transfer or mobile money</b><small>We email you our bank details and numbers.</small></span></label>
+{% for e in pledge_form.channel.errors %}<span class="err">{{ e }}</span>{% endfor %}</fieldset>
+<label class="check"><input type="checkbox" name="anonymous"{% if pledge_form.anonymous.value %} checked{% endif %}>Do not show my name</label>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="nickname" tabindex="-1" autocomplete="off"></label></div>
+<input type="hidden" name="stamp" value="{{ stamp }}">
+<button class="btn maroon" type="submit" style="justify-content:center">Make my pledge</button>
+</form>
+{% elif not available %}
+<p style="margin-top:14px">Online giving opens soon. You can <a href="?way=pledge#give">pledge now and pay later</a>, or contact us at <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+{% else %}
+<form method="post" class="form" style="margin-top:14px" data-busy>
+{% csrf_token %}<input type="hidden" name="way" value="give">
+{% if form.non_field_errors %}<div class="note bad">{{ form.non_field_errors.0 }}</div>{% endif %}
+<div class="amounts" data-amounts><button type="button" data-v="10000">10,000</button><button type="button" data-v="20000">20,000</button><button type="button" data-v="50000">50,000</button><button type="button" data-v="100000">100,000</button></div>
+<label>Amount in TSh<input type="number" name="amount" min="1000" step="500" required value="{{ form.amount.value|default:'' }}" inputmode="numeric">{% for e in form.amount.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label>Your name<input type="text" name="name" maxlength="120" required autocomplete="name" value="{{ form.name.value|default:'' }}">{% for e in form.name.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label>Email for your receipt<input type="email" name="email" maxlength="254" autocomplete="email" value="{{ form.email.value|default:'' }}">{% for e in form.email.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+{% if selcom_on and mobile_on %}<fieldset class="ways" data-pay-by><legend>How will you pay?</legend>
+<label class="way"><input type="radio" name="pay_by" value="mobile"{% if form.pay_by.value != "selcom" %} checked{% endif %}><span><b>Mobile money prompt</b><small>Approve the payment on your phone.</small></span></label>
+<label class="way"><input type="radio" name="pay_by" value="selcom"{% if form.pay_by.value == "selcom" %} checked{% endif %}><span><b>Card or mobile money</b><small>Pay on Selcom's secure page.</small></span></label>
+</fieldset>{% elif selcom_on %}<input type="hidden" name="pay_by" value="selcom">{% endif %}
+{% for e in form.pay_by.errors %}<span class="err">{{ e }}</span>{% endfor %}
+<div class="row2">
+{% if mobile_on %}<label data-network>Network<select name="provider">{% for v, l in form.fields.provider.choices %}<option value="{{ v }}"{% if form.provider.value == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% for e in form.provider.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>{% endif %}
+<label>Phone that will pay<input type="tel" name="phone" maxlength="20" required autocomplete="tel" placeholder="0712 345 678" value="{{ form.phone.value|default:'' }}">{% for e in form.phone.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+</div>
+<label class="check"><input type="checkbox" name="anonymous"{% if form.anonymous.value %} checked{% endif %}>Do not show my name</label>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="nickname" tabindex="-1" autocomplete="off"></label></div>
+<input type="hidden" name="stamp" value="{{ stamp }}">
+<button class="btn maroon" type="submit" style="justify-content:center">Give now</button>
+<p style="font-size:12.5px;color:var(--muted);margin:0" data-pay-note>{% if mobile_on %}You will get a prompt on your phone to approve the payment.{% else %}You will pay on Selcom's secure page, then come back here.{% endif %}</p>
+</form>
+{% endif %}
+{% endif %}
+</aside>
+</div>
+</div></section>
+{% endblock %}

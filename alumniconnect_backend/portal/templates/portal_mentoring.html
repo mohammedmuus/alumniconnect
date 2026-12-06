@@ -1,0 +1,26 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Mentoring{% endblock %}
+{% block content %}
+<div class="swap">
+{% include "portal_mentoring_tabs.html" %}
+<form class="filters top" method="get" action="{% url 'portal:mentoring' %}">
+<label class="field-search grow">{% icon "search" 16 %}<span class="sr">Search mentors</span><input type="search" name="q" value="{{ q }}" placeholder="Search by name or what you need help with" maxlength="80"></label>
+<nav class="chiprow" aria-label="Topics"><a class="chip-a{% if not topic %} on{% endif %}" href="?{% if q %}q={{ q|urlencode }}{% endif %}">All</a>{% for t in topics %}<a class="chip-a{% if t == topic %} on{% endif %}" href="?topic={{ t|urlencode }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ t }}</a>{% endfor %}</nav>
+</form>
+{% if offers %}<div class="mgrid">{% for o in offers %}{% with p=o.mentor.profile %}<div class="cd mcard{% if focus == o.mentor.public_id|stringformat:'s' %} focus{% endif %}">
+<a class="person" href="{% url 'portal:member' o.mentor.public_id %}">{% if p.photo %}<img class="av" src="{{ p.photo|thumb }}" alt="" loading="lazy">{% else %}<span class="av t1">{{ o.mentor.initials }}</span>{% endif %}<span class="pi"><b>{{ o.mentor }}</b><small class="wrap2">{{ p.class_label }}{% if p.headline %}. {{ p.headline }}{% endif %}{% if p.city %}, {{ p.city }}{% endif %}</small></span></a>
+<p>{{ o.about }}</p>
+<div class="chips">{% for t in o.topic_list|slice:":3" %}<span class="tag brass">{{ t }}</span>{% endfor %}</div>
+<div class="mcard-f"><small class="teal-t">{% if o.available %}Free {{ o.available }}{% else %}{{ o.get_mode_display }}{% endif %}</small><span class="mcard-sh"><a class="sq sm" href="{% url 'messaging:share' %}?kind=mentor&id={{ o.mentor.public_id }}" aria-label="Send in a chat" title="Send in a chat">{% icon "send" 15 %}</a><button class="sq sm" type="button" data-share-out="{% url 'portal:member' o.mentor.public_id %}" data-share-title="{{ o.mentor }}" aria-label="Share link" title="Share link">{% icon "share" 15 %}</button></span>{% if o.asked %}<span class="tag teal">Requested</span>{% else %}<button class="btn-main xs" type="button" data-open="ask-{{ o.pk }}"{% if focus == o.mentor.public_id|stringformat:'s' %} data-autoopen{% endif %}>Request</button>{% endif %}</div>
+</div>
+{% if not o.asked %}<div class="cmodal" data-modal="ask-{{ o.pk }}" hidden><form class="cbox sm-box" method="post" action="{% url 'portal:mentor_ask' o.mentor.public_id %}" role="dialog" aria-modal="true" aria-labelledby="ask-h-{{ o.pk }}">{% csrf_token %}
+<div class="cbox-h"><b id="ask-h-{{ o.pk }}">Ask {{ o.mentor.first_name }} for mentoring</b><button type="button" class="xbtn" data-close aria-label="Close">{% icon "x" 16 2.4 %}</button></div>
+<div class="cbox-b stack">{% if o.topic_list %}<label class="fld">Topic<select name="topic">{% for t in o.topic_list %}<option>{{ t }}</option>{% endfor %}</select></label>{% endif %}
+<label class="fld">Message<textarea name="message" rows="4" maxlength="800" required placeholder="Say who you are and what you need help with"></textarea></label></div>
+<div class="cbox-f"><span class="grow"></span><button class="btn-line sm" type="button" data-close>Cancel</button><button class="btn-main sm" type="submit">Send request</button></div>
+</form></div>{% endif %}
+{% endwith %}{% endfor %}</div>{% include "partials_pages.html" %}
+{% else %}<div class="cd empty">{% icon "star" 28 1.6 %}<b>No mentors found</b><p class="muted">{% if q or topic %}Try another word or topic.{% else %}Members who offer mentoring will show here.{% endif %}</p></div>{% endif %}
+</div>
+{% endblock %}

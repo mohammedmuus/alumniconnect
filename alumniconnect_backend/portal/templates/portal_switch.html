@@ -1,0 +1,10 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="narrow swap">
+{% if tabs %}{% include "portal_mentoring_tabs.html" %}{% endif %}
+<div class="cd pad empty big">{% if what == "jobs" %}{% icon "briefcase" 34 1.5 %}{% else %}{% icon "star" 34 1.5 %}{% endif %}<b>{{ title }}</b><p class="muted">{{ text }}</p>
+<form method="post" action="{% url 'portal:switch_on' what %}">{% csrf_token %}<button class="btn-main" type="submit">Turn on</button></form></div>
+</div>
+{% endblock %}

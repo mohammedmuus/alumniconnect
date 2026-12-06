@@ -1,0 +1,26 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<div class="swap stack">
+<a class="back" href="{% url 'eventdesk:home' %}">{% icon "left" 16 %}Event management</a>
+<div class="page-h"><div><em class="kind {{ event.event_type.colour }}">{{ event.event_type }}</em><h1 class="h2">{{ event.title }}</h1><p class="muted" style="margin:2px 0 0">{{ event.starts_at|date:"l j F Y, H:i" }}. {{ event.place }}. {{ event.get_status_display }}</p></div>
+<div class="head-acts"><a class="btn-line sm" href="{% url 'portal:event' event.slug %}">Open event</a>{% if event.status != "cancelled" and event.created_by_id == request.user.pk %}<a class="btn-line sm" href="{% url 'portal:event_edit' event.slug %}">{% icon "edit" 15 %}Edit</a>{% endif %}</div></div>
+<div class="kpis"><div class="cd kpi"><small>Registrations</small><b>{{ s.regs }}</b></div><div class="cd kpi"><small>People</small><b>{{ s.people }}{% if event.capacity %}<i> of {{ event.capacity }}</i>{% endif %}</b>{% if s.fill is not None %}<span class="bar"><span style="width:{{ s.fill }}%"></span></span>{% endif %}</div>
+{% if event.is_paid %}<div class="cd kpi"><small>Paid</small><b>{{ s.paid|tsh }}</b><span class="bar"><span style="width:{{ s.collected_pct }}%"></span></span><i>{{ s.paid_n }} paid, {{ s.collected_pct }}% of {{ s.expected|tsh }}</i></div><div class="cd kpi"><small>Waiting for payment</small><b>{{ s.owed|tsh }}</b><i>{{ s.owed_n }} waiting{% if s.failed_n %}, {{ s.failed_n }} failed{% endif %}</i></div>
+{% else %}<div class="cd kpi"><small>Entry</small><b>No fee</b></div><div class="cd kpi"><small>Places left</small><b>{% if event.places_left is None %}No limit{% else %}{{ event.places_left }}{% endif %}</b></div>{% endif %}</div>
+<div class="two-eq top">
+<div class="cd pad"><b class="cd-t">Reports</b>
+<div class="row"><span class="pi"><b>Registrations</b><small>Names, contacts, places and tickets</small></span><span class="acts"><a class="btn-line xs" href="{% url 'eventdesk:people_export' event.slug 'pdf' %}" data-download>PDF</a><a class="btn-line xs" href="{% url 'eventdesk:people_export' event.slug 'excel' %}" data-download>Excel</a></span></div>
+{% if event.is_paid %}<div class="row"><span class="pi"><b>Payments</b><small>Amounts, payment state and references</small></span><span class="acts"><a class="btn-line xs" href="{% url 'eventdesk:payments_export' event.slug 'pdf' %}" data-download>PDF</a><a class="btn-line xs" href="{% url 'eventdesk:payments_export' event.slug 'excel' %}" data-download>Excel</a></span></div>{% endif %}</div>
+<div class="cd pad"><div class="cd-h"><b>By status</b>{% if event.created_by_id == request.user.pk %}<a class="linkbtn small" href="{% url 'portal:event_people' event.slug %}">Update people</a>{% endif %}</div>
+{% for st in s.by_status %}<div class="row"><span class="pi"><b>{{ st.status }}</b></span><span class="tag">{{ st.people }} {% if st.people == 1 %}person{% else %}people{% endif %}</span></div>{% empty %}<p class="muted small">No registrations yet.</p>{% endfor %}</div>
+</div>
+<div class="cd pad">
+<form method="get" class="filters dfil"><label class="sr" for="dq">Search</label><input id="dq" type="search" name="q" value="{{ q }}" placeholder="Name, member ID, phone or ticket">{% if event.is_paid %}<label class="sel"><span class="sr">Payment</span><select name="pay" data-autosubmit><option value="">All payments</option><option value="paid"{% if pay == "paid" %} selected{% endif %}>Paid</option><option value="pending"{% if pay == "pending" %} selected{% endif %}>Waiting</option><option value="failed"{% if pay == "failed" %} selected{% endif %}>Failed</option></select></label>{% endif %}<button class="btn-line xs" type="submit">Search</button></form>
+<div class="scroll-list tall">{% for r in rows %}<div class="row"><span class="pi"><b>{{ r.name }}</b><small>{{ r.member_id|default:"Guest" }}. {{ r.people }} place{{ r.people|pluralize }}. Ticket {{ r.ticket_code }}. {{ r.created_at|date:"j M, H:i" }}</small></span>{% if event.is_paid %}<span class="tag{% if r.payment_status == 'paid' %} teal{% endif %}">{{ r.amount|tsh }}, {% if r.payment_status == "paid" %}paid{% elif r.payment_status == "failed" %}failed{% else %}waiting{% endif %}</span>{% else %}<span class="tag">{{ r.status }}</span>{% endif %}</div>
+{% empty %}<p class="muted small">{% if q or pay %}No one matches.{% else %}People who register show here.{% endif %}</p>{% endfor %}</div>
+{% include "partials_pages.html" %}
+</div>
+</div>
+{% endblock %}

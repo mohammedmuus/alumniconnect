@@ -1,0 +1,20 @@
+{% load static ui %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>{% block title %}Sign in{% endblock %} | {{ site.site_name }}</title>
+<link rel="icon" href="{% static 'img/favicon-32.png' %}" type="image/png">
+<link rel="stylesheet" href="{% asset 'css/management.css' %}">
+</head>
+<body>
+<div class="loadbar" id="loadbar" aria-hidden="true"></div>
+<div class="toasts" id="toasts" aria-live="polite">{% for m in messages %}<div class="toast {% if m.tags == 'error' %}bad{% else %}ok{% endif %}" role="status"><span>{{ m }}</span><button type="button" aria-label="Close">&#215;</button></div>{% endfor %}</div>
+<main class="auth"><div class="auth-card">
+<div class="brand">{% logo_mark "dark" %}<em style="font-style:normal">Alumni<span>Connect</span></em></div>
+{% block content %}{% endblock %}
+</div></main>
+<script src="{% asset 'js/management.js' %}" defer></script>
+</body>
+</html>

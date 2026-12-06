@@ -1,0 +1,35 @@
+{% extends "base_site.html" %}
+{% load ui humanize %}
+{% block title %}{{ event.title }} | {{ site.site_name }}{% endblock %}
+{% block description %}{{ event.description|striptags|truncatechars:155|default:event.title }}{% endblock %}
+{% block og_title %}{{ event.title }}{% endblock %}
+{% block og_image %}{% if event.cover %}{{ site_url }}{{ event.cover.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block content %}
+<section class="page"><div class="wrap">
+<div class="crumbs"><a href="{% url 'website:home' %}">Home</a> / <a href="{% url 'website:home' %}#events">Events</a></div>
+<div class="detail">
+<article class="panel">
+{% if event.cover %}<img class="cover" src="{{ event.cover.url }}" alt="">{% endif %}
+<div class="field" style="margin:0 0 8px">{{ event.event_type.name }}</div>
+<h1>{{ event.title }}</h1>
+<div class="prose" style="margin-top:18px">{{ event.description|linebreaks }}</div>
+</article>
+<aside class="panel">
+<div class="facts">
+<div>{% icon "calendar" 18 %}<span><b>{{ event.starts_at|date:"l j F Y" }}</b><br>{{ event.starts_at|time:"g:i A" }}{% if event.ends_at %} to {{ event.ends_at|time:"g:i A" }}{% endif %}</span></div>
+<div>{% icon "pin" 18 %}<span>{{ event.place }}{% if event.online_link %}<br><a href="{{ event.online_link }}" rel="noopener" target="_blank">Online link</a>{% endif %}</span></div>
+<div>{% icon "cash" 18 %}<span>{% if event.is_paid %}<b>{{ event.fee|tsh }}</b> per person{% if event.payment_mode == "organiser" %}<br>Paid to the organiser{% endif %}{% else %}Free{% endif %}</span></div>
+{% if event.places_left is not None %}<div>{% icon "ticket" 18 %}<span>{% if event.places_left %}{{ event.places_left|intcomma }} places left{% else %}Full{% endif %}</span></div>{% endif %}
+</div>
+{% if event.is_upcoming and event.registration_open and event.places_left != 0 %}
+<a class="btn maroon" style="width:100%;justify-content:center;margin-top:20px" href="/portal/?next=/portal/events/{{ event.slug }}/">Register</a>
+<p style="font-size:13px;color:var(--muted);margin:10px 0 0;text-align:center">Sign in or join to register.</p>
+{% elif not event.is_upcoming %}
+<div class="note" style="margin-top:18px">This event has ended.</div>
+{% else %}
+<div class="note" style="margin-top:18px">Registration is closed.</div>
+{% endif %}
+</aside>
+</div>
+</div></section>
+{% endblock %}

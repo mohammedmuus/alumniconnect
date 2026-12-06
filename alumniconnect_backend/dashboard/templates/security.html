@@ -1,0 +1,23 @@
+{% extends "base_management.html" %}
+{% block title %}Security{% endblock %}
+{% block crumb %} / Security{% endblock %}
+{% block heading %}Security{% endblock %}
+{% block content %}
+<div class="g2 swap">
+<div class="stack">
+<form method="post" class="cd pad" novalidate data-guard>{% csrf_token %}<input type="hidden" name="what" value="settings">
+<div class="cd-h"><b>Sign in rules</b><button class="btn p" type="submit">Save</button></div>
+<div class="form" style="margin-top:12px">{% for f in form %}{% include "partials/fld.html" %}{% endfor %}</div>
+<div class="note" style="margin-top:12px">The management address is hidden from search engines and is not listed in robots.txt.</div>
+</form>
+<div class="cd pad"><b>Staff signed in now</b>
+{% for s in sessions %}<div class="row" style="flex-wrap:wrap"><span style="flex:1 1 200px;min-width:0"><b style="display:block">{{ s.user }}</b><small style="color:var(--grey)">{{ s.device }}. {{ s.ip|default:"" }}. Since {{ s.started_at|date:"j M H:i" }}</small></span>{% if s.session_key == current %}<span class="tag g">This device</span>{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="what" value="signout"><input type="hidden" name="id" value="{{ s.pk }}"><button class="btn sm d" data-confirm="Sign out {{ s.user }} on this device?">Sign out</button></form>{% endif %}</div>{% empty %}<div class="sub" style="margin-top:6px">Nobody is signed in.</div>{% endfor %}</div>
+{% if user.is_superuser %}<div class="cd pad"><div class="cd-h"><div><b>Full backup</b><div class="sub">{% if last_backup %}Last made {{ last_backup.created_at|date:"j M Y H:i" }}{% if last_backup.made_by %} by {{ last_backup.made_by }}{% endif %}{% else %}No backup made from here yet{% endif %}</div></div>
+<a class="btn p" href="{% url 'dashboard:backups' %}">Backups</a></div></div>{% endif %}
+</div>
+<div class="cd pad"><b>Blocked addresses</b>
+<form method="post" class="form" style="margin-top:12px" novalidate>{% csrf_token %}<input type="hidden" name="what" value="block">{% for f in block_form %}{% include "partials/fld.html" %}{% endfor %}<div class="full" style="display:flex;justify-content:flex-end"><button class="btn" type="submit">Block address</button></div></form>
+{% for x in blocked %}<div class="row"><span style="flex:1"><span class="mono" style="font-family:ui-monospace,monospace">{{ x.ip }}</span><small style="display:block;color:var(--grey)">{{ x.reason }}. {{ x.created_at|date:"j M Y" }}</small></span><form method="post">{% csrf_token %}<input type="hidden" name="what" value="unblock"><input type="hidden" name="id" value="{{ x.pk }}"><button class="btn sm">Unblock</button></form></div>{% empty %}<div class="sub" style="margin-top:10px">No blocked addresses.</div>{% endfor %}
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "portal_auth_base.html" %}
+{% block title %}{% if mode == "join" %}Join{% else %}Sign in{% endif %}{% endblock %}
+{% block content %}
+<div class="tabs2" role="tablist" aria-label="Account" data-tabs data-mode="{{ mode }}">
+<a role="tab" href="{% url 'portal:signin' %}" data-tab="in" aria-selected="{% if mode == 'in' %}true{% else %}false{% endif %}">Sign in</a>
+<a role="tab" href="{% url 'portal:join' %}" data-tab="join" aria-selected="{% if mode == 'join' %}true{% else %}false{% endif %}">Join</a>
+<span class="tabs2-bar" aria-hidden="true"></span>
+</div>
+
+<section class="swap" data-panel="in"{% if mode != "in" %} hidden{% endif %}>
+<h2>Sign in</h2>
+<p class="lead">Use the email or phone number on your account.</p>
+<form method="post" action="{% url 'portal:signin' %}" class="stack" novalidate data-signin>
+{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+<div class="seg2" role="radiogroup" aria-label="How to sign in">
+<label><input type="radio" name="method" value="password"{% if form.method.value != "code" %} checked{% endif %}><span>Password</span></label>
+<label><input type="radio" name="method" value="code"{% if form.method.value == "code" %} checked{% endif %}><span>One time code</span></label>
+</div>
+{% if form.non_field_errors %}<div class="errbox" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+<label class="fld">Email or phone<input type="text" name="identifier" autocomplete="username" placeholder="name@example.com" value="{{ form.identifier.value|default:'' }}" required>{% for e in form.identifier.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<div class="fld" data-pw-block>
+<span class="fld-row"><label for="pw">Password</label><a href="{% url 'portal:forgot' %}">Forgot password?</a></span>
+<span class="pw"><input id="pw" type="password" name="password" autocomplete="current-password" placeholder="Your password"><button type="button" data-show-pw aria-label="Show or hide password">Show</button></span>
+{% for e in form.password.errors %}<span class="err">{{ e }}</span>{% endfor %}
+</div>
+<p class="hint" data-code-note hidden>We send a six digit code to your email. It works for ten minutes.</p>
+<label class="check"><input type="checkbox" name="remember"{% if form.remember.value %} checked{% endif %}>Remember me</label>
+<button class="btn-main" type="submit" data-in-btn>Sign in</button>
+</form>
+<p class="switch-line">New here? <a href="{% url 'portal:join' %}" data-go="join">Join the network</a></p>
+</section>
+
+<section class="swap" data-panel="join"{% if mode != "join" %} hidden{% endif %}>
+<div class="join-h"><h2>Join</h2><span>Step <b data-step-no>{{ step }}</b> of 3</span></div>
+<div class="steps" data-steps aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="steps-l" aria-hidden="true"><span>About you</span><span>Your school</span><span>Work and city</span></div>
+<form method="post" action="{% url 'portal:join' %}" enctype="multipart/form-data" novalidate data-join data-step="{{ step }}">
+{% csrf_token %}
+{% if join.non_field_errors %}<div class="errbox" role="alert">{{ join.non_field_errors.0 }}</div>{% endif %}
+<div class="stack swap" data-jstep="1">
+<label class="photo-pick"><span class="photo-ring" data-photo-preview><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></span><span><b>Add a profile photo</b><small>JPG or PNG, up to 5 MB</small>{% for e in join.photo.errors %}<span class="err">{{ e }}</span>{% endfor %}</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr"></label>
+<div class="row2"><label class="fld">First name<input type="text" name="first_name" autocomplete="given-name" maxlength="60" value="{{ join.first_name.value|default:'' }}" required>{% for e in join.first_name.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label class="fld">Last name<input type="text" name="last_name" autocomplete="family-name" maxlength="60" value="{{ join.last_name.value|default:'' }}" required>{% for e in join.last_name.errors %}<span class="err">{{ e }}</span>{% endfor %}</label></div>
+<label class="fld">Email<input type="email" name="email" autocomplete="email" placeholder="name@example.com" value="{{ join.email.value|default:'' }}" required>{% for e in join.email.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label class="fld">Phone<input type="tel" name="phone" autocomplete="tel" placeholder="0712 345 678" value="{{ join.phone.value|default:'' }}">{% for e in join.phone.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label class="fld">Password<span class="pw"><input type="password" name="password" autocomplete="new-password" placeholder="At least 10 characters" required><button type="button" data-show-pw aria-label="Show or hide password">Show</button></span>{% for e in join.password.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+</div>
+<div class="stack swap" data-jstep="2" hidden>
+<p class="hint">Choose N/A if you did not finish that level at one of our schools.</p>
+<div class="row2"><label class="fld">Form 4 / Year 10 school{{ join.olevel_school }}{% for e in join.olevel_school.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label class="fld">Form 4 / Year 10, year finished{{ join.olevel_year }}{% for e in join.olevel_year.errors %}<span class="err">{{ e }}</span>{% endfor %}</label></div>
+<div class="row2"><label class="fld">A-level / Year 12-13 school{{ join.alevel_school }}{% for e in join.alevel_school.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label class="fld">A-level / Year 12-13, year finished{{ join.alevel_year }}{% for e in join.alevel_year.errors %}<span class="err">{{ e }}</span>{% endfor %}</label></div>
+</div>
+<div class="stack swap" data-jstep="3" hidden>
+<div class="row2"><label class="fld">Workplace<input type="text" name="workplace" maxlength="120" placeholder="Optional" value="{{ join.workplace.value|default:'' }}"></label>
+<label class="fld">Job title<input type="text" name="headline" maxlength="120" placeholder="Optional" value="{{ join.headline.value|default:'' }}"></label></div>
+<label class="fld">Field of work{{ join.field }}</label>
+<div class="row2"><label class="fld">Country<input type="text" name="country" maxlength="80" value="{{ join.country.value|default:'Tanzania' }}" required></label>
+<label class="fld">City<input type="text" name="city" maxlength="80" placeholder="Dar es Salaam" value="{{ join.city.value|default:'' }}"></label></div>
+<fieldset class="opts"><legend>On Alumni Connect</legend>
+<label class="opt"><input type="checkbox" name="posts_jobs"{% if join.posts_jobs.value %} checked{% endif %}><span>I will post jobs</span></label>
+<label class="opt"><input type="checkbox" name="mentors"{% if join.mentors.value %} checked{% endif %}><span>I will mentor</span></label>
+</fieldset>
+<p class="hint">You can change these any time in your profile.</p>
+<label class="check"><input type="checkbox" name="terms"{% if join.terms.value %} checked{% endif %}>I agree to the <a href="{% url 'website:terms' %}" target="_blank">terms</a> and <a href="{% url 'website:privacy' %}" target="_blank">privacy policy</a></label>
+{% for e in join.terms.errors %}<span class="err">{{ e }}</span>{% endfor %}
+</div>
+<div class="hp" aria-hidden="true"><input type="text" name="nickname" tabindex="-1" autocomplete="off"></div>
+<div class="join-nav"><button type="button" class="btn-line" data-back hidden>Back</button><button type="button" class="btn-main" data-next>Continue</button><button type="submit" class="btn-main" data-create hidden>Create account</button></div>
+</form>
+<p class="switch-line">Already a member? <a href="{% url 'portal:signin' %}" data-go="in">Sign in</a></p>
+</section>
+{% endblock %}

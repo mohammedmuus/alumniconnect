@@ -1,0 +1,7 @@
+from django.apps import AppConfig
+
+
+class TastesConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "tastes"
+    verbose_name = "Interests and feed tastes"

@@ -1,0 +1,36 @@
+{% extends "base_management.html" %}
+{% block title %}{{ school.code }} {{ year }} {{ level_label }}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:approvals' %}">Approvals</a> / <a href="{% url 'dashboard:approval_school' school.pk %}">{{ school.code }}</a> / {{ year }}{% endblock %}
+{% block heading %}{{ school.name }}, {{ year }}, {{ level_label }}{% endblock %}
+{% block content %}
+<div class="cd pad swap" style="margin-bottom:14px"><b>Class representatives</b>
+{% if reps %}<div class="rep-chips">{% for r in reps %}<a class="tag g" href="{% url 'dashboard:member_detail' r.pk %}">{{ r.user.get_full_name }}</a>{% endfor %}</div>{% else %}<p class="sub" style="margin-top:6px">None yet. Tick members below and choose Make class representative. New members of this batch are then sent to them to approve.</p>{% endif %}</div>
+<div class="cd pad swap" data-list>
+<div class="cd-h">
+<div class="seg" role="tablist" aria-label="Approval status">{% for key, label in statuses %}<a role="tab" href="?{% if q %}q={{ q|urlencode }}&{% endif %}status={{ key }}" class="{% if status == key %}on{% endif %}"{% if status == key %} aria-selected="true"{% endif %}>{{ label }}</a>{% endfor %}</div>
+<div class="acts"><a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel" data-download>Export to Excel</a></div>
+</div>
+<form method="get" class="filters" data-filters><input type="hidden" name="status" value="{{ status }}">
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ q }}" aria-label="Search members" placeholder="Name, email, phone or member ID"></label>
+</form>
+<form method="post" action="{% url 'dashboard:approval_action' school.pk year level %}" data-select>{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+<div class="sel-bar" hidden data-sel-bar><b><span data-sel-count>0</span> selected</b>
+<button type="submit" name="action" value="approve" class="btn sm p">Approve</button>
+<button type="submit" name="action" value="rep_on" class="btn sm">Make class representative</button>
+<button type="submit" name="action" value="rep_off" class="btn sm">Remove as representative</button></div>
+<div class="list-body">
+<div class="tw tbl-d"><table class="tbl" style="min-width:820px"><thead><tr><th style="width:28px"><input type="checkbox" class="chk" aria-label="Select all" data-all></th><th>Member</th><th>Member ID</th><th>Phone</th><th>Status</th><th>Joined</th><th></th></tr></thead><tbody>
+{% for p in page %}<tr><td><input type="checkbox" class="chk" name="ids" value="{{ p.pk }}" aria-label="Select {{ p.user }}"></td>
+<td><div class="person"><span class="av t{% cycle '0' '1' '2' %}">{{ p.user.initials }}</span><div><b>{{ p.user }}</b><small>{{ p.user.email }}</small></div></div></td>
+<td class="mono">{{ p.member_id }}</td><td>{{ p.user.phone }}</td>
+<td>{% if p.approved_at %}<span class="tag g">Approved</span>{% else %}<span class="tag w">Waiting {{ p.created_at|timesince }}</span>{% endif %}{% if level == "olevel" and p.rep_olevel or level == "alevel" and p.rep_alevel %} <span class="tag">Representative</span>{% endif %}</td>
+<td style="color:var(--muted)">{{ p.created_at|date:"j M Y" }}</td>
+<td class="r"><a class="btn sm" href="{% url 'dashboard:member_detail' p.pk %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty"><b>No members here</b>Try another tab or search.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for p in page %}<div class="mcard"><div class="l1"><label class="person" style="gap:10px"><input type="checkbox" class="chk" name="ids" value="{{ p.pk }}" aria-label="Select {{ p.user }}"><span><b>{{ p.user }}</b><small>{{ p.member_id }}</small></span></label>{% if p.approved_at %}<span class="tag g">Approved</span>{% else %}<span class="tag w">Waiting</span>{% endif %}</div><div class="l2">{{ p.user.email }}{% if p.user.phone %}. {{ p.user.phone }}{% endif %}</div><a class="btn sm" style="margin-top:10px" href="{% url 'dashboard:member_detail' p.pk %}">Open</a></div>{% empty %}<div class="empty"><b>No members here</b>Try another tab or search.</div>{% endfor %}</div>
+</div>
+</form>
+{% include "partials/pager.html" %}
+</div>
+{% endblock %}

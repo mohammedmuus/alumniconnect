@@ -1,0 +1,19 @@
+{% extends "base_management.html" %}
+{% block title %}Applications{% endblock %}
+{% block crumb %} / Applications{% endblock %}
+{% block heading %}Applications{% endblock %}
+{% block content %}
+<div class="stack swap" data-list>
+<div class="chips">{% for key, l, n in tabs %}<a class="chip{% if key == tab %} on{% endif %}" href="?tab={{ key }}">{{ l }} <small>{{ n }}</small></a>{% endfor %}</div>
+<div class="cd pad">
+<div class="cd-h"><form method="get" class="filters" style="margin:0;flex:1" data-filters><input type="hidden" name="tab" value="{{ tab }}"><label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Search" placeholder="Search by name, job or topic"></label></form></div>
+<div class="list-body" style="margin-top:10px">
+{% if tab == "jobs" %}{% for a in page %}<div class="row" style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1;min-width:220px"><b style="display:block">{{ a.applicant }} <small style="color:var(--muted);font-weight:400">{{ a.applicant.profile.member_id }}</small></b><small style="color:var(--muted)">{{ a.job.title }} at {{ a.job.workplace }}. Posted by {{ a.job.owner|default:"the team" }}. {{ a.created_at|date:"j M Y" }}</small>{% if a.note %}<p style="margin:4px 0 0">{{ a.note|truncatechars:240 }}</p>{% endif %}</span><span class="tag{% if a.status == 'shortlisted' %} g{% endif %}">{{ a.get_status_display }}</span>{% if a.cv %}<a class="btn sm" href="{% url 'dashboard:application_cv' a.pk %}" data-download>CV</a>{% endif %}</div>
+{% empty %}<div class="empty"><b>No job applications yet</b>Applications members send will show here.</div>{% endfor %}
+{% else %}{% for r in page %}<div class="row" style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1;min-width:220px"><b style="display:block">{{ r.mentee }} to {{ r.mentor }}</b><small style="color:var(--muted)">{% if r.topic %}{{ r.topic }}. {% endif %}{{ r.created_at|date:"j M Y" }}</small><p style="margin:4px 0 0">{{ r.message|truncatechars:240 }}</p></span><span class="tag{% if r.status == 'accepted' %} g{% endif %}">{{ r.get_status_display }}</span></div>
+{% empty %}<div class="empty"><b>No mentoring requests yet</b>Requests members send to mentors will show here.</div>{% endfor %}{% endif %}
+</div>
+{% include "partials/pager.html" %}
+</div>
+</div>
+{% endblock %}

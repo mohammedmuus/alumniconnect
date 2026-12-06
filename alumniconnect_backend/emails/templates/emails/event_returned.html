@@ -1,0 +1,7 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">Your event needs a change</h1>
+<p style="margin:0 0 12px">Hello {{ name }}, {{ event.title }} was not published yet.</p>
+<div style="padding:12px 14px;background:#FBF5EE;border-radius:12px">{{ event.review_note }}</div>
+<p style="margin:12px 0 0">Edit the event in your account and send it again.</p>
+{% endblock %}

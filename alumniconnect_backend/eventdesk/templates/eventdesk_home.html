@@ -1,0 +1,18 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Event management{% endblock %}
+{% block content %}
+<div class="swap stack">
+<div class="page-h"><h1 class="disp">Event management</h1><div class="head-acts">{% if any_events %}<a class="btn-line sm" href="{% url 'eventdesk:summary_export' 'pdf' %}" data-download>{% icon "download" 15 %}PDF</a><a class="btn-line sm" href="{% url 'eventdesk:summary_export' 'excel' %}" data-download>{% icon "download" 15 %}Excel</a>{% endif %}<a class="btn-main sm" href="{% url 'portal:event_new' %}">{% icon "plus" 15 2.2 %}Create an event</a></div></div>
+<div class="kpis"><div class="cd kpi"><small>Coming up</small><b>{{ totals.upcoming }}</b></div><div class="cd kpi"><small>People registered</small><b>{{ totals.people }}</b></div><div class="cd kpi"><small>Paid</small><b>{{ totals.paid|tsh }}</b></div><div class="cd kpi"><small>Waiting for payment</small><b>{{ totals.owed|tsh }}</b></div></div>
+{% if any_events %}{% include "partials_search.html" with hint="Search your events" %}{% endif %}
+{% if events %}<div class="hgrid">{% for e in events %}<a class="cd hjob" href="{% url 'eventdesk:event' e.slug %}">
+<div class="hjob-h"><em class="kind {{ e.event_type.colour }}">{{ e.event_type }}</em><span class="tag{% if e.status == 'published' and e.is_upcoming %} teal{% endif %}">{% if e.status == "published" and not e.is_upcoming %}Done{% else %}{{ e.get_status_display }}{% endif %}</span></div>
+<b>{{ e.title }}</b><small>{{ e.starts_at|date:"D j M Y, H:i" }}. {{ e.place }}</small>
+<div class="hstats"><span><b>{{ e.people|default:0 }}</b>{% if e.capacity %}of {{ e.capacity }} places{% else %}People{% endif %}</span>{% if e.is_paid %}<span><b class="money">{{ e.paid|default:0|floatformat:"0g" }}</b>TSh paid</span><span><b class="money">{{ e.owed|default:0|floatformat:"0g" }}</b>TSh waiting</span>{% else %}<span><b>{{ e.regs }}</b>Registrations</span><span><b>No fee</b>Entry</span>{% endif %}</div>
+<span class="btn-line sm full">Manage</span></a>{% endfor %}</div>
+{% include "partials_pages.html" %}
+{% elif q %}<div class="cd empty">{% icon "search" 30 1.6 %}<b>No events match</b></div>
+{% else %}<div class="cd empty">{% icon "calendar" 30 1.6 %}<b>No events yet</b><p class="muted">Events you create show here with registrations and payments.</p></div>{% endif %}
+</div>
+{% endblock %}

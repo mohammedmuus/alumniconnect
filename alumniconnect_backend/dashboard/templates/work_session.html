@@ -1,0 +1,16 @@
+{% extends "base_management.html" %}
+{% block title %}{{ session.title }}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:work' %}?tab=sessions">Hiring and mentoring</a> / {{ session.get_kind_display }}{% endblock %}
+{% block heading %}{{ session.title }}{% endblock %}
+{% block content %}
+<div class="stack swap">
+<div class="cd pad"><div class="cd-h"><span><b style="display:block">{{ session.get_kind_display }}{% if session.job %} for <a href="{% url 'dashboard:work_job' session.job_id %}">{{ session.job.title }}</a>{% endif %}</b><small style="color:var(--grey)">By {{ session.owner }}. {{ session.get_mode_display }}{% if session.cancelled_at %}. Cancelled {{ session.cancelled_at|date:"j M Y" }}{% endif %}</small></span>
+<div class="acts"><a class="btn" href="?export=pdf" data-download>PDF</a><a class="btn" href="?export=excel" data-download>Excel</a>{% if not session.cancelled_at %}<a class="btn" href="{% url 'dashboard:work_session_edit' session.pk %}">Edit</a><form method="post" action="{% url 'dashboard:work_session_cancel' session.pk %}">{% csrf_token %}<button class="btn" type="submit" data-confirm="Cancel {{ session.title }}? Everyone invited is told.">Cancel it</button></form>{% endif %}<form method="post" action="{% url 'dashboard:work_session_delete' session.pk %}">{% csrf_token %}<button class="btn d" type="submit" data-confirm="Delete {{ session.title }} for good? It cannot be undone.">Delete</button></form></div></div>
+<p style="margin:10px 0 0">{% if session.is_online %}Meeting link: <a href="{{ session.meeting_link }}" target="_blank" rel="noopener">{{ session.meeting_link|truncatechars:70 }}</a>{% else %}Place: {{ session.venue }}{% if session.map_url %}. <a href="{{ session.map_url }}" target="_blank" rel="noopener">Open the map</a>{% endif %}{% endif %}</p>
+{% if session.notes %}<p class="help">{{ session.notes|linebreaksbr }}</p>{% endif %}</div>
+<div class="wk-two">
+<div class="cd pad"><b>Times</b>{% for s in slots %}<div class="row"><span style="flex:1">{{ s.starts_at|date:"D j M Y" }}, {{ s.starts_at|time:"H:i" }} to {{ s.ends_at|time:"H:i" }}</span><span class="tag{% if s.taken_n >= s.capacity %} g{% endif %}">{{ s.taken_n }} of {{ s.capacity }}</span></div>{% endfor %}</div>
+<div class="cd pad"><b>Invited</b>{% for i in invites %}<div class="row"><span style="flex:1;min-width:0"><b>{{ i.user }}</b><br><small style="color:var(--grey)">{{ i.user.profile.member_id }}. {% if i.slot %}{{ i.slot.starts_at|date:"D j M" }}, {{ i.slot.starts_at|time:"H:i" }}{% else %}No time chosen{% endif %}</small></span><span class="tag{% if i.status == 'accepted' %} g{% elif i.status == 'declined' or i.status == 'cancelled' %} b{% endif %}">{{ i.get_status_display }}</span></div>{% empty %}<p class="help">No one invited yet.{% if session.job %} Choose applicants on the screening page to invite them.{% endif %}</p>{% endfor %}</div>
+</div>
+</div>
+{% endblock %}

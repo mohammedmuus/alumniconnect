@@ -1,0 +1,18 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Ticket for {{ event.title }}{% endblock %}
+{% block content %}
+<div class="narrow swap">
+<a class="back-l" href="{% url 'portal:event' event.slug %}">{% icon "left" 16 %}{{ event.title }}</a>
+<div class="tkt">
+<div class="tkt-top"><em>{{ event.event_type.name }}</em><h1>{{ event.title }}</h1><p>{{ event.starts_at|date:"l j F Y" }}, {{ event.starts_at|time:"g:i A" }}. {{ event.place }}</p></div>
+<div class="tkt-cut" aria-hidden="true"></div>
+<div class="tkt-b">
+<div class="qr"><div class="skel" data-img-skel></div><img loading="lazy" decoding="async" src="{% url 'portal:ticket_qr' event.slug %}" alt="QR code for ticket {{ reg.ticket_code }}" width="220" height="220" data-skel-img></div>
+<div class="tkt-info"><div><small>Name</small><b>{{ reg.name }}</b></div><div><small>Member ID</small><b class="mono">{{ reg.member_id|default:"None" }}</b></div><div><small>Places</small><b>{{ reg.people }}</b></div><div><small>Ticket</small><b class="mono">{{ reg.ticket_code }}</b></div>
+<div><small>Status</small><b>{{ reg.status }}</b></div>{% if reg.amount %}<div><small>Payment</small><b>{{ reg.get_payment_status_display }}</b></div>{% endif %}</div>
+</div>
+</div>
+<div class="acts center-acts"><a class="btn-line sm" href="{% url 'portal:event_ics' event.slug %}">Add to calendar</a><button type="button" class="btn-line sm" data-print>Print</button></div>
+</div>
+{% endblock %}

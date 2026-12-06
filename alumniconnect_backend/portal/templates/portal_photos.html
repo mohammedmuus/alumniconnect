@@ -1,0 +1,12 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{% if own %}Your photos{% else %}Photos by {{ member }}{% endif %}{% endblock %}
+{% block content %}
+<div class="narrow swap stack">
+<div class="cd pad shared-h"><a class="back-ic" href="{% if own %}{% url 'portal:me' %}{% else %}{% url 'portal:member' member.public_id %}{% endif %}" aria-label="Back to the profile">{% icon "left" 20 %}</a>
+<span class="pi"><b>{% if own %}Your photos{% else %}Photos by {{ member.first_name }}{% endif %}</b></span></div>
+<div class="cd pad">{% if items %}<div class="photo-grid">{% for m in items %}<a href="{% url 'feed:detail' m.post_id %}" aria-label="Open the post"><img src="{% url 'feed:media' m.pk %}?size=card" alt="" loading="lazy" decoding="async"></a>{% endfor %}</div>
+{% else %}<div class="empty">{% icon "image" 26 1.6 %}<b>No photos yet</b></div>{% endif %}</div>
+{% include "partials_pages.html" %}
+</div>
+{% endblock %}

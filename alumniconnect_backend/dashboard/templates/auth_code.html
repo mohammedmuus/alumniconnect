@@ -1,0 +1,12 @@
+{% extends "auth_base.html" %}
+{% block title %}Enter your code{% endblock %}
+{% block content %}
+<h1>Enter your code</h1>
+<p class="lead">We sent it to {{ masked }}.<br>Not there? Check your spam folder.</p>
+<form method="post" novalidate>{% csrf_token %}
+<label class="fld"><span class="sr">Code</span>{{ form.code }}{% for e in form.code.errors %}<span class="err" style="text-align:center">{{ e }}</span>{% endfor %}</label>
+<button class="btn p" type="submit">Sign in</button>
+</form>
+<form method="post" class="auth-foot">{% csrf_token %}<button class="btn ghost" type="submit" name="resend" value="1">Send a new code</button></form>
+<div class="auth-foot"><a href="{% url 'dashboard:login' %}">Use another account</a></div>
+{% endblock %}

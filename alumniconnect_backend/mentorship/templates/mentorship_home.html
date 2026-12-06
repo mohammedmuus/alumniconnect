@@ -1,0 +1,31 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Mentorship{% endblock %}
+{% block content %}
+<div class="swap stack">
+<div class="page-h"><h1 class="disp">Mentorship</h1><div class="head-acts"><a class="btn-line sm" href="{% url 'portal:mentor_offer' %}">{% icon "edit" 15 %}My offer</a><a class="btn-main sm" href="{% url 'mentorship:programme_new' %}">{% icon "plus" 15 2.2 %}New programme</a></div></div>
+<div class="kpis"><div class="cd kpi"><small>Mentees</small><b>{{ stats.mentees }}</b></div><div class="cd kpi"><small>Requests waiting</small><b>{{ stats.waiting }}</b></div><div class="cd kpi"><small>Coming up</small><b>{{ stats.upcoming }}</b></div><div class="cd kpi"><small>Places booked</small><b>{{ stats.going }}</b></div></div>
+{% include "partials_search.html" with hint="Search people you mentor and programmes" %}
+{% if offer and not offer.is_open %}<div class="note">Your offer is closed to new mentees. <a href="{% url 'portal:mentor_offer' %}">Open it again</a></div>{% endif %}
+<div class="two-eq top">
+<div class="cd pad"><div class="cd-h"><b>People I mentor</b><div class="acts"><button type="button" class="btn-main xs" data-open="add-mentee">{% icon "plus" 14 2.2 %}Add a mentee</button>{% if mentees %}<a class="btn-line xs" href="{% url 'mentorship:mentees_export' 'pdf' %}" data-download>{% icon "download" 14 %}PDF</a><a class="btn-line xs" href="{% url 'mentorship:mentees_export' 'excel' %}" data-download>{% icon "download" 14 %}Excel</a>{% endif %}</div></div>
+<div class="scroll-list">{% for m in mentees %}<div class="row"><a class="person" href="{% url 'portal:member' m.public_id %}">{% if m.profile.photo %}<img loading="lazy" decoding="async" class="av sm" src="{{ m.profile.photo|thumb }}" alt="">{% else %}<span class="av sm">{{ m.initials }}</span>{% endif %}<span class="pi"><b>{{ m }}</b><small>{{ m.profile.class_label }}{% if m.topics %}. {{ m.topics|join:", " }}{% endif %}{% if m.since %}. Since {{ m.since|date:"M Y" }}{% endif %}</small></span></a><a class="sq" href="{% url 'messaging:thread' m.public_id %}" aria-label="Message {{ m }}">{% icon "chat" 16 %}</a></div>
+{% empty %}<p class="muted small">{% if q %}No one matches.{% else %}People whose requests you accept, and members who say yes when you add them, show here.{% endif %}</p>{% endfor %}</div>{% include "partials_pager.html" with pg=mentees param="mpage" keep=keep %}</div>
+<div class="cd pad"><div class="cd-h"><b>Requests waiting</b><a class="linkbtn small" href="{% url 'portal:mentoring_sessions' %}">Answer requests</a></div>
+{% for r in waiting %}<a class="row" href="{% url 'portal:mentoring_sessions' %}"><span class="pi"><b>{{ r.mentee }}</b><small>{% if r.topic %}{{ r.topic }}. {% endif %}{{ r.created_at|timesince }} ago</small></span><span class="tag">Waiting</span></a>
+{% empty %}<p class="muted small">No requests waiting.</p>{% endfor %}</div>
+</div>
+<div class="cd pad"><div class="cd-h"><b>Programmes, webinars and trainings</b><a class="btn-line xs" href="{% url 'mentorship:programme_new' %}">{% icon "plus" 14 2.2 %}New</a></div>
+{% for p in programmes %}<a class="row" href="{% url 'mentorship:programme' p.pk %}"><span class="date sm">{% if p.first %}<small>{{ p.first|date:"M"|upper }}</small><b>{{ p.first|date:"d" }}</b>{% else %}{% icon "calendar" 18 %}{% endif %}</span><span class="pi"><b>{{ p.title }}</b><small>{{ p.get_kind_display }}. {{ p.get_mode_display }}. {{ p.n }} invited, {{ p.going }} booked</small></span><span class="tag{% if p.cancelled_at %}{% elif p.last_at and p.last_at >= now %} teal{% endif %}">{% if p.cancelled_at %}Cancelled{% elif p.last_at and p.last_at >= now %}Coming up{% else %}Done{% endif %}</span></a>
+{% empty %}<div class="empty">{% icon "calendar" 28 1.6 %}<b>Nothing planned yet</b><p class="muted">Plan a programme, webinar or training, online or in person, and invite your mentees.</p></div>{% endfor %}{% include "partials_pager.html" with pg=programmes param="ppage" keep=keep %}
+</div>
+</div>
+<div class="cmodal" data-modal="add-mentee" hidden><form class="cbox sm-box" method="post" action="{% url 'mentorship:add_mentee' %}" role="dialog" aria-modal="true" aria-labelledby="addm-h">{% csrf_token %}
+<div class="cbox-h"><b id="addm-h">Add a mentee</b><button type="button" class="xbtn" data-close aria-label="Close">{% icon "x" 16 2.4 %}</button></div>
+<div class="cbox-b stack"><p class="muted small">The member gets your message and becomes your mentee after saying yes.</p>
+<label class="fld">Find a member<input type="search" placeholder="Type a name" autocomplete="off" data-person-find></label>
+<input type="hidden" name="member" data-person-id required><div class="person-pick" data-person-list></div>
+<label class="fld">Message<textarea name="message" rows="3" maxlength="800" placeholder="Say why you would like to mentor them"></textarea></label></div>
+<div class="cbox-f"><span class="grow"></span><button class="btn-line sm" type="button" data-close>Cancel</button><button class="btn-main sm" type="submit">Send</button></div>
+</form></div>
+{% endblock %}

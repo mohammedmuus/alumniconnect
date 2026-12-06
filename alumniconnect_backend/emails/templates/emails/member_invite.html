@@ -1,0 +1,6 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">Join Alumni Connect</h1>
+<p style="margin:0">{{ sender }} invited you to join Alumni Connect, the network for graduates of our schools. Find classmates, events, jobs and mentors.</p>
+{% include "emails/button.html" with url=link label="Create your account" %}
+{% endblock %}

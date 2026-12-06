@@ -1,0 +1,15 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Offer mentoring{% endblock %}
+{% block content %}
+<div class="swap stack">
+{% include "portal_mentoring_tabs.html" %}
+<form method="post" class="cd pad narrow" novalidate data-guard>{% csrf_token %}
+<h2 class="h2">{% if offer %}Your mentoring offer{% else %}Post a mentoring offer{% endif %}</h2>
+<p class="muted small">Members see this on the mentoring page and can send you a request.</p>
+{% if form.non_field_errors %}<div class="errbox">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+<div class="fgrid two-c">{% for f in form %}{% if f.name in "topics,about,is_open" %}<div class="full">{% include "partials_fld.html" %}</div>{% else %}{% include "partials_fld.html" %}{% endif %}{% endfor %}</div>
+<div class="form-acts">{% if offer %}<button class="btn-line" type="submit" formaction="{% url 'portal:mentor_offer_stop' %}" formnovalidate data-confirm="Stop mentoring? Your offer is removed and waiting requests are closed.">Stop mentoring</button>{% endif %}<button class="btn-main" type="submit">Save</button></div>
+</form>
+</div>
+{% endblock %}

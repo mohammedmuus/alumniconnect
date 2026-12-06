@@ -1,0 +1,16 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Send{% endblock %}
+{% block content %}
+<div class="swap stack narrow">
+<form class="cd pad" method="post" data-share-form data-max="{{ max }}" novalidate>{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="id" value="{{ pk }}">
+<h1 class="h2">Send in a chat</h1>
+<div class="msg-share"><small>{{ card.label }}</small><b>{{ card.title }}</b>{% if card.line %}<span>{{ card.line }}</span>{% endif %}</div>
+<label class="fld"><span>Add a note</span><textarea name="note" rows="2" maxlength="2000" placeholder="Optional"></textarea></label>
+<div class="fld"><span>Send to <small class="muted" data-pick-count>Up to {{ max }}</small></span>
+<label class="field-search">{% icon "search" 16 %}<span class="sr">Search chats</span><input type="search" placeholder="Search chats and groups" maxlength="60" data-share-search></label>
+<div class="pick-list tall">{% for c in convs %}<label class="pick-row" data-share-row="{{ c.person }}"><input type="checkbox" name="to" value="p:{{ c.person.public_id }}" data-pick-person>{% if c.person.profile.photo %}<img loading="lazy" decoding="async" class="av" src="{{ c.person.profile.photo|thumb }}" alt="">{% else %}<span class="av">{{ c.person.initials }}</span>{% endif %}<span class="pi"><b>{{ c.person }}</b><small>Chat</small></span></label>{% endfor %}{% for g in groups %}<label class="pick-row" data-share-row="{{ g.name }}"><input type="checkbox" name="to" value="g:{{ g.public_id }}" data-pick-person><span class="av grp">{{ g.initials }}</span><span class="pi"><b>{{ g.name }}</b><small>{{ g.get_kind_display }} group</small></span></label>{% endfor %}{% if not convs and not groups %}<p class="muted small">You have no chats or groups yet.</p>{% endif %}</div></div>
+<button class="btn-main" type="submit">Send</button>
+</form>
+</div>
+{% endblock %}

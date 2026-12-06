@@ -1,0 +1,21 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Hiring and CV screening{% endblock %}
+{% block content %}
+<div class="swap stack">
+<div class="page-h"><h1 class="disp">Hiring</h1><div class="head-acts"><span class="muted">CV screening, interviews and tests for your jobs</span><a class="btn-main sm" href="{% url 'portal:job_new' %}">Post a job</a></div></div>
+{% include "partials_search.html" with hint="Search jobs, interviews and tests" %}
+{% if jobs %}<div class="hgrid">{% for j in jobs %}<a class="cd hjob" href="{% url 'hiring:board' j.pk %}">
+<div class="hjob-h"><em class="kind teal">{{ j.get_kind_display }}</em><span class="tag{% if j.status == 'open' %} teal{% endif %}">{{ j.get_status_display }}</span></div>
+<b>{{ j.title }}</b><small>{{ j.workplace }}, {{ j.location }}</small>
+<div class="hstats"><span><b>{{ j.n }}</b>Applicants</span><span><b>{{ j.short }}</b>Shortlisted</span><span><b>{% if j.avg %}{{ j.avg|floatformat:0 }}{% else %}0{% endif %}</b>Average match</span></div>
+<span class="btn-line sm full">Screen CVs</span></a>{% endfor %}</div>
+{% include "partials_pages.html" with page=jobs %}
+{% elif q %}<div class="cd empty">{% icon "search" 30 1.6 %}<b>No jobs match</b></div>
+{% else %}<div class="cd empty">{% icon "clipboard" 30 1.6 %}<b>No jobs yet</b><p class="muted">Post a job and the CVs you receive are read, scored and ranked here.</p><a class="btn-main sm" href="{% url 'portal:job_new' %}">Post a job</a></div>{% endif %}
+<div class="two-eq">
+<div class="cd pad"><b class="cd-t">Interviews</b>{% for s in sessions %}<a class="row" href="{% url 'hiring:session' s.pk %}"><span class="pi"><b>{{ s.title }}</b><small>{{ s.job.title }}. {{ s.get_mode_display }}. {{ s.n }} invited{% if s.cancelled_at %}. Cancelled{% endif %}</small></span></a>{% empty %}<p class="muted small">Plan an interview from a job's screening page.</p>{% endfor %}{% include "partials_pager.html" with pg=sessions param="spage" keep=keep %}</div>
+<div class="cd pad"><b class="cd-t">Aptitude tests</b>{% for t in tests %}<a class="row" href="{% url 'hiring:test' t.pk %}"><span class="pi"><b>{{ t.title }}</b><small>{{ t.job.title }}. {{ t.minutes }} minutes. {{ t.n }} invited</small></span></a>{% empty %}<p class="muted small">Write a test from a job's screening page.</p>{% endfor %}{% include "partials_pager.html" with pg=tests param="tpage" keep=keep %}</div>
+</div>
+</div>
+{% endblock %}

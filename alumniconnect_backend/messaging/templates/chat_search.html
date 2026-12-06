@@ -1,0 +1,13 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Search with {{ other }}{% endblock %}
+{% block content %}
+<div class="narrow swap stack">
+<div class="cd pad shared-h"><a class="back-ic" href="{% url 'messaging:thread' other.public_id %}" aria-label="Back to the conversation">{% icon "left" 20 %}</a>
+<span class="pi"><b>Search in your conversation with {{ other.first_name }}</b></span></div>
+<form method="get" class="srch-row" role="search"><label class="sr" for="cq">Search messages</label><input id="cq" type="search" name="q" value="{{ q }}" placeholder="Type a word from a message" autofocus maxlength="80"><button class="btn-main sm" type="submit">Search</button></form>
+<div class="cd pad">{% if q %}{% for m in items %}<a class="found-row" href="{% url 'messaging:thread' other.public_id %}?around={{ m.pk }}"><small class="muted">{% if m.sender_id == request.user.pk %}You{% else %}{{ m.sender.first_name }}{% endif %}, {{ m.created_at|date:"j M Y, H:i" }}</small><span>{{ m.body|truncatechars:200 }}</span></a>
+{% empty %}<div class="empty">{% icon "search" 26 1.6 %}<b>No messages match</b></div>{% endfor %}{% else %}<p class="muted small">Type a word to find it in your messages with {{ other.first_name }}.</p>{% endif %}</div>
+{% include "partials_pages.html" %}
+</div>
+{% endblock %}

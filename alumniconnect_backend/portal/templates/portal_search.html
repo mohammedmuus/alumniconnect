@@ -1,0 +1,33 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{% if q %}{{ q }}{% else %}Search{% endif %}{% endblock %}
+{% block content %}
+<div class="narrow stack swap">
+<form method="get" class="cd pad srch" role="search">
+<label class="search big">{% icon "search" 18 %}<input type="search" name="q" value="{{ q }}" maxlength="80" placeholder="Search people, posts, events, jobs and mentors" aria-label="Search" autofocus></label>
+<input type="hidden" name="kind" value="{{ kind }}">
+</form>
+{% if q %}
+<nav class="chiprow wrap" aria-label="What to search">{% for key, label in kinds %}<a class="chip-a{% if key == kind %} on{% endif %}" href="?q={{ q|urlencode }}&kind={{ key }}"{% if key == kind %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if total == 0 %}<div class="cd empty">{% icon "search" 28 1.6 %}<b>Nothing found for "{{ q }}"</b><p class="muted">Try another word or a shorter name.</p></div>{% endif %}
+
+{% if found.people %}<section class="cd pad"><div class="cd-h"><b>People</b>{% if kind == "all" %}<a class="see" href="?q={{ q|urlencode }}&kind=people">See all</a>{% endif %}</div>
+{% for p in found.people %}<div class="pymk">{% include "partials_person.html" %}{% include "connect_buttons.html" with size="slim" %}</div>{% endfor %}</section>{% endif %}
+
+{% if found.posts %}<section class="stack"><div class="cd-h pad-x"><b>Posts</b>{% if kind == "all" %}<a class="see" href="?q={{ q|urlencode }}&kind=posts">See all</a>{% endif %}</div>
+{% for post in found.posts %}{% include "post_card.html" %}{% endfor %}</section>{% endif %}
+
+{% if found.events %}<section class="cd pad"><div class="cd-h"><b>Events</b>{% if kind == "all" %}<a class="see" href="?q={{ q|urlencode }}&kind=events">See all</a>{% endif %}</div>
+{% for e in found.events %}<a class="row" href="{% url 'portal:event' e.slug %}"><span class="date sm"><small>{{ e.starts_at|date:"M"|upper }}</small><b>{{ e.starts_at|date:"d" }}</b></span><span class="pi"><b>{{ e.title }}</b><small>{{ e.place }}. {{ e.starts_at|date:"j M Y, H:i" }}</small></span></a>{% endfor %}</section>{% endif %}
+
+{% if found.jobs %}<section class="cd pad"><div class="cd-h"><b>Jobs</b>{% if kind == "all" %}<a class="see" href="?q={{ q|urlencode }}&kind=jobs">See all</a>{% endif %}</div>
+{% for j in found.jobs %}<a class="row" href="{% url 'portal:job' j.pk %}"><span class="pi"><b>{{ j.title }}</b><small>{{ j.workplace }}, {{ j.location }}. {{ j.get_kind_display }}</small></span></a>{% endfor %}</section>{% endif %}
+
+{% if found.mentors %}<section class="cd pad"><div class="cd-h"><b>Mentors</b>{% if kind == "all" %}<a class="see" href="?q={{ q|urlencode }}&kind=mentors">See all</a>{% endif %}</div>
+{% for o in found.mentors %}<a class="row" href="{% url 'portal:member' o.mentor.public_id %}">{% if o.mentor.profile.photo %}<img loading="lazy" decoding="async" class="av" src="{{ o.mentor.profile.photo|thumb }}" alt="">{% else %}<span class="av">{{ o.mentor.initials }}</span>{% endif %}<span class="pi"><b>{{ o.mentor }}</b><small>{{ o.topics }}. {{ o.get_mode_display }}</small></span></a>{% endfor %}</section>{% endif %}
+{% if kind != "all" and page > 1 or more %}<nav class="pages-nav" aria-label="Pages">{% if page > 1 %}<a class="btn-line sm" href="?q={{ q|urlencode }}&kind={{ kind }}&page={{ page|add:-1 }}">Previous</a>{% endif %}<span class="muted small">Page {{ page }}</span>{% if more %}<a class="btn-line sm" href="?q={{ q|urlencode }}&kind={{ kind }}&page={{ page|add:1 }}">Next</a>{% endif %}</nav>{% endif %}
+{% else %}
+<div class="cd empty">{% icon "search" 28 1.6 %}<b>Search the network</b><p class="muted">Find classmates by name, job title or city, and posts, events, jobs and mentors by any word.</p></div>
+{% endif %}
+</div>
+{% endblock %}

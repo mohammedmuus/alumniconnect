@@ -1,0 +1,50 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{{ profile.user }}{% endblock %}
+{% block content %}
+<div class="split swap">
+<div class="stack">
+<div class="cd prof">
+<div class="prof-band">{% if profile.cover %}<img src="{{ profile.cover|thumb:"cover" }}" alt="" loading="lazy">{% endif %}</div>
+<div class="prof-b">
+{% if profile.photo %}<img loading="lazy" decoding="async" class="av xxl" src="{{ profile.photo|thumb }}" alt="">{% else %}<span class="av xxl">{{ profile.user.initials }}</span>{% endif %}
+<h1 class="h1">{{ profile.user }}</h1>
+{% if locked %}<p class="muted">{% if profile.private_profile %}{% icon "lock" 14 %} Private profile{% endif %}</p>{% else %}<p class="muted">{% if profile.headline %}{{ profile.headline }}{% if profile.workplace and own or profile.workplace and profile.show_workplace %}, {{ profile.workplace }}{% endif %}{% endif %}</p>
+<div class="chips">{% if profile.class_label %}<span class="tag">{{ profile.class_label }}</span>{% endif %}{% if profile.city %}<span class="tag">{{ profile.city }}, {{ profile.country }}</span>{% endif %}{% if profile.field %}<span class="tag">{{ profile.field.name }}</span>{% endif %}<span class="tag">{{ connections }} connection{{ connections|pluralize }}</span>{% if profile.mentors %}<span class="tag teal">Open to mentoring</span>{% endif %}{% if profile.posts_jobs %}<span class="tag brass">Posts jobs</span>{% endif %}</div>{% endif %}
+{% if own %}<div class="acts"><a class="btn-main sm" href="{% url 'portal:profile_edit' %}">{% icon "edit" 16 %}Edit profile</a><a class="btn-line sm" href="{% url 'portal:settings' %}">{% icon "gear" 16 %}Settings</a></div>
+{% else %}<div class="acts prof-acts">{% include "connect_buttons.html" with p=profile size="wide" %}{% if offer %}<a class="btn-line sm" href="{% url 'portal:mentoring' %}?mentor={{ profile.user.public_id }}">{% icon "star" 15 %}Ask for mentoring</a>{% endif %}</div>
+<div class="prof-safety"><button type="button" class="linkbtn small" data-open="report-member">Report</button><span aria-hidden="true">.</span><button type="button" class="linkbtn small" data-open="block-member">Block</button></div>{% endif %}
+</div></div>
+{% if locked %}
+<div class="cd pad locked-note">{% icon "lock" 22 1.6 %}<div><b>{{ profile.user.first_name }} keeps their profile private</b><p class="muted">Only their connections see their about and details. You can still see posts they share with you.</p>
+{% if profile.state == "connected" %}{% elif asked or profile.state == "sent" %}<p class="small"><b>You asked to see this profile.</b> It opens here once {{ profile.user.first_name }} accepts.</p>
+{% elif profile.state == "received" %}<p class="small">{{ profile.user.first_name }} invited you to connect. Accept above to see the profile.</p>
+{% else %}<form method="post" action="{% url 'network:act' profile.user.public_id 'ask' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn-main sm" type="submit">Ask to see profile</button></form>{% endif %}</div></div>
+{% else %}
+{% if profile.bio %}<div class="cd pad"><b>About</b><p>{{ profile.bio|links }}</p></div>{% endif %}
+<div class="cd pad"><b>Details</b>
+<div class="kv"><span>School</span><span>{{ profile.class_label|default:"Not added" }}</span></div>
+{% if profile.alevel_school and profile.olevel_year %}<div class="kv"><span>Form 6</span><span>{{ profile.alevel_school.name }}, {{ profile.alevel_year }}</span></div>{% endif %}
+{% if profile.workplace and own or profile.workplace and profile.show_workplace %}<div class="kv"><span>Works at</span><span>{{ profile.workplace }}</span></div>{% endif %}
+{% if profile.field %}<div class="kv"><span>Field</span><span>{{ profile.field.name }}</span></div>{% endif %}
+{% if profile.city or profile.country %}<div class="kv"><span>Lives in</span><span>{% if profile.city %}{{ profile.city }}, {% endif %}{{ profile.country }}</span></div>{% endif %}
+{% if own or profile.show_email and profile.state == "connected" %}<div class="kv"><span>Email</span><span>{{ profile.user.email }}</span></div>{% endif %}
+{% if profile.user.phone and own or profile.user.phone and profile.show_phone and profile.state == "connected" %}<div class="kv"><span>Phone</span><span>{{ profile.user.phone }}</span></div>{% endif %}
+<div class="kv"><span>Member ID</span><span class="mono">{{ profile.member_id }}</span></div>
+</div>
+{% endif %}
+{% if photos %}<div class="cd pad" id="photos"><div class="cd-h"><b>Photos</b>{% if photos|length > 9 %}<a class="linkbtn small" href="{% url 'portal:member_photos' profile.user.public_id %}">See all</a>{% endif %}</div>
+<div class="photo-grid">{% for m in photos|slice:":9" %}<a href="{% url 'feed:detail' m.post_id %}" aria-label="Open the post"><img src="{% url 'feed:media' m.pk %}?size=card" alt="" loading="lazy" decoding="async"></a>{% endfor %}</div></div>{% endif %}
+<div class="stack" id="posts"><div class="cd-h pad-x"><b>{% if own %}Your posts{% else %}Posts by {{ profile.user.first_name }}{% endif %}</b></div>
+{% for post in posts %}{% include "post_card.html" %}{% empty %}<div class="cd empty">{% icon "news" 26 1.6 %}<b>No posts to show</b><p class="muted">{% if own %}Posts you share show here.{% else %}Posts {{ profile.user.first_name }} shares with you show here.{% endif %}</p></div>{% endfor %}</div>
+</div>
+{% if own %}
+<div class="cd pad" id="card"><div class="cd-h"><b>Your ID card</b></div>
+<div class="card-wrap"><div class="skel" data-img-skel></div><img loading="lazy" decoding="async" class="idcard" src="{% url 'portal:my_card' 'png' %}?view=1" alt="Your member ID card" width="1012" height="638" data-skel-img></div>
+<div class="acts"><a class="btn-line sm" href="{% url 'portal:my_card' 'png' %}" data-download>Download image</a><a class="btn-line sm" href="{% url 'portal:my_card' 'pdf' %}" data-download>PDF to print</a></div>
+<p class="muted small">Share it or print it. The QR code opens your profile for signed in members.</p>
+</div>
+{% endif %}
+</div>
+{% if not own %}{% include "partials_member_safety.html" with member=profile.user %}{% endif %}
+{% endblock %}

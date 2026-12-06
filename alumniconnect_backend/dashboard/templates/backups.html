@@ -1,0 +1,27 @@
+{% extends "base_management.html" %}
+{% block title %}Backups{% endblock %}
+{% block crumb %} / Backups{% endblock %}
+{% block heading %}Backups{% endblock %}
+{% block content %}
+<div class="stack swap">
+<div class="cd pad"><div class="cd-h"><div><b>Make a backup</b><div class="sub">One zip with the database, every photo and file members uploaded, and a spreadsheet for each list, in arranged folders. The newest {{ kept }} are kept.</div></div>
+{% if making %}<span class="tag" data-backup-poll="{% url 'dashboard:backups_state' %}"><span class="spin" aria-hidden="true"></span> Being made</span>{% else %}<form method="post">{% csrf_token %}<button class="btn p" type="submit">Make a backup</button></form>{% endif %}</div>
+<div class="note" style="margin-top:12px">A backup holds members' personal details. Download it to a safe place and delete copies you no longer need.</div></div>
+<div class="cd pad">
+<div class="list-body">
+<div class="tw tbl-d"><table class="tbl"><thead><tr><th>Made</th><th>By</th><th>Contents</th><th class="r">Size</th><th></th></tr></thead><tbody>
+{% for b in items %}<tr><td style="white-space:nowrap">{{ b.created_at|date:"j M Y H:i" }}</td><td>{{ b.made_by|default:"" }}</td>
+<td>{% if b.state == "ready" %}{{ b.summary }}{% elif b.state == "making" %}<span class="tag">Being made</span>{% else %}<span class="tag b">Failed</span> <span style="color:var(--muted)">{{ b.error }}</span>{% endif %}</td>
+<td class="r" style="white-space:nowrap">{% if b.state == "ready" %}{{ b.size_label }}{% endif %}</td>
+<td class="r" style="white-space:nowrap">{% if b.state == "ready" %}<a class="btn sm p" href="{% url 'dashboard:backup_download' b.pk %}" data-download>Download</a>{% endif %}{% if b.state != "making" %} <form method="post" action="{% url 'dashboard:backup_delete' b.pk %}" style="display:inline">{% csrf_token %}<button class="btn sm d" data-confirm="Delete this backup for good?">Delete</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty"><b>No backups yet</b>Press Make a backup to create the first one.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for b in items %}<div class="mcard"><div class="l1"><b>{{ b.created_at|date:"j M Y H:i" }}</b>{% if b.state == "ready" %}<span class="tag g">{{ b.size_label }}</span>{% elif b.state == "making" %}<span class="tag">Being made</span>{% else %}<span class="tag b">Failed</span>{% endif %}</div>
+<div class="l2">{% if b.state == "failed" %}{{ b.error }}{% else %}{{ b.summary }}{% endif %}{% if b.made_by %}. {{ b.made_by }}{% endif %}</div>
+{% if b.state != "making" %}<div class="l2" style="display:flex;gap:8px;margin-top:8px">{% if b.state == "ready" %}<a class="btn sm p" href="{% url 'dashboard:backup_download' b.pk %}" data-download>Download</a>{% endif %}<form method="post" action="{% url 'dashboard:backup_delete' b.pk %}">{% csrf_token %}<button class="btn sm d" data-confirm="Delete this backup for good?">Delete</button></form></div>{% endif %}</div>
+{% empty %}<div class="empty"><b>No backups yet</b>Press Make a backup to create the first one.</div>{% endfor %}</div>
+</div>
+{% include "partials/pager.html" %}
+</div>
+</div>
+{% endblock %}

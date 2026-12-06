@@ -1,0 +1,15 @@
+{% extends "base_management.html" %}
+{% block title %}App control{% endblock %}
+{% block crumb %} / App control{% endblock %}
+{% block heading %}App control{% endblock %}
+{% block content %}
+<form method="post" class="g2 swap" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)" novalidate data-guard>{% csrf_token %}
+<div class="stack">
+<div class="cd pad"><div class="cd-h"><div><b>Home screen layout</b><div class="sub">The apps read this order when they open. Version {{ app.version }}.</div></div><button class="btn p" type="submit">Publish changes</button></div>
+<div class="stack" style="gap:6px;margin-top:12px" data-blocks>{% for b in layout %}<div class="blk{% if not b.on %} off{% endif %}" data-block="{{ b.label }}"><input type="hidden" name="block" value="{{ b.label }}"><span class="mv"><button type="button" aria-label="Move {{ b.label }} up" data-up><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" aria-label="Move {{ b.label }} down" data-down><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span><b>{{ b.label }}</b><span class="switch"><input type="checkbox" name="block_on" value="{{ b.label }}" aria-label="Show {{ b.label }}"{% if b.on %} checked{% endif %}><i></i></span></div>{% endfor %}</div></div>
+<div class="cd pad"><b>Features</b><div class="form" style="margin-top:12px">{% for label, on in features %}<label class="fld chk-row"><span>{{ label }}</span><span class="switch"><input type="checkbox" name="feature" value="{{ label }}"{% if on %} checked{% endif %}><i></i></span></label>{% endfor %}</div></div>
+<div class="cd pad"><b>Versions, messages and reminders</b>{% if form.non_field_errors %}<div class="errbox" style="margin-top:10px">{{ form.non_field_errors.0 }}</div>{% endif %}<div class="form" style="margin-top:12px">{% for f in form %}{% include "partials/fld.html" %}{% endfor %}</div></div>
+</div>
+<div class="cd pad hide-m" style="position:sticky;top:90px"><b>Preview</b><div class="phone" data-preview><div style="font-family:'Marcellus';font-size:13px">Alumni<span style="color:#9A7232">Connect</span></div><div class="bn" data-preview-banner{% if not app.banner %} hidden{% endif %}>{{ app.banner }}</div></div></div>
+</form>
+{% endblock %}

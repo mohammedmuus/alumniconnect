@@ -1,0 +1,20 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{{ session.title }}{% endblock %}
+{% block content %}
+<div class="swap stack">
+<a class="back" href="{% url 'hiring:board' session.job_id %}">{% icon "left" 16 %}{{ session.job.title }}</a>
+<div class="page-h"><div><h1 class="h2">{{ session.title }}</h1><p class="muted" style="margin:2px 0 0">{{ session.get_mode_display }}{% if session.cancelled_at %}. Cancelled{% endif %}</p></div>
+<div class="head-acts"><a class="btn-line sm" href="?export=pdf" data-download>{% icon "download" 15 %}PDF</a><a class="btn-line sm" href="?export=excel" data-download>{% icon "download" 15 %}Excel</a>{% if not session.cancelled_at %}<a class="btn-line sm" href="{% url 'hiring:session_edit' session.job_id session.pk %}">{% icon "edit" 15 %}Edit</a><form method="post" action="{% url 'hiring:session_cancel' session.pk %}">{% csrf_token %}<button class="btn-line sm" type="submit" data-confirm="Cancel this interview? Everyone invited is told.">Cancel interview</button></form>{% endif %}<form method="post" action="{% url 'hiring:session_delete' session.pk %}">{% csrf_token %}<button class="btn-line sm" type="submit" data-confirm="Delete this interview? This cannot be undone.">{% icon "trash" 15 %}Delete</button></form></div></div>
+<div class="two-eq">
+<div class="cd pad"><b class="cd-t">Where</b>
+{% if session.is_online %}<p class="small">{% icon "video" 16 %} <a href="{{ session.meeting_link }}" target="_blank" rel="noopener">{{ session.meeting_link|truncatechars:60 }}</a></p>{% else %}<p class="small">{% icon "pin" 16 %} {{ session.venue }}{% if session.map_url %}. <a href="{{ session.map_url }}" target="_blank" rel="noopener">Open the map</a>{% endif %}</p>{% endif %}
+{% if session.notes %}<p class="small muted">{{ session.notes|linebreaksbr }}</p>{% endif %}</div>
+<div class="cd pad"><b class="cd-t">Times</b>{% for s in slots %}<div class="row"><span class="pi"><b>{{ s.starts_at|date:"D j M" }}, {{ s.starts_at|time:"H:i" }} to {{ s.ends_at|time:"H:i" }}</b></span><span class="tag{% if s.taken_n >= s.capacity %} teal{% endif %}">{{ s.taken_n }} of {{ s.capacity }}</span></div>{% endfor %}</div>
+</div>
+<div class="cd pad"><div class="cd-h"><b>Invited</b><a class="btn-line xs" href="{% url 'hiring:board' session.job_id %}">Invite from applicants</a></div>
+{% for i in invites %}<div class="row"><a class="person" href="{% url 'portal:member' i.user.public_id %}">{% if i.user.profile.photo %}<img loading="lazy" decoding="async" class="av sm" src="{{ i.user.profile.photo|thumb }}" alt="">{% else %}<span class="av sm">{{ i.user.initials }}</span>{% endif %}<span class="pi"><b>{{ i.user }}</b><small>{% if i.slot %}{{ i.slot.starts_at|date:"D j M" }}, {{ i.slot.starts_at|time:"H:i" }}{% else %}No time chosen{% endif %}</small></span></a><span class="tag{% if i.status == 'accepted' %} teal{% endif %}">{{ i.get_status_display }}</span></div>
+{% empty %}<p class="muted small">No one invited yet. Choose applicants on the screening page and press Invite to interview.</p>{% endfor %}
+</div>
+</div>
+{% endblock %}

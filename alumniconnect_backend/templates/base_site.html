@@ -1,0 +1,82 @@
+{% load static ui %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{% block title %}{{ site.site_name }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ site.short_description }}{% endblock %}">
+<meta name="robots" content="{% block robots %}index, follow, max-image-preview:large, max-snippet:-1{% endblock %}">
+<link rel="canonical" href="{{ site_url }}{{ request.path }}">
+<meta name="theme-color" content="#3D0A14">
+{% if site.google_verification %}<meta name="google-site-verification" content="{{ site.google_verification }}">{% endif %}
+{% if site.bing_verification %}<meta name="msvalidate.01" content="{{ site.bing_verification }}">{% endif %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.site_name }}">
+<meta property="og:title" content="{% block og_title %}{{ site.site_name }}{% endblock %}">
+<meta property="og:description" content="{% block og_description %}{{ site.share_text }}{% endblock %}">
+<meta property="og:url" content="{{ site_url }}{{ request.path }}">
+<meta property="og:image" content="{% block og_image %}{% if site.share_card %}{{ site_url }}{{ site.share_card.url }}{% else %}{{ site_url }}{% static 'img/share-card.jpg' %}{% endif %}{% endblock %}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{% if site.site_icon %}{{ site.site_icon.url }}{% else %}{% static 'img/favicon-32.png' %}{% endif %}" type="image/png">
+<link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+<link rel="preload" href="{% static 'fonts/marcellus.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'fonts/bricolage.woff2' %}" as="font" type="font/woff2" crossorigin>
+<script nonce="{{ csp_nonce }}">document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="{% asset 'css/site.css' %}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="top" id="top">
+<div class="top-in">
+<a class="brand glass island" href="{% url 'website:home' %}" aria-label="{{ site.site_name }} home">{% logo_mark "light" %}Alumni<span class="c">Connect</span></a>
+<nav class="navc glass island" aria-label="Main">
+<a href="{% url 'website:home' %}#network">Network</a><a href="{% url 'website:home' %}#events">Events</a><a href="{% url 'website:home' %}#jobs">Jobs</a><a href="{% url 'website:home' %}#mentors">Mentoring</a><a href="{% url 'website:home' %}#stories">Stories</a><a href="{% url 'website:home' %}#giving">Giving</a>
+</nav>
+<div class="acts glass island"><a class="sin" href="/portal/">Sign in</a>{% if site.joining_open %}<a class="join" href="/portal/join/">Join</a>{% endif %}</div>
+</div>
+</header>
+<div class="loadbar" id="loadbar" aria-hidden="true"></div>
+<div class="toasts" id="toasts" aria-live="polite">{% for m in messages %}<div class="toast {% if m.tags == 'error' %}bad{% else %}ok{% endif %}" role="status"><span>{{ m }}</span><button type="button" aria-label="Close">&#215;</button></div>{% endfor %}</div>
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+<footer class="foot">
+<div class="wrap foot-in">
+<div>
+<div class="brand">{% logo_mark "light" %}Alumni<span class="c">Connect</span></div>
+<p>{{ site.short_description }}</p>
+{% if site.facebook or site.instagram or site.linkedin or site.x or site.youtube or site.tiktok %}
+<div class="social">
+{% if site.facebook %}<a href="{{ site.facebook }}" rel="noopener" target="_blank" aria-label="Facebook">{% icon "facebook" 16 %}</a>{% endif %}
+{% if site.instagram %}<a href="{{ site.instagram }}" rel="noopener" target="_blank" aria-label="Instagram">{% icon "instagram" 16 %}</a>{% endif %}
+{% if site.linkedin %}<a href="{{ site.linkedin }}" rel="noopener" target="_blank" aria-label="LinkedIn">{% icon "linkedin" 16 %}</a>{% endif %}
+{% if site.x %}<a href="{{ site.x }}" rel="noopener" target="_blank" aria-label="X">{% icon "x" 16 %}</a>{% endif %}
+{% if site.youtube %}<a href="{{ site.youtube }}" rel="noopener" target="_blank" aria-label="YouTube">{% icon "youtube" 16 %}</a>{% endif %}
+{% if site.tiktok %}<a href="{{ site.tiktok }}" rel="noopener" target="_blank" aria-label="TikTok">{% icon "tiktok" 16 %}</a>{% endif %}
+</div>{% endif %}
+{% if site.show_footer_badges and site.play_link or site.show_footer_badges and site.appstore_link %}{% include "partials/store_badges.html" %}{% endif %}
+</div>
+<div class="foot-links">
+<div><b>Network</b><a href="/portal/">Directory</a><a href="/portal/">Chapters</a><a href="{% url 'website:home' %}#mentors">Mentoring</a></div>
+<div><b>Happening</b><a href="{% url 'website:home' %}#events">Events</a><a href="{% url 'website:home' %}#jobs">Jobs</a><a href="{% url 'website:home' %}#stories">Stories</a></div>
+<div><b>Account</b><a href="/portal/">Sign in</a>{% if site.joining_open %}<a href="/portal/join/">Join</a>{% endif %}<a href="{% url 'website:home' %}#app">Get the app</a></div>
+<div><b>About</b><a href="mailto:{{ site.email }}">Contact</a><a href="{% url 'website:privacy' %}">Privacy</a><a href="{% url 'website:terms' %}">Terms</a><a href="{% url 'website:community' %}">Community rules</a><a href="{% url 'website:delete_account' %}">Delete your account</a></div>
+</div>
+</div>
+</footer>
+<div class="fab">
+<button type="button" class="up" id="toTop" aria-label="Back to top">{% icon "up" 20 2.2 %}</button>
+{% if site.whatsapp_link %}<a class="wa" href="{{ site.whatsapp_link }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">{% icon "whatsapp" 24 1.9 %}</a>{% endif %}
+</div>
+<nav class="dock glass" aria-label="Main" id="dock">
+<span class="tdot" id="tdot"></span>
+<a href="{% url 'website:home' %}#top" data-col="1" style="grid-column:1" class="on"><span class="ic">{% icon "home" %}</span>Home</a>
+<a href="{% url 'website:home' %}#events" data-col="2" style="grid-column:2"><span class="ic">{% icon "calendar" %}</span>Events</a>
+<a href="/portal/join/" class="mid" style="grid-column:3"><span class="ic">{% icon "join" 20 2.2 %}</span>Join</a>
+<a href="{% url 'website:home' %}#giving" data-col="4" style="grid-column:4"><span class="ic">{% icon "cash" %}</span>Giving</a>
+<a href="/portal/" style="grid-column:5"><span class="ic">{% icon "user" %}</span>Sign in</a>
+</nav>
+<script src="{% asset 'js/site.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

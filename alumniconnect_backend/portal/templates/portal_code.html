@@ -1,0 +1,28 @@
+{% extends "portal_auth_base.html" %}
+{% block wrap_class %} short{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="swap">
+<h2>{{ title }}</h2>
+<p class="lead">{{ lead }}</p>
+{% if not closed %}
+<form method="post" class="stack" novalidate>{% csrf_token %}
+{% if forgot %}
+<label class="fld">Email or phone{{ form.identifier }}{% for e in form.identifier.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<button class="btn-main" type="submit">Send code</button>
+{% else %}
+<div class="code6" data-code6>{% for i in "123456" %}<input inputmode="numeric" maxlength="1" aria-label="Digit {{ i }}" autocomplete="{% if forloop.first %}one-time-code{% else %}off{% endif %}">{% endfor %}<input type="hidden" name="code"></div>
+{% for e in form.code.errors %}<span class="err center">{{ e }}</span>{% endfor %}
+{% if password_form %}
+<label class="fld">New password<span class="pw"><input type="password" name="password1" autocomplete="new-password" placeholder="At least 10 characters"><button type="button" data-show-pw>Show</button></span>{% for e in password_form.password1.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label class="fld">Repeat the password<input type="password" name="password2" autocomplete="new-password">{% for e in password_form.password2.errors %}<span class="err">{{ e }}</span>{% endfor %}{% for e in password_form.non_field_errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+{% endif %}
+<p class="hint center">Not in your inbox? Check your spam folder.</p>
+<button class="btn-main" type="submit">{% if password_form %}Save password{% else %}Confirm{% endif %}</button>
+{% endif %}
+</form>
+{% if not forgot and not password_form %}<form method="post" class="switch-line">{% csrf_token %}<button type="submit" class="linkbtn" name="resend" value="1">Send a new code</button></form>{% endif %}
+{% endif %}
+<p class="switch-line"><a href="{% url 'portal:signin' %}">Back to sign in</a></p>
+</section>
+{% endblock %}

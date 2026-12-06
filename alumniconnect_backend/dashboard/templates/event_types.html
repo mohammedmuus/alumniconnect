@@ -1,0 +1,9 @@
+{% extends "base_management.html" %}
+{% block title %}Event kinds{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:events' %}">Events</a>{% endblock %}
+{% block heading %}Event kinds{% endblock %}
+{% block content %}
+<div class="cd pad swap"><div class="cd-h"><div><b>Kinds and their statuses</b><div class="sub">Each kind has the statuses staff mark on registrations.</div></div><a class="btn p" href="{% url 'dashboard:event_type_add' %}">New kind</a></div>
+{% for t in types %}<div class="row" style="flex-wrap:wrap"><b style="flex:1 1 160px">{{ t.name }}</b><span style="flex:2 1 220px" class="chips">{% for s in t.status_list %}<span class="tag">{{ s }}</span>{% endfor %}</span><span style="color:var(--muted)">{{ t.n }} events</span><a class="btn sm" href="{% url 'dashboard:event_type_edit' t.pk %}">Edit</a></div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+<div class="narrow swap"><div class="cd pad paybox" data-payment="{% url 'portal:pay_status' payment.pk %}" data-state="{{ payment.status }}">
+{% if payment.status == "pending" %}
+<div class="spin" aria-hidden="true"></div><h1 class="h2">Approve on your phone</h1>
+<p class="center">We sent a request for {{ payment.amount|tsh }} to {{ payment.phone }}. Enter your PIN on your phone to finish. This page updates by itself.</p>
+{% if test_mode %}<div class="note">Test checkout on this computer. No money moves.</div>
+<form method="post" action="{% url 'portal:pay_test' payment.pk %}" class="acts center-acts">{% csrf_token %}<button class="btn-main sm" name="result" value="paid">Mark as paid</button><button class="btn-line sm" name="result" value="failed">Mark as failed</button></form>{% endif %}
+{% elif payment.status == "paid" %}
+<div class="okring">{% icon "check" 30 2.4 %}</div><h1 class="h2">You are going</h1>
+<p class="center">We received {{ payment.amount|tsh }} for {{ event.title }}. Your ticket is ready.</p>
+<div class="acts center-acts"><a class="btn-main sm" href="{% url 'portal:ticket' event.slug %}">See your ticket</a></div>
+{% else %}
+<h1 class="h2">Payment not completed</h1><p class="center">The payment was cancelled or did not go through. No money was taken.</p>
+<div class="acts center-acts"><a class="btn-main sm" href="{% url 'portal:event' event.slug %}">Try again</a></div>
+{% endif %}
+</div></div>
+{% endblock %}

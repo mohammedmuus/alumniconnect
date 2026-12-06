@@ -1,0 +1,11 @@
+{% extends "emails/layout.html" %}
+{% load humanize %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">Thank you</h1>
+<p style="margin:0 0 16px">We received your gift to {{ donation.campaign.title }}.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;background:#FBF5EE;border-radius:14px">
+<tr><td style="padding:10px 14px;color:#6B5F5C">Amount</td><td style="padding:10px 14px;text-align:right;font-weight:bold">TSh {{ donation.amount|intcomma }}</td></tr>
+<tr><td style="padding:10px 14px;color:#6B5F5C">Reference</td><td style="padding:10px 14px;text-align:right">{{ donation.reference }}</td></tr>
+<tr><td style="padding:10px 14px;color:#6B5F5C">Date</td><td style="padding:10px 14px;text-align:right">{{ donation.paid_at|date:"j M Y, H:i" }}</td></tr>
+</table>
+{% endblock %}

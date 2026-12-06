@@ -1,0 +1,219 @@
+{% extends "base_site.html" %}
+{% load static ui humanize %}
+{% block title %}{{ site.site_name }}: our graduates in one network{% endblock %}
+{% block head %}<link rel="preload" as="image" href="{{ hero_url }}">
+<script type="application/ld+json">{{ json_ld }}</script>{% endblock %}
+{% block content %}
+
+<section class="hero">
+<div class="hero-in">
+<img src="{{ hero_url }}" alt="Graduates in gowns raising their caps outside a school building" fetchpriority="high">
+<div class="hero-shade"></div>
+<div class="hpad">
+<div class="hero-copy">
+<div class="eyebrow glass"><i>{% icon "cap" 14 %}</i>Alumni network</div>
+<h1>Our graduates<br><span>in one network</span></h1>
+<p>Find classmates and see where they are now. Meet at reunions and events, share jobs, offer mentoring and help students who come after you.</p>
+<div class="btns">{% if site.joining_open %}<a class="btn white" href="/portal/join/">Join the network{% icon "arrow" 16 %}</a>{% endif %}<a class="btn ghost glass" href="#events">See events</a></div>
+</div>
+{% if featured %}
+<div class="deck" id="deck">
+{% for f in featured %}<a class="pcard p{% if forloop.counter0 < 4 %}{{ forloop.counter0 }}{% else %}3{% endif %}" href="/portal/join/" data-i="{{ forloop.counter0 }}">
+<img src="{{ f.photo.url }}" alt="{{ f.name }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+<div class="b"><div class="n">{{ f.name }}</div><div class="s">{{ f.class_label }}. {{ f.role }}</div>
+<div class="r"><span class="cn">Connect</span>{% if f.tag %}<span class="tag">{{ f.tag }}</span>{% endif %}</div>
+{% if f.note %}<div class="x">{{ f.note }}</div>{% endif %}</div></a>{% endfor %}
+<div class="dots">{% for f in featured %}<button type="button" aria-label="Show {{ f.name }}" data-go="{{ forloop.counter0 }}"{% if forloop.first %} class="on"{% endif %}></button>{% endfor %}</div>
+</div>
+{% endif %}
+</div></div></section>
+
+<section class="nums" aria-label="Network in numbers"><div class="grid4">
+<div class="num"><b data-count="{{ stats.members }}">{{ stats.members|intcomma }}</b><span>Members</span></div>
+<div class="num"><b data-count="{{ stats.classes }}">{{ stats.classes|intcomma }}</b><span>Graduating classes</span></div>
+<div class="num"><b data-count="{{ stats.countries }}">{{ stats.countries|intcomma }}</b><span>Countries</span></div>
+<div class="num"><b data-count="{{ stats.events }}">{{ stats.events|intcomma }}</b><span>Events this year</span></div>
+</div></section>
+
+{% if partners %}
+<section class="wrap" aria-label="Partners" style="padding-top:8px;padding-bottom:56px">
+<div class="head"><h2 style="font-size:44px">Our <span class="soft">partners</span></h2><p>Schools and organisations that work with us on events, mentoring and giving.</p></div>
+<div class="mqw"><div class="mq">{% for round in marquee_rounds %}{% for p in partners %}<{% if p.website %}a href="{{ p.website }}" target="_blank" rel="noopener"{% else %}div{% endif %} class="logo-tile"{% if round > 0 %} aria-hidden="true"{% endif %}><img src="{{ p.logo.url }}" alt="{% if round == 0 %}{{ p.name }}{% endif %}" loading="lazy"></{% if p.website %}a{% else %}div{% endif %}>{% endfor %}{% endfor %}</div></div>
+</section>
+{% endif %}
+
+<section id="network" class="wrap sec rv">
+<div class="head"><h2>What members<br><span class="soft">do here</span></h2><p>Everything happens in your account on the web or in the app. Your profile shows only what you choose to share.</p></div>
+<div class="g2">
+<div class="feat">{% icon "people" 28 1.8 "c-maroon" %}<h3>Find classmates</h3><p>Search by class year, school, city or profession and connect with one tap.</p></div>
+<div class="feat">{% icon "news" 28 1.8 "c-maroon" %}<h3>Share news</h3><p>Post a new job, a degree or a photo from a meetup. Like, comment and share.</p></div>
+<div class="feat">{% icon "calendar" 28 1.8 "c-maroon" %}<h3>Go to events</h3><p>Reunions, career talks and sports days. Register and get a ticket with a QR code.</p></div>
+<div class="feat">{% icon "briefcase" 28 1.8 "c-maroon" %}<h3>Jobs and internships</h3><p>Members post openings at their workplaces. Apply with your profile and CV.</p></div>
+<div class="feat">{% icon "star" 28 1.8 "c-maroon" %}<h3>Mentoring</h3><p>Offer an hour a month or ask an experienced graduate for advice on study and work.</p></div>
+<div class="feat">{% icon "globe" 28 1.8 "c-maroon" %}<h3>Chapters</h3><p>Join the group for your city or country and meet members who live near you.</p></div>
+</div></section>
+
+<section id="events" class="dark open-up">
+<div class="wrap" data-filter data-limit="3">
+<div class="head"><h2>Coming <br><span>up</span></h2><a class="calendar-link" href="#calendar">Calendar</a></div>
+{% if events %}
+<div class="bar">
+<label class="search">{% icon "search" 16 %}<input type="search" aria-label="Search events or places" placeholder="Search events or places" data-q></label>
+<div class="chips" role="group" aria-label="Filter"><button type="button" class="chip on" data-cat="">All</button>{% for t in event_types %}<button type="button" class="chip" data-cat="{{ t.name }}">{{ t.name }}</button>{% endfor %}</div>
+</div>
+<div class="list"><div class="evgrid">
+{% for e in events %}<a class="ev" href="{{ e.get_absolute_url }}" data-item data-cat="{{ e.event_type.name }}" data-text="{{ e.title }} {{ e.place }} {{ e.event_type.name }}">
+<div class="date{% if forloop.first %} first{% endif %}"><small>{{ e.starts_at|date:"M"|upper }}</small><b>{{ e.starts_at|date:"d" }}</b></div>
+<div style="min-width:0"><div class="k">{{ e.event_type.name }}</div><h3>{{ e.title }}</h3><div class="w">{{ e.place }}, {{ e.starts_at|time:"g:i A" }}{% if e.going %}. {{ e.going }} going{% endif %}</div></div></a>{% endfor %}
+</div><div class="fade" data-fade hidden></div></div>
+<p class="empty" data-empty hidden>Nothing matches that search. Try another word or filter.</p>
+<div class="more"><span data-status></span><button type="button" data-toggle hidden><span>Show more</span>{% icon "chev" 16 %}</button></div>
+{% else %}
+<p class="empty" style="text-align:left">New events will show here soon.</p>
+{% endif %}
+</div></section>
+
+
+<section id="jobs" class="wrap" style="padding-top:0;padding-bottom:64px" data-filter data-limit="6">
+<div class="head"><h2>Jobs from<br><span class="soft">members</span></h2><p>Openings shared by graduates at their workplaces. Sign in to apply with your profile.</p></div>
+{% if jobs %}
+<div class="bar">
+<label class="search">{% icon "search" 16 %}<input type="search" aria-label="Search jobs" placeholder="Job, workplace or city" data-q></label>
+<div class="chips" role="group" aria-label="Filter"><button type="button" class="chip on" data-cat="">All</button>{% for v, l in job_kinds %}<button type="button" class="chip" data-cat="{{ l }}">{{ l }}</button>{% endfor %}</div>
+</div>
+<div class="list"><div class="jobgrid">
+{% for j in jobs %}<article class="job" data-item data-cat="{{ j.get_kind_display }}" data-text="{{ j.title }} {{ j.workplace }} {{ j.location }} {{ j.get_kind_display }} {{ j.get_work_mode_display }}">
+<div class="job-h">{% if j.logo %}<img src="{{ j.logo.url }}" alt="" loading="lazy">{% else %}<span class="job-l">{{ j.workplace|initials }}</span>{% endif %}<div style="min-width:0"><h3>{{ j.title }}</h3><small>{{ j.workplace }}</small></div></div>
+<div class="job-t"><span>{{ j.location }}</span><span>{{ j.get_kind_display }}</span><span>{{ j.get_work_mode_display }}</span></div>
+<div class="job-f"><small>{% if j.closes_on %}Closes {{ j.closes_on|date:"j M Y" }}{% else %}Open until filled{% endif %}</small><a class="btn line" href="/portal/?next=/portal/jobs/">Apply{% icon "arrow" 14 %}</a></div>
+</article>{% endfor %}
+</div><div class="fade" data-fade hidden></div></div>
+<p class="empty" data-empty hidden>Nothing matches that search. Try another word or filter.</p>
+<div class="more"><span data-status></span><button type="button" data-toggle hidden><span>Show more</span>{% icon "chev" 16 %}</button></div>
+{% else %}<p class="empty" style="text-align:left">Jobs shared by members will show here.</p>{% endif %}
+</section>
+
+<section id="mentors" class="dark teal open-up">
+<div class="wrap rv" data-filter data-limit="4">
+<div class="head"><h2>Ask a<br><span>mentor</span></h2><p>Graduates who give time each month to students and younger members. Sign in to send a request.</p></div>
+{% if mentors %}
+<div class="bar">
+<label class="search">{% icon "search" 16 %}<input type="search" aria-label="Search mentors" placeholder="Name, work or topic" data-q></label>
+<div class="chips" role="group" aria-label="Filter"><button type="button" class="chip on" data-cat="">All</button>{% for t in mentor_topics %}<button type="button" class="chip" data-cat="{{ t }}">{{ t }}</button>{% endfor %}</div>
+</div>
+<div class="list"><div class="mentgrid">
+{% for m in mentors %}<article class="ment" data-item data-cats="{{ m.topic_list|join:'|' }}" data-text="{{ m.mentor }} {{ m.mentor.profile.headline }} {{ m.topics }} {{ m.mentor.profile.city }}">
+{% if m.mentor.profile.photo %}<img src="{{ m.mentor.profile.photo.url }}" alt="{{ m.mentor }}" loading="lazy">{% else %}<span class="ment-i">{{ m.mentor.initials }}</span>{% endif %}
+<div class="ment-b"><h3>{{ m.mentor }}</h3><small>{{ m.mentor.profile.headline }}{% if m.mentor.profile.id_year %}. Class of {{ m.mentor.profile.id_year }}{% endif %}</small>
+<div class="chips" style="margin-top:10px">{% for t in m.topic_list|slice:":3" %}<span class="tag">{{ t }}</span>{% endfor %}</div>
+<div class="ment-f"><small>{{ m.get_mode_display }}</small><a href="/portal/?next=/portal/mentoring/">Ask for mentoring{% icon "arrow" 14 %}</a></div></div>
+</article>{% endfor %}
+</div><div class="fade" data-fade hidden></div></div>
+<p class="empty" data-empty hidden>Nothing matches that search. Try another word or filter.</p>
+<div class="more"><span data-status></span><button type="button" data-toggle hidden><span>Show more</span>{% icon "chev" 16 %}</button></div>
+{% else %}<p class="empty" style="text-align:left">Mentors will show here.</p>{% endif %}
+</div></section>
+
+{% if stories %}
+<section id="stories" class="wrap rv" style="padding-top:72px;padding-bottom:72px" data-filter data-limit="4">
+<h2>Where they <br><span class="soft">are now</span></h2>
+<div class="bar">
+<label class="search">{% icon "search" 16 %}<input type="search" aria-label="Search by name, city or work" placeholder="Search by name, city or work" data-q></label>
+<div class="chips" role="group" aria-label="Filter"><button type="button" class="chip on" data-cat="">All</button>{% for t in story_topics %}<button type="button" class="chip" data-cat="{{ t.name }}">{{ t.name }}</button>{% endfor %}</div>
+</div>
+<div class="list"><div class="gridst">
+{% for s in stories %}<figure class="card story" data-item data-cat="{{ s.topic.name|default:'' }}" data-text="{{ s.name }} {{ s.subtitle }} {{ s.quote }}">
+<div class="who">{% if s.photo %}<img class="av l" src="{{ s.photo.url }}" alt="" loading="lazy">{% else %}<span class="av l t{% cycle '0' '1' '2' %}">{{ s.name|initials }}</span>{% endif %}<div style="min-width:0"><b>{{ s.name }}</b><small>{{ s.subtitle }}</small></div></div>
+<blockquote>{{ s.quote }}</blockquote>{% if s.topic %}<span class="field">{{ s.topic.name }}</span>{% endif %}</figure>{% endfor %}
+</div><div class="fade" data-fade hidden></div></div>
+<p class="empty" data-empty hidden>Nothing matches that search. Try another word or filter.</p>
+<div class="more"><span data-status></span><button type="button" data-toggle hidden><span>Show more</span>{% icon "chev" 16 %}</button></div>
+</section>
+{% endif %}
+
+<section id="giving" class="wrap" style="padding-bottom:72px">
+<div class="give">
+<div><h2>{% if campaigns|length == 1 %}{{ campaigns.0.title }}{% else %}Giving<br><span class="soft">campaigns</span>{% endif %}</h2>
+<p class="lead">{% if campaigns|length == 1 %}{{ campaigns.0.summary }}{% else %}Members give to help students and the school community. You see how much each campaign has raised.{% endif %}</p>
+</div>
+<div>
+{% for c in campaigns %}<div class="camp">
+{% if campaigns|length > 1 %}<h3>{{ c.title }}</h3><p class="sum">{{ c.summary }}</p>{% endif %}
+<div class="prog-l"><span>{{ c.raised|tsh }} given</span><span>Goal {{ c.goal|tsh }}</span></div>
+<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ c.percent }}" aria-label="{{ c.percent }} percent of the goal"><i data-w="{{ c.percent }}"></i></div>
+<div class="stats">{% if c.impact_label and c.impact_value is not None %}<div><b>{{ c.impact_value|intcomma }}</b><small>{{ c.impact_label }}</small></div>{% endif %}<div><b>{{ c.givers|intcomma }}</b><small>People giving</small></div><div><b>{{ c.percent }}%</b><small>Of the goal</small></div><a class="btn maroon" href="{{ c.get_absolute_url }}">Give now</a></div>
+</div>{% empty %}<p class="lead" style="margin-top:0">There is no open campaign right now.</p>{% endfor %}
+{% include "partials/hub.html" %}
+<div class="cal" id="calendar" aria-label="Events calendar">
+<div class="cal-h"><button type="button" data-cal="-1" aria-label="Previous month">{% icon "left" 16 %}</button><b data-cal-title></b><button type="button" data-cal="1" aria-label="Next month">{% icon "right" 16 %}</button></div>
+<div class="cal-g" data-cal-grid></div>
+<div class="cal-list" data-cal-list></div>
+</div>
+</div>
+</div></section>
+
+{% if site.show_app_section %}
+<section id="app" class="wrap" aria-label="Get the app" style="padding-bottom:72px">
+<div class="appbox">
+<div style="flex:1 1 420px;min-width:0">
+<h2>Get the<br><span>app</span></h2>
+<p>Your feed, messages, mentoring and event tickets on your phone. For Android and iPhone.</p>
+{% if site.play_link or site.appstore_link %}{% include "partials/store_badges.html" %}{% else %}<p style="font-size:14px;margin-top:14px">The apps are coming to Google Play and the App Store soon.</p>{% endif %}
+</div>
+<div style="flex:0 1 320px;display:flex;justify-content:center;align-items:flex-end;gap:18px;min-width:0">
+<div class="phone" aria-hidden="true"><div class="in">
+<div class="brand on-light" style="font-size:12px">{% logo_mark "dark" %}Alumni<span class="c">Connect</span></div>
+{% if app.banner %}<div class="bn">{{ app.banner }}</div>{% endif %}
+{% for e in events|slice:":1" %}<div class="cd"><b>{{ e.title }}</b><div style="margin-top:4px">{{ e.starts_at|date:"j M" }}, {{ e.place }}</div></div>{% endfor %}
+<div class="cd" style="padding:0;overflow:hidden"><img src="{{ hero_url }}" alt="" style="display:block;width:100%;height:88px;object-fit:cover"><div style="padding:7px">Photos from the last reunion</div></div>
+<div class="tk"><span style="color:var(--gold);font-weight:700">YOUR TICKET</span><br>Show the QR code at the door</div>
+</div>
+<div class="tabs"><span style="color:var(--maroon);font-weight:700"><span style="display:block;width:23px;height:23px;margin:0 auto 2px;border-radius:50%;background:var(--maroon)"></span>Home</span><span>Network</span><span>Mentors</span><span>Events</span><span>Jobs</span></div>
+</div>
+{% if app_qr %}<div class="qr"><img src="{{ app_qr }}" alt="QR code to download the app">Scan to download</div>{% endif %}
+</div>
+</div></section>
+{% endif %}
+
+{% if questions %}
+<section class="wrap faq" style="padding-bottom:72px">
+<div><h2>Questions</h2></div>
+<div>{% for q in questions %}<details{% if forloop.first %} open{% endif %}><summary>{{ q.question }}</summary><p>{{ q.answer|linebreaksbr }}</p></details>{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if testimonials %}
+<section class="dark ink open-up" aria-label="Testimonials">
+<div class="wrap rv" data-filter data-limit="8">
+<h2>What members <br><span>say</span></h2>
+<div class="bar">
+<label class="search">{% icon "search" 16 %}<input type="search" aria-label="Search by name or words" placeholder="Search by name or words" data-q></label>
+<div class="chips" role="group" aria-label="Filter"><button type="button" class="chip on" data-cat="">All</button>{% for d in decades %}<button type="button" class="chip" data-cat="{{ d }}">{{ d }}</button>{% endfor %}</div>
+</div>
+<div class="list"><div class="wall walls">
+{% for t in testimonials %}<figure class="card tst" data-item data-cat="{{ t.decade }}" data-text="{{ t.name }} {{ t.quote }} {{ t.class_year }}"><blockquote>{{ t.quote }}</blockquote>
+<figcaption class="who">{% if t.photo %}<img class="av m" src="{{ t.photo.url }}" alt="" loading="lazy">{% else %}<span class="av m t{% cycle '0' '1' '2' %}">{{ t.name|initials }}</span>{% endif %}<span style="min-width:0"><b>{{ t.name }}</b><small>Class of {{ t.class_year }}</small></span></figcaption></figure>{% endfor %}
+</div><div class="fade" data-fade hidden></div></div>
+<p class="empty" data-empty hidden>Nothing matches that search. Try another word or filter.</p>
+<div class="more"><span data-status></span><button type="button" data-toggle hidden><span>Show more</span>{% icon "chev" 16 %}</button></div>
+</div></section>
+{% endif %}
+
+{% if posts %}
+<section id="blog" class="wrap" aria-label="News and blog" style="padding-bottom:80px" data-filter data-limit="5">
+<h2>News from <br><span class="soft">events</span></h2>
+<div class="bar">
+<label class="search">{% icon "search" 16 %}<input type="search" aria-label="Search posts" placeholder="Search posts" data-q></label>
+<div class="chips" role="group" aria-label="Filter"><button type="button" class="chip on" data-cat="">All</button>{% for t in blog_topics %}<button type="button" class="chip" data-cat="{{ t.name }}">{{ t.name }}</button>{% endfor %}</div>
+</div>
+<div class="list"><div class="wall wallb">
+{% for b in posts %}<a href="{{ b.get_absolute_url }}" class="card post" data-item data-cat="{{ b.topic.name|default:'' }}" data-text="{{ b.title }} {{ b.excerpt }} {{ b.topic.name|default:'' }}">{% if b.cover %}<img src="{{ b.cover.url }}" alt="" loading="lazy">{% endif %}
+<div class="b"><div class="m"><span class="t c-{{ b.topic.colour|default:'maroon' }}">{{ b.topic.name|default:"News" }}</span><span style="color:var(--muted)">{{ b.published_at|date:"j M Y" }}</span></div><h3>{{ b.title }}</h3>{% if b.excerpt %}<p>{{ b.excerpt }}</p>{% endif %}<span class="read">Read{% icon "arrow" 14 %}</span></div></a>{% endfor %}
+</div><div class="fade" data-fade hidden></div></div>
+<p class="empty" data-empty hidden>Nothing matches that search. Try another word or filter.</p>
+<div class="more"><span data-status></span><button type="button" data-toggle hidden><span>Show more</span>{% icon "chev" 16 %}</button></div>
+</section>
+{% endif %}
+
+{{ calendar|json_script:"cal-data" }}
+{% endblock %}

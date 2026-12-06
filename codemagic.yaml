@@ -1,0 +1,103 @@
+workflows:
+  ios-testflight:
+    name: iOS to TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Alumni Connect
+    working_directory: alumniconnect_app
+    environment:
+      groups:
+        - alumni
+      flutter: stable
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: tz.co.alumniconnect.app
+    scripts:
+      - name: Packages
+        script: flutter pub get
+      - name: Pods
+        script: cd ios && pod install --repo-update
+      - name: Build
+        script: |
+          flutter build ipa --release \
+            --obfuscate --split-debug-info=build/symbols \
+            --build-number=$BUILD_NUMBER \
+            --dart-define=AC_CERT_SHA256=$AC_CERT_SHA256 \
+            --dart-define=AC_TEAM_ID=$AC_TEAM_ID \
+            --dart-define=AC_WATCHER_MAIL=$AC_WATCHER_MAIL \
+            --dart-define=AC_FB_API_KEY=$AC_FB_API_KEY \
+            --dart-define=AC_FB_SENDER_ID=$AC_FB_SENDER_ID \
+            --dart-define=AC_FB_PROJECT_ID=$AC_FB_PROJECT_ID \
+            --dart-define=AC_FB_IOS_APP_ID=$AC_FB_IOS_APP_ID \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/symbols/**
+      - alumniconnect_app/build/ios/ipa/*.ipa
+      - alumniconnect_app/build/symbols/**
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  ios-testflight-test:
+    name: iOS test build to TestFlight (Muus account)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Muus test
+    working_directory: alumniconnect_app
+    environment:
+      groups:
+        - alumni-test
+      flutter: stable
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: tz.co.alumniconnect.test
+    scripts:
+      - name: Test bundle ID
+        script: |
+          sed -i '' 's/PRODUCT_BUNDLE_IDENTIFIER = tz.co.alumniconnect.app;/PRODUCT_BUNDLE_IDENTIFIER = tz.co.alumniconnect.test;/' ios/Runner.xcodeproj/project.pbxproj
+          grep -c "tz.co.alumniconnect.test;" ios/Runner.xcodeproj/project.pbxproj
+      - name: Packages
+        script: flutter pub get
+      - name: Pods
+        script: cd ios && pod install --repo-update
+      - name: Build
+        script: |
+          flutter build ipa --release \
+            --obfuscate --split-debug-info=build/symbols \
+            --build-number=$BUILD_NUMBER \
+            --dart-define=AC_SHIELD=false \
+            --dart-define=AC_TEAM_ID=$AC_TEAM_ID \
+            --dart-define=AC_WATCHER_MAIL=$AC_WATCHER_MAIL \
+            --dart-define=AC_IOS_BUNDLE_ID=tz.co.alumniconnect.test \
+            --dart-define=AC_FB_API_KEY=$AC_FB_API_KEY \
+            --dart-define=AC_FB_SENDER_ID=$AC_FB_SENDER_ID \
+            --dart-define=AC_FB_PROJECT_ID=$AC_FB_PROJECT_ID \
+            --dart-define=AC_FB_IOS_APP_ID=$AC_FB_IOS_APP_ID \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - alumniconnect_app/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  ios-check:
+    name: iOS build check
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    working_directory: alumniconnect_app
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Packages
+        script: flutter pub get
+      - name: Build without signing
+        script: flutter build ios --release --no-codesign --dart-define=AC_SHIELD=false

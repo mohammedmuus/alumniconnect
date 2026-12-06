@@ -1,0 +1,12 @@
+{% extends "emails/layout.html" %}
+{% load ui %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">{% if event.status == "pending" %}Event to review{% else %}New member event{% endif %}</h1>
+<p style="margin:0 0 12px">{{ event.created_by }} posted {{ event.title }}.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;background:#FBF5EE;border-radius:14px">
+<tr><td style="padding:8px 14px;color:#6B5F5C">Date</td><td style="padding:8px 14px;text-align:right">{{ event.starts_at|date:"j M Y, H:i" }}</td></tr>
+<tr><td style="padding:8px 14px;color:#6B5F5C">Place</td><td style="padding:8px 14px;text-align:right">{{ event.place }}</td></tr>
+<tr><td style="padding:8px 14px;color:#6B5F5C">Fee</td><td style="padding:8px 14px;text-align:right">{% if event.is_paid %}{{ event.fee|tsh }}, {{ event.get_payment_mode_display|lower }}{% else %}Free{% endif %}</td></tr>
+</table>
+{% include "emails/button.html" with url=link label="Open in management" %}
+{% endblock %}

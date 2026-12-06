@@ -1,0 +1,25 @@
+{% extends "base_site.html" %}
+{% load ui humanize %}
+{% block title %}Your pledge | {{ site.site_name }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page"><div class="wrap narrow-wrap">
+<div class="panel pledge-done">
+<h1>Thank you, {{ pledge.name }}</h1>
+<p>Your pledge to {{ pledge.campaign.title }} is recorded. We sent the details to {{ pledge.email }}.</p>
+<div class="pledge-id"><small>Pledge ID</small><b>{{ pledge.reference }}</b><span>{{ pledge.amount|tsh }}</span></div>
+{% if pledge.channel == "office" %}
+<h2>Bring it to the alumni office</h2>
+<p>{{ site.address }}{% if site.office_hours %}<br>Open {{ site.office_hours }}{% endif %}{% if site.phone %}<br>Phone {{ site.phone }}{% endif %}</p>
+{% if site.map_link %}<p><a class="btn" href="{{ site.map_link }}" target="_blank" rel="noopener">Open the map</a></p>{% endif %}
+<p class="muted-p">Give the pledge ID at the office. Your receipt comes by email once your gift is recorded.</p>
+{% else %}
+<h2>Pay by bank or mobile money</h2>
+<p class="muted-p">Write {{ pledge.reference }} as the reference so we can match your gift.</p>
+{% with banks=site.bank_accounts %}{% if banks %}<h3>Bank transfer</h3>{% for b in banks %}<dl class="bank"><dt>Bank</dt><dd>{{ b.bank_name }}{% if banks|length > 1 or b.currency != "TZS" %} ({{ b.currency }}){% endif %}</dd><dt>Account name</dt><dd>{{ b.account_name }}</dd><dt>Account number</dt><dd><b>{{ b.account_number }}</b></dd>{% if b.branch %}<dt>Branch</dt><dd>{{ b.branch }}</dd>{% endif %}{% if b.swift %}<dt>SWIFT code</dt><dd>{{ b.swift }}</dd>{% endif %}</dl>{% endfor %}{% endif %}{% endwith %}
+{% if site.mobile_money %}<h3>Mobile money</h3><p>{{ site.mobile_money|linebreaksbr }}</p>{% endif %}
+{% endif %}
+<p><a class="btn maroon" href="{{ pledge.campaign.get_absolute_url }}">Back to the campaign</a></p>
+</div>
+</div></section>
+{% endblock %}

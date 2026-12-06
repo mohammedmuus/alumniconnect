@@ -1,0 +1,24 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{{ session.title }}{% endblock %}
+{% block content %}
+<div class="narrow swap stack">
+<a class="back" href="{% url 'scheduling:mine' %}">{% icon "left" 16 %}Invitations</a>
+<div class="cd pad invite-card">
+<em class="kind">{{ session.get_kind_display }}</em>
+<h1 class="h2">{{ session.title }}</h1>
+<p class="muted">From {{ session.owner }}{% if session.job %} for {{ session.job.title }} at {{ session.job.workplace }}{% endif %}</p>
+{% if invite.message %}<p class="note">{{ invite.message|linebreaksbr }}</p>{% endif %}
+<div class="where">{% if session.is_online %}{% icon "video" 18 %}<span>Online.{% if invite.status == "accepted" %} <a href="{{ session.meeting_link }}" target="_blank" rel="noopener">Join the meeting</a>{% else %} The link shows here once you accept.{% endif %}</span>{% else %}{% icon "pin" 18 %}<span>{{ session.venue }}{% if session.map_url %}. <a href="{{ session.map_url }}" target="_blank" rel="noopener">Open the map</a>{% endif %}</span>{% endif %}</div>
+{% if session.notes %}<p class="small">{{ session.notes|linebreaksbr }}</p>{% endif %}
+{% if session.cancelled_at or invite.status == "cancelled" %}<div class="errbox">This is cancelled.</div>
+{% else %}
+{% if invite.status == "accepted" and invite.slot %}<div class="ticket-ok">{% icon "check" 18 2.4 %}<span>Booked for {{ invite.slot.starts_at|date:"l j F" }}, {{ invite.slot.starts_at|time:"H:i" }} to {{ invite.slot.ends_at|time:"H:i" }}</span></div>{% elif invite.status == "declined" %}<p class="muted small">You declined. You can still choose a time below.</p>{% endif %}
+<form method="post" action="{% url 'scheduling:respond' invite.pk %}" class="stack s8">{% csrf_token %}
+<span class="flabel">{% if invite.status == "accepted" %}Change your time{% else %}Choose a time{% endif %}</span>
+{% for s in slots %}<label class="aud{% if s.taken_n >= s.capacity and invite.slot_id != s.pk %} full{% endif %}"><input type="radio" name="slot" value="{{ s.pk }}"{% if invite.slot_id == s.pk %} checked{% endif %}{% if s.taken_n >= s.capacity and invite.slot_id != s.pk %} disabled{% endif %}><span>{{ s.starts_at|date:"D j M" }}, {{ s.starts_at|time:"H:i" }} to {{ s.ends_at|time:"H:i" }}</span><small>{% if s.taken_n >= s.capacity and invite.slot_id != s.pk %}Full{% endif %}</small></label>{% empty %}<p class="muted small">There are no upcoming times. Message the organiser.</p>{% endfor %}
+<div class="acts"><button class="btn-main sm" type="submit" name="answer" value="accept">{% if invite.status == "accepted" %}Save my time{% else %}Accept{% endif %}</button>{% if invite.status != "declined" %}<button class="btn-line sm" type="submit" name="answer" value="decline" formnovalidate data-confirm="Decline this invitation?">Decline</button>{% endif %}</div>
+</form>{% endif %}
+</div>
+</div>
+{% endblock %}

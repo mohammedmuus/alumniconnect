@@ -1,0 +1,10 @@
+{% extends "base_site.html" %}
+{% block title %}{{ title }} | {{ site.site_name }}{% endblock %}
+{% block content %}
+<section class="page"><div class="wrap" style="max-width:880px"><article class="panel policy">
+<h1 style="font-size:40px">{{ title }}</h1>
+<p class="muted small">Last updated {{ updated|date:"j F Y" }}</p>
+<nav class="policy-links" aria-label="Policies">{% for name, label in policy_pages %}<a href="{% url name %}"{% if request.resolver_match.view_name == name %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<div class="prose" style="margin-top:18px">{{ body }}</div>
+</article></div></section>
+{% endblock %}

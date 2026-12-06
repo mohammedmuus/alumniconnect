@@ -1,0 +1,14 @@
+{% load ui %}
+<div class="cmodal" data-modal="report-member" hidden><form class="cbox sm-box" method="post" action="{% url 'network:report' member.public_id %}" role="dialog" aria-modal="true" aria-labelledby="report-h">{% csrf_token %}
+<div class="cbox-h"><b id="report-h">Report {{ member.first_name }}</b><button type="button" class="xbtn" data-close aria-label="Close">{% icon "x" 16 2.4 %}</button></div>
+<div class="cbox-b stack"><p class="muted small">The team reads every report. {{ member.first_name }} is not told who sent it.</p>
+<label class="fld">What is wrong<select name="reason" required>{% for v, l in reasons %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+<label class="fld">Anything else we should know<textarea name="note" rows="3" maxlength="600"></textarea></label>
+<label class="check"><input type="checkbox" name="block" value="1"> Also block {{ member.first_name }}</label></div>
+<div class="cbox-f"><span class="grow"></span><button class="btn-line sm" type="button" data-close>Cancel</button><button class="btn-main sm" type="submit">Send report</button></div>
+</form></div>
+<div class="cmodal" data-modal="block-member" hidden><form class="cbox sm-box" method="post" action="{% url 'network:block' member.public_id %}" role="dialog" aria-modal="true" aria-labelledby="block-h">{% csrf_token %}
+<div class="cbox-h"><b id="block-h">Block {{ member.first_name }}?</b><button type="button" class="xbtn" data-close aria-label="Close">{% icon "x" 16 2.4 %}</button></div>
+<div class="cbox-b"><p class="muted">You will not see each other's profiles or posts, and neither of you can send messages or invitations. Your connection ends. You can unblock later in Settings.</p></div>
+<div class="cbox-f"><span class="grow"></span><button class="btn-line sm" type="button" data-close>Cancel</button><button class="btn-danger sm" type="submit">Block</button></div>
+</form></div>

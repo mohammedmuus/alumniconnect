@@ -1,0 +1,13 @@
+{% load ui %}{% if pending %}<div class="pending-bar" role="status">{% icon "clock" 16 %}<span>Waiting for approval. You can view and like posts for now.</span><button type="button" class="linkbtn small" data-open="pending">Details</button></div>
+<div class="cmodal" data-modal="pending" data-auto="{% if pending_long %}pending-long{% else %}pending{% endif %}" hidden><div class="cbox sm-box" role="dialog" aria-modal="true" aria-labelledby="pending-h">
+<div class="cbox-h"><b id="pending-h">{% if pending_long %}Still waiting for approval{% else %}Welcome to Alumni Connect{% endif %}</b><button type="button" class="xbtn" data-close aria-label="Close">{% icon "x" 16 2.4 %}</button></div>
+<div class="cbox-b stack">
+{% if pending_long %}<p>A class representative or an alumni admin has not approved you yet. Ask them to approve you so you can post, message, connect and take part.</p>
+{% if pending_reps %}<div class="rep-list">{% for r in pending_reps %}<a class="rep" href="{% url 'portal:member' r.user.public_id %}">{% if r.photo %}<img class="av" src="{{ r.photo|thumb }}" alt="" loading="lazy">{% else %}<span class="av">{{ r.user.initials }}</span>{% endif %}<span class="pi"><b>{{ r.user.get_full_name }}</b><small>Class representative, {{ r.class_label }}</small></span></a>{% endfor %}</div>
+<form method="post" action="{% url 'portal:approval_ask' %}">{% csrf_token %}<button class="btn-main sm" type="submit">Ask them to approve me</button></form>
+{% else %}<p class="muted">Your class has no representative on Alumni Connect yet.</p>{% endif %}
+<p class="small">Or contact the alumni admins, who can approve anyone: {% if admin_contact.email %}<a href="mailto:{{ admin_contact.email }}">{{ admin_contact.email }}</a>{% endif %}{% if admin_contact.phone %}, <a href="tel:{{ admin_contact.phone }}">{{ admin_contact.phone }}</a>{% endif %}.</p>
+{% else %}<p>Your class representatives or the alumni admins will approve you soon.</p><p>Until then you can view everything and like posts. Posting, comments, messages, connections, events, jobs and mentoring open once you are approved.</p>{% endif %}
+</div>
+<div class="cbox-f"><span class="grow"></span><button class="btn-line sm" type="button" data-close>OK</button></div>
+</div></div>{% endif %}

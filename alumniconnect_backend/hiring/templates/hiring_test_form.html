@@ -1,0 +1,17 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{% if test %}Edit test{% else %}New test{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="cd pad narrow swap" novalidate data-guard data-test-form>{% csrf_token %}
+<div class="cd-h"><h1 class="h2">{% if test %}Edit test{% else %}New aptitude test{% endif %}</h1><a class="xbtn" href="{% url 'hiring:board' job.pk %}" aria-label="Close">{% icon "x" 16 2.4 %}</a></div>
+<p class="muted small">For {{ job.title }}. Multiple choice answers are marked for you; you mark short answers.</p>
+{% if form.non_field_errors %}<div class="errbox">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+<div class="fgrid two-c">{% for f in form %}{% if f.name == "questions_json" %}{{ f }}{% elif f.name == "title" or f.name == "instructions" %}<div class="full">{% include "partials_fld.html" %}</div>{% else %}{% include "partials_fld.html" %}{% endif %}{% endfor %}</div>
+<span class="flabel">Questions</span>
+{% for e in form.questions_json.errors %}<div class="errbox">{{ e }}</div>{% endfor %}
+<div class="qlist" data-qlist></div>
+<div class="acts"><button type="button" class="btn-line sm" data-qadd="choice">{% icon "plus" 14 2.2 %}Multiple choice</button><button type="button" class="btn-line sm" data-qadd="short">{% icon "plus" 14 2.2 %}Short answer</button></div>
+{{ existing|json_script:"q-existing" }}
+<div class="form-acts"><a class="btn-line" href="{% url 'hiring:board' job.pk %}">Cancel</a><button class="btn-main" type="submit">Save test</button></div>
+</form>
+{% endblock %}

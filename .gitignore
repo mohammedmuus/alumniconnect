@@ -1,0 +1,39 @@
+# Secrets and keys: never in Git
+.env
+*.env
+**/key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+*firebase*.json
+*service-account*.json
+
+# Data, uploads and backups
+**/db.sqlite3*
+alumniconnect_backend/media/
+alumniconnect_backend/private_media/
+alumniconnect_backend/backups/
+alumniconnect_backend/staticfiles/
+alumniconnect_backend/_to_delete/
+
+# Local tools and builds
+**/.venv/
+**/venv/
+**/__pycache__/
+*.pyc
+**/.idea/
+**/.vscode/
+alumniconnect_app/build/
+alumniconnect_app/.dart_tool/
+*.log
+.DS_Store
+
+# Old copy, safe to delete
+alumniconnect_app/codemagic.yaml.moved
+
+# Upload zips
+*.zip

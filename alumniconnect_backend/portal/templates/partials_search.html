@@ -1,0 +1,1 @@
+{% load ui %}<form class="srch-row" method="get" role="search">{% if tab %}<input type="hidden" name="tab" value="{{ tab }}">{% endif %}<label class="field-search">{% icon "search" 16 %}<span class="sr">{{ hint }}</span><input type="search" name="q" value="{{ q }}" placeholder="{{ hint }}" maxlength="80"></label></form>

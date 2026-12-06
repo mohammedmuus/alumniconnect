@@ -1,0 +1,7 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">Your event is waiting for approval</h1>
+<p style="margin:0 0 10px">Hello {{ name }}, we received {{ event.title }}.</p>
+<p style="margin:0 0 10px">Payments before the event must be approved by the alumni admins first. Please contact them to get it approved so it can be listed{% if site.email %}: {{ site.email }}{% endif %}{% if site.phone %}, {{ site.phone }}{% endif %}.</p>
+<p style="margin:0">Fees are paid into the Alumni Connect account and we send the money collected to you.</p>
+{% endblock %}

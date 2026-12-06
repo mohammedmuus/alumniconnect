@@ -1,0 +1,6 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">Set your password</h1>
+<p style="margin:0">Hello {{ user.first_name }}, {% if new %}a management account has been made for you{% else %}you asked to set a new password{% endif %}. Use the button to choose your password. The link works for 3 days.</p>
+{% include "emails/button.html" with url=link label="Set password" %}
+{% endblock %}

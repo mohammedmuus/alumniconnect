@@ -1,0 +1,26 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{{ session.title }}{% endblock %}
+{% block content %}
+<div class="swap stack">
+<a class="back" href="{% url 'mentorship:home' %}">{% icon "left" 16 %}Mentorship</a>
+<div class="page-h"><div><em class="kind">{{ session.get_kind_display }}</em><h1 class="h2">{{ session.title }}</h1><p class="muted" style="margin:2px 0 0">{{ session.get_mode_display }}{% if session.cancelled_at %}. Cancelled{% endif %}</p></div>
+<div class="head-acts"><a class="btn-line sm" href="?export=pdf" data-download>{% icon "download" 15 %}PDF</a><a class="btn-line sm" href="?export=excel" data-download>{% icon "download" 15 %}Excel</a>{% if not session.cancelled_at %}<a class="btn-line sm" href="{% url 'mentorship:programme_edit' session.pk %}">{% icon "edit" 15 %}Edit</a><form method="post" action="{% url 'mentorship:cancel' session.pk %}">{% csrf_token %}<button class="btn-line sm" type="submit" data-confirm="Cancel {{ session.title }}? Everyone invited is told.">Cancel</button></form>{% endif %}<form method="post" action="{% url 'mentorship:delete' session.pk %}">{% csrf_token %}<button class="btn-line sm" type="submit" data-confirm="Delete {{ session.title }}? This cannot be undone.">{% icon "trash" 15 %}Delete</button></form></div></div>
+<div class="two-eq">
+<div class="cd pad"><b class="cd-t">Where</b>
+{% if session.is_online %}<p class="small">{% icon "video" 16 %} <a href="{{ session.meeting_link }}" target="_blank" rel="noopener">{{ session.meeting_link|truncatechars:60 }}</a></p>{% else %}<p class="small">{% icon "pin" 16 %} {{ session.venue }}{% if session.map_url %}. <a href="{{ session.map_url }}" target="_blank" rel="noopener">Open the map</a>{% endif %}</p>{% endif %}
+{% if session.notes %}<p class="small muted">{{ session.notes|linebreaksbr }}</p>{% endif %}</div>
+<div class="cd pad"><b class="cd-t">Dates</b>{% for s in slots %}<div class="row"><span class="pi"><b>{{ s.starts_at|date:"D j M" }}, {{ s.starts_at|time:"H:i" }} to {{ s.ends_at|time:"H:i" }}</b></span><span class="tag{% if s.taken_n >= s.capacity %} teal{% endif %}">{{ s.taken_n }} of {{ s.capacity }}</span></div>{% endfor %}</div>
+</div>
+{% if not session.cancelled_at %}<form method="post" action="{% url 'mentorship:invite' session.pk %}" class="cd pad" data-bulk>{% csrf_token %}
+<div class="cd-h"><b>Invite mentees</b>{% if candidates %}<label class="check small"><input type="checkbox" data-bulk-all>Choose all</label>{% endif %}</div>
+{% for m in candidates %}<label class="row pick"><input type="checkbox" name="ids" value="{{ m.pk }}" data-bulk-one>{% if m.profile.photo %}<img loading="lazy" decoding="async" class="av sm" src="{{ m.profile.photo|thumb }}" alt="">{% else %}<span class="av sm">{{ m.initials }}</span>{% endif %}<span class="pi"><b>{{ m }}</b><small>{{ m.profile.class_label }}</small></span></label>
+{% empty %}<p class="muted small">{% if invites %}Everyone you mentor is invited.{% else %}Accept mentoring requests first, then invite those people here.{% endif %}</p>{% endfor %}
+<div class="bulkbar" data-bulkbar hidden><b><span data-bulk-n>0</span> chosen</b><div class="bulk-msg"><label class="sr" for="inv-msg">Message</label><input id="inv-msg" type="text" name="message" maxlength="800" placeholder="Add a short message (optional)"></div><div class="bulk-acts"><button class="btn-main xs" type="submit">Send invitations</button></div></div>
+</form>{% endif %}
+<div class="cd pad"><b class="cd-t">Invited</b>
+{% for i in invites %}<div class="row"><a class="person" href="{% url 'portal:member' i.user.public_id %}">{% if i.user.profile.photo %}<img loading="lazy" decoding="async" class="av sm" src="{{ i.user.profile.photo|thumb }}" alt="">{% else %}<span class="av sm">{{ i.user.initials }}</span>{% endif %}<span class="pi"><b>{{ i.user }}</b><small>{% if i.slot %}{{ i.slot.starts_at|date:"D j M" }}, {{ i.slot.starts_at|time:"H:i" }}{% else %}No date chosen{% endif %}</small></span></a><span class="tag{% if i.status == 'accepted' %} teal{% endif %}">{{ i.get_status_display }}</span></div>
+{% empty %}<p class="muted small">No one invited yet.</p>{% endfor %}
+</div>
+</div>
+{% endblock %}

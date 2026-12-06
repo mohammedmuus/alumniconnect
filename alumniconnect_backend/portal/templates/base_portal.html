@@ -1,0 +1,42 @@
+{% load static ui %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#FAF6F0">
+<meta name="csrf-token" content="{{ csrf_token }}">
+<title>{% block title %}Home{% endblock %} | {{ site.site_name }}</title>
+<link rel="icon" href="{% static 'img/favicon-32.png' %}" type="image/png">
+<link rel="manifest" href="{% url 'portal:manifest' %}">
+<link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+<link rel="preload" href="{% static 'fonts/bricolage.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% asset 'css/portal.css' %}">
+</head>
+<body class="app graffiti" data-poll="{% url 'notifications:poll' %}" data-seen-url="{% url 'feed:seen' %}">
+<div class="loadbar" id="loadbar" aria-hidden="true"></div>
+<div class="toasts" id="toasts" aria-live="polite">{% for m in messages %}<div class="toast {% if m.tags == 'error' %}bad{% else %}ok{% endif %}" role="status"><span>{{ m }}</span><button type="button" aria-label="Close">&#215;</button></div>{% endfor %}</div>
+<header class="ptop">
+<div class="ptop-in">
+<a class="brand gl pill-brand" href="{% url 'portal:home' %}">{% logo_mark "dark" %}Alumni<span>Connect</span></a>
+<nav class="pnav gl{% if nav_wide %} wide{% elif nav_wider %} wider{% endif %}" aria-label="Main" data-pnav>
+<span class="pnav-dot" aria-hidden="true"></span>
+{% for key, label, url, icon in portal_nav %}<a href="{{ url }}" data-key="{{ key }}" class="{% if key == nav_key %}on{% endif %}"{% if key == nav_key %} aria-current="page"{% endif %}><span class="ic">{% icon icon 20 1.9 %}{% if key == "messages" and unread_messages %}<em data-badge="messages">{{ unread_messages }}</em>{% elif key == "network" and invite_count %}<em>{{ invite_count }}</em>{% endif %}</span>{{ label }}</a>{% endfor %}
+</nav>
+<div class="ptop-r">
+<form class="psearch gl" method="get" action="{% url 'portal:search' %}" role="search"><label class="sr" for="top-q">Search people, posts, events, jobs and mentors</label>{% icon "search" 17 %}<input id="top-q" type="search" name="q" maxlength="80" placeholder="Search people, posts, jobs" value="{% if nav_key == 'search' %}{{ q }}{% endif %}"></form>
+<a class="gl round" href="{% url 'notifications:list' %}" aria-label="Notifications" data-bell>{% icon "bell" 20 1.9 %}<i class="dotb"{% if not unread_notes %} hidden{% endif %}></i></a>
+<a class="me-av" href="{% url 'portal:me' %}" aria-label="My profile">{% if request.user.profile.photo %}<img loading="lazy" decoding="async" src="{{ request.user.profile.photo|thumb }}" alt="">{% else %}<span>{{ request.user.initials }}</span>{% endif %}</a>
+<form method="post" action="{% url 'portal:signout' %}" class="out-f">{% csrf_token %}<button type="submit" class="gl round" aria-label="Sign out" title="Sign out">{% icon "logout" 19 1.9 %}</button></form>
+</div>
+</div>
+</header>
+<main class="pmain" id="main">{% include "partials_pending.html" %}{% if portal_tour %}{% include "partials_tour.html" %}{% endif %}{% block content %}{% endblock %}</main>
+<nav class="pdock" aria-label="Main" data-dock>
+<span class="cat" aria-hidden="true"></span>
+{% for key, label, url, icon in portal_dock %}<a href="{{ url }}" data-i="{{ forloop.counter0 }}" class="{% if key == nav_key %}on{% endif %}"{% if key == nav_key %} aria-current="page"{% endif %}><span class="ic">{% icon icon 21 1.9 %}{% if key == "messages" and unread_messages %}<em data-badge="messages">{{ unread_messages }}</em>{% elif key == "network" and invite_count %}<em>{{ invite_count }}</em>{% endif %}</span><span class="lb">{{ label }}</span></a>{% endfor %}
+</nav>
+<script src="{% asset 'js/portal.js' %}" defer></script>
+<script src="{% asset 'js/work.js' %}" defer></script>
+</body>
+</html>

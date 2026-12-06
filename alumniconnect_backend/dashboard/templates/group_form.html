@@ -1,0 +1,15 @@
+{% extends "base_management.html" %}
+{% block title %}{% if group %}{{ group }}{% else %}New group{% endif %}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:staff' %}?tab=groups">Users and groups</a>{% endblock %}
+{% block heading %}{% if group %}{{ group }}{% else %}New group{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="cd pad swap" novalidate data-guard>{% csrf_token %}
+<div class="form">{% include "partials/fld.html" with f=form.name %}{% include "partials/fld.html" with f=form.about %}</div>
+<b style="display:block;margin-top:18px">This group can</b>
+<div class="tw tbl-d"><table class="tbl" style="min-width:520px"><thead><tr><th>Area</th><th style="text-align:center">View</th><th style="text-align:center">Add</th><th style="text-align:center">Change</th><th style="text-align:center">Delete</th></tr></thead><tbody>
+{% for label, cells in form.matrix %}<tr><td>{{ label }}</td>{% for c in cells %}<td style="text-align:center"><input type="checkbox" class="chk" name="{{ c.html_name }}" aria-label="{{ label }}"{% if c.value %} checked{% endif %} data-perm="{{ forloop.parentloop.counter0 }}-{{ forloop.counter0 }}"></td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m" data-perm-mirror>{% for label, cells in form.matrix %}<div class="mcard"><b>{{ label }}</b><div class="chips" style="margin-top:8px">{% for c in cells %}<label class="chip" style="height:32px"><input type="checkbox" class="chk" data-perm-for="{{ forloop.parentloop.counter0 }}-{{ forloop.counter0 }}"{% if c.value %} checked{% endif %}>{% cycle "View" "Add" "Change" "Delete" %}</label>{% endfor %}</div></div>{% endfor %}</div>
+<div class="sticky-acts"><a class="btn" href="{% url 'dashboard:staff' %}?tab=groups">Cancel</a><button class="btn p" type="submit">Save group</button></div>
+</form>
+{% endblock %}

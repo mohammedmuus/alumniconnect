@@ -1,0 +1,22 @@
+{% extends "base_management.html" %}
+{% block title %}Payment gateways{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:giving' %}">Giving</a> / Payment gateways{% endblock %}
+{% block heading %}Payment gateways{% endblock %}
+{% block content %}
+<form method="post" class="stack swap" novalidate autocomplete="off" data-guard>{% csrf_token %}
+{% if form.non_field_errors %}<div class="errbox">{{ form.non_field_errors.0 }}</div>{% endif %}
+<div class="g2">
+<div class="cd pad"><div class="cd-h"><div><b>AzamPay</b><div class="sub">Phone prompts for M-Pesa, Mixx by Yas, Airtel Money and HaloPesa.</div></div><span class="tag {% if azampay_on %}g{% else %}b{% endif %}">{% if azampay_on %}{% if azampay_sandbox %}On, sandbox{% else %}On, live{% endif %}{% else %}Off{% endif %}</span></div>
+<div class="form" style="margin-top:12px">{% include "partials/fld.html" with f=form.azampay_mode %}{% include "partials/fld.html" with f=form.azampay_app_name %}{% include "partials/fld.html" with f=form.azampay_client_id %}{% include "partials/fld.html" with f=form.azampay_client_secret %}{% include "partials/fld.html" with f=form.azampay_api_key %}{% include "partials/fld.html" with f=form.azampay_callback_token %}</div>
+{% if links.azampay %}<p class="note" style="margin-top:12px">Callback address to give AzamPay:<br><span class="mono" style="word-break:break-all">{{ links.azampay }}</span></p>{% endif %}
+</div>
+<div class="cd pad"><div class="cd-h"><div><b>Selcom</b><div class="sub">Cards and mobile money on Selcom's own page. Selcom has no sandbox, so test with small real amounts.</div></div><span class="tag {% if selcom_on %}g{% else %}b{% endif %}">{% if selcom_on %}On{% else %}Off{% endif %}</span></div>
+<div class="form" style="margin-top:12px">{% include "partials/fld.html" with f=form.selcom_mode %}{% include "partials/fld.html" with f=form.selcom_vendor %}{% include "partials/fld.html" with f=form.selcom_api_key %}{% include "partials/fld.html" with f=form.selcom_api_secret %}{% include "partials/fld.html" with f=form.selcom_webhook_token %}</div>
+{% if links.selcom %}<p class="note" style="margin-top:12px">Webhook address to give Selcom:<br><span class="mono" style="word-break:break-all">{{ links.selcom }}</span></p>{% endif %}
+</div>
+</div>
+<div class="cd pad"><b>Remove a saved key</b><p class="note" style="margin:6px 0 10px">Tick a key to delete it when you save.</p><div class="chips-row">{% for c in form.clear %}<label class="chk">{{ c.tag }} {{ c.choice_label|cut:"_"|capfirst }}</label>{% endfor %}</div></div>
+<div class="acts"><button class="btn p" type="submit">Save payment settings</button></div>
+<p class="note">Keys are stored encrypted and never shown again. Leave a box empty to keep the saved key. Last changed {% if keys.updated_by %}by {{ keys.updated_by.get_full_name }}, {% endif %}{{ keys.updated_at|date:"j M Y H:i" }}.</p>
+</form>
+{% endblock %}

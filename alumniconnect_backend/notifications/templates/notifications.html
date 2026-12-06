@@ -1,0 +1,13 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="narrow swap">
+<div class="page-h notes-h"><h1 class="disp">Notifications</h1>{% if notes %}<form method="post" action="{% url 'notifications:clear' %}">{% csrf_token %}<button class="btn-line sm" type="submit" data-confirm="Remove all your notifications?">Clear all</button></form>{% endif %}</div>
+<div class="cd notes">
+{% for n in notes %}<form method="post" action="{% url 'notifications:open' n.pk %}" class="note{% if n.fresh %} fresh{% endif %}">{% csrf_token %}<button type="submit">{% if n.actor and n.actor.profile.photo %}<img loading="lazy" decoding="async" class="av" src="{{ n.actor.profile.photo|thumb }}" alt="">{% elif n.actor %}<span class="av">{{ n.actor.initials }}</span>{% else %}<span class="av brandav">{% logo_mark "light" %}</span>{% endif %}<span class="pi"><span class="note-t">{{ n.text }}</span><small>{{ n.get_kind_display }}. {{ n.created_at|ago }}</small></span></button>{% for i in n.ids|slice:"1:" %}<input type="hidden" name="also" value="{{ i }}">{% endfor %}<button class="note-x" type="submit" formaction="{% url 'notifications:remove' n.pk %}" aria-label="Remove this notification" title="Remove">{% icon "x" 15 2.2 %}</button></form>
+{% empty %}<div class="empty">{% icon "bell" 28 1.6 %}<b>Nothing new</b><p class="muted">Invitations, replies and event updates will show here.</p></div>{% endfor %}
+</div>
+{% if page.has_other_pages %}<nav class="pages-nav" aria-label="Pages">{% if page.has_previous %}<a class="btn-line sm" href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}<span class="muted small">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="btn-line sm" href="?page={{ page.next_page_number }}">Older</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}

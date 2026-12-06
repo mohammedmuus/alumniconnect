@@ -1,0 +1,18 @@
+{% extends "base_management.html" %}
+{% load ui %}
+{% block title %}{% if test %}Edit {{ test.title }}{% else %}New test{% endif %}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:work' %}?tab=tests">Hiring and mentoring</a>{% endblock %}
+{% block heading %}{% if test %}Edit test{% else %}New aptitude test{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="cd pad swap" novalidate data-guard data-test-form>{% csrf_token %}
+<div class="note" style="margin-bottom:14px">For {{ job.title }} at {{ job.workplace }}. Multiple choice answers are marked automatically; short answers are marked by hand.</div>
+{% if form.non_field_errors %}<div class="errbox" style="margin-bottom:14px" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+<div class="form">{% for f in form %}{% if f.name == "questions_json" %}{{ f }}{% else %}{% include "partials/fld.html" %}{% endif %}{% endfor %}</div>
+<b style="display:block;margin:16px 0 8px">Questions</b>
+{% for e in form.questions_json.errors %}<div class="errbox" style="margin-bottom:10px">{{ e }}</div>{% endfor %}
+<div class="qlist" data-qlist></div>
+<div class="acts"><button type="button" class="btn sm" data-qadd="choice">Add multiple choice</button><button type="button" class="btn sm" data-qadd="short">Add short answer</button></div>
+{{ existing|json_script:"q-existing" }}
+<div class="sticky-acts"><a class="btn" href="{{ back }}">Cancel</a><button class="btn p" type="submit">Save test</button></div>
+</form>
+{% endblock %}

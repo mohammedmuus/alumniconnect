@@ -1,0 +1,13 @@
+{% extends "base_management.html" %}
+{% block title %}Answers{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:work_test' invite.test_id %}">{{ invite.test.title }}</a>{% endblock %}
+{% block heading %}Answers from {{ invite.user }}{% endblock %}
+{% block content %}
+<form method="post" class="cd pad swap">{% csrf_token %}
+<p class="help">Score so far {{ invite.score|default:0 }}. Give points to each short answer, then save.</p>
+{% for q, a in items %}<div class="row" style="display:block"><b>{{ forloop.counter }}. {{ q.text }}</b>
+{% if q.kind == "choice" %}<p style="margin:4px 0">{% if a and a.choice is not None %}Chose: {% for c in q.choices %}{% if forloop.counter0 == a.choice %}{{ c }}{% endif %}{% endfor %}{% else %}No answer{% endif %} <span class="tag{% if a and a.choice == q.answer %} g{% endif %}">{% if a and a.choice == q.answer %}{{ q.points }}{% else %}0{% endif %} / {{ q.points }}</span></p>
+{% else %}<p class="wk-answer">{{ a.text|default:"No answer"|linebreaksbr }}</p><label class="fld" style="max-width:220px">Points out of {{ q.points }}<input type="number" name="points_{{ q.pk }}" min="0" max="{{ q.points }}" value="{{ a.points|default_if_none:'' }}"></label>{% endif %}</div>{% endfor %}
+<div class="sticky-acts"><a class="btn" href="{% url 'dashboard:work_test' invite.test_id %}">Back</a><button class="btn p" type="submit">Save marks</button></div>
+</form>
+{% endblock %}

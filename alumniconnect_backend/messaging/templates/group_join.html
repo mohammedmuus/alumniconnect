@@ -1,0 +1,16 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{% if group %}{{ group.name }}{% else %}Invite link{% endif %}{% endblock %}
+{% block content %}
+<div class="swap stack narrow">
+<section class="cd pad join-card">
+{% if group %}<span class="av grp lg">{{ group.initials }}</span>
+<h1 class="h2">{{ group.name }}</h1>
+<p class="muted small">{{ group.get_kind_display }} group, {{ size }} of {{ group.limit }} people{% if group.batch_label %}. {{ group.batch_label }}{% endif %}</p>
+{% if group.about %}<p>{{ group.about }}</p>{% endif %}
+{% if reason %}<p class="notice-line">{{ reason }}</p><a class="btn-line" href="{% url 'messaging:inbox' %}">Back to messages</a>
+{% else %}<form method="post">{% csrf_token %}<button class="btn-main" type="submit">Join the group</button></form>{% endif %}
+{% else %}<span class="av grp lg">{% icon "link" 22 %}</span><h1 class="h2">This link no longer works</h1><p class="muted">Ask someone in the group to send you the new link.</p><a class="btn-line" href="{% url 'messaging:inbox' %}">Back to messages</a>{% endif %}
+</section>
+</div>
+{% endblock %}

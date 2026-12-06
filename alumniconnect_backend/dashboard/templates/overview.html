@@ -1,0 +1,24 @@
+{% extends "base_management.html" %}
+{% block title %}Overview{% endblock %}
+{% block crumb %} / Overview{% endblock %}
+{% block heading %}Overview{% endblock %}
+{% block content %}
+<div class="stack swap">
+<div class="k4">{% for label, value, note, tone in kpis %}<div class="cd kpi"><small>{{ label }}</small><b>{{ value }}</b>{% if note %}<em class="{{ tone }}">{{ note }}</em>{% endif %}</div>{% endfor %}</div>
+<div class="g2">
+<div class="cd pad"><div class="cd-h"><b>New members</b><div class="chips"><a class="chip{% if weeks == 4 %} on{% endif %}" href="?weeks=4">4 weeks</a><a class="chip{% if weeks == 12 %} on{% endif %}" href="?weeks=12">12 weeks</a><a class="chip{% if weeks == 52 %} on{% endif %}" href="?weeks=52">Year</a></div></div>
+<svg class="chart" viewBox="0 0 600 200" role="img" aria-label="New members per week"><line x1="0" x2="600" y1="10" y2="10" stroke="#F0E8DF"/><line x1="0" x2="600" y1="70" y2="70" stroke="#F0E8DF"/><line x1="0" x2="600" y1="130" y2="130" stroke="#F0E8DF"/><line x1="0" x2="600" y1="190" y2="190" stroke="#F0E8DF"/>
+{% for s in series %}<rect x="{{ s.x }}" y="{{ s.y }}" width="{{ s.w }}" height="{{ s.h }}" rx="5" fill="{% if forloop.last %}#6E1423{% else %}#C9A6AC{% endif %}"><title>{{ s.label }}: web {{ s.web }}, apps {{ s.apps }}</title></rect>{% endfor %}
+<polyline points="{{ line }}" fill="none" stroke="#B98A3E" stroke-width="2.5" stroke-linejoin="round"/></svg>
+<div class="legend"><span><i style="width:10px;height:10px;border-radius:3px;background:#6E1423"></i>Web</span><span><i style="width:14px;height:2px;background:#B98A3E"></i>Apps</span></div>
+</div>
+<div class="cd pad"><b style="font-size:15px">System</b><div style="margin-top:6px">{% for name, value, state in health %}<div class="row"><span class="dotx{% if state == 'warn' %} w{% elif state == 'bad' %} b{% endif %}"></span><span style="flex:1">{{ name }}</span><span style="color:var(--muted);font-size:12.5px">{{ value }}</span></div>{% endfor %}</div></div>
+</div>
+<div class="g2">
+<div class="cd pad"><div class="cd-h"><b>Newest members</b><a class="btn ghost" href="{% url 'dashboard:members' %}">All members</a></div>
+{% for p in newest %}<a class="row" href="{% url 'dashboard:member_detail' p.pk %}" style="color:inherit"><span class="av t{% cycle '0' '1' '2' %}">{{ p.user.initials }}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:14px">{{ p.user }}</b><small style="color:var(--muted)">{{ p.class_label }}. {{ p.created_at|timesince }} ago</small></span><span class="tag m">{{ p.member_id }}</span></a>{% empty %}<div class="empty"><b>No members yet</b>New sign ups show here.</div>{% endfor %}
+</div>
+<div class="cd pad"><b style="font-size:15px">Live activity</b><div class="scroll" style="margin-top:6px">{% for a in activity %}<div class="row" style="align-items:flex-start"><span class="dotx{% if a.action == 'failed_sign_in' or a.action == 'deleted' %} b{% elif a.action == 'payment' %}{% else %} w{% endif %}" style="margin-top:6px"></span><span style="flex:1">{{ a.actor_label }}: {{ a.get_action_display|lower }} {{ a.record }}</span><span style="color:var(--grey);font-size:12px;white-space:nowrap">{{ a.created_at|date:"j M H:i" }}</span></div>{% empty %}<div class="empty"><b>Nothing yet</b>Staff actions show here.</div>{% endfor %}</div></div>
+</div>
+</div>
+{% endblock %}

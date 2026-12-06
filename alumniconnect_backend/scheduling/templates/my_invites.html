@@ -1,0 +1,15 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}My invitations{% endblock %}
+{% block content %}
+<div class="narrow swap stack">
+<div class="page-h"><h1 class="disp">Invitations</h1></div>
+{% include "partials_search.html" with hint="Search invitations and tests" %}
+<div class="cd pad"><b class="cd-t">Interviews and sessions</b>
+{% for i in invites %}<a class="row" href="{% url 'scheduling:invite' i.pk %}"><span class="date sm">{% if i.slot %}<small>{{ i.slot.starts_at|date:"M"|upper }}</small><b>{{ i.slot.starts_at|date:"d" }}</b>{% else %}{% icon "calendar" 18 %}{% endif %}</span><span class="pi"><b>{{ i.session.title }}</b><small>From {{ i.session.owner }}{% if i.session.job %} for {{ i.session.job.title }}{% endif %}. {{ i.session.get_mode_display }}</small></span><span class="tag{% if i.status == 'accepted' %} teal{% endif %}">{% if i.session.cancelled_at %}Cancelled{% else %}{{ i.get_status_display }}{% endif %}</span></a>
+{% empty %}<p class="muted small">Invitations to interviews, programmes and trainings show here.</p>{% endfor %}{% include "partials_pager.html" with pg=invites param="ipage" keep=keep %}</div>
+<div class="cd pad"><b class="cd-t">Tests</b>
+{% for t in tests %}<a class="row" href="{% url 'assessments:take' t.pk %}"><span class="date sm">{% icon "clipboard" 18 %}</span><span class="pi"><b>{{ t.test.title }}</b><small>From {{ t.test.owner }}{% if t.test.job %} for {{ t.test.job.title }}{% endif %}. {{ t.test.minutes }} minutes</small></span><span class="tag{% if t.status == 'submitted' %} teal{% endif %}">{{ t.get_status_display }}</span></a>
+{% empty %}<p class="muted small">Tests you are invited to take show here.</p>{% endfor %}{% include "partials_pager.html" with pg=tests param="tpage" keep=keep %}</div>
+</div>
+{% endblock %}

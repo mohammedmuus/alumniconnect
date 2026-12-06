@@ -1,0 +1,42 @@
+{% load static ui %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#3D0A14">
+<title>{% block title %}Management{% endblock %} | {{ site.site_name }}</title>
+<link rel="icon" href="{% static 'img/favicon-32.png' %}" type="image/png">
+<link rel="preload" href="{% static 'fonts/bricolage.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% asset 'css/management.css' %}">
+</head>
+<body>
+<div class="loadbar" id="loadbar" aria-hidden="true"></div>
+<div class="toasts" id="toasts" aria-live="polite">{% for m in messages %}<div class="toast {% if m.tags == 'error' %}bad{% else %}ok{% endif %}" role="status"><span>{{ m }}</span><button type="button" aria-label="Close">&#215;</button></div>{% endfor %}</div>
+<div class="app">
+<aside class="side" aria-label="Management">
+<a class="brand" href="{% url 'dashboard:overview' %}">{% logo_mark "dark" %}<em style="font-style:normal">Alumni<span>Connect</span></em></a>
+{% for g in nav_groups %}<div class="grp"><div class="grp-t">{{ g.title }}</div>{% for n in g.items %}<a class="nav{% if n.on %} on{% endif %}" href="{{ n.url }}"{% if n.on %} aria-current="page"{% endif %}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.icon }}"/></svg><span>{{ n.label }}</span>{% if n.count %}<em class="cnt">{{ n.count }}</em>{% endif %}<i></i></a>{% endfor %}</div>{% endfor %}
+</aside>
+<div class="main-col">
+<header class="bar">
+<div class="t"><div class="crumb"><a href="{% url 'dashboard:overview' %}">Management</a>{% block crumb %}{% endblock %}</div><h1>{% block heading %}{% endblock %}</h1></div>
+<span class="env{% if debug_mode %} dev{% endif %} hide-m">{% if debug_mode %}Development{% else %}Production{% endif %}</span>
+<a class="pill" href="/" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="hide-m">View site</span></a>
+<div class="me"><button type="button" aria-haspopup="true" aria-expanded="false" data-me>{{ user.initials }}</button>
+<div class="me-menu" hidden data-me-menu><div class="who"><b>{{ user.get_full_name|default:user.email }}</b><small>{% if user.is_superuser %}Super admin{% else %}{{ user.staff_group|default:"Staff" }}{% endif %}</small></div>
+<form method="post" action="{% url 'dashboard:logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div></div>
+</header>
+<main class="main" id="main">{% block content %}{% endblock %}</main>
+</div>
+</div>
+<nav class="mbar" aria-label="Sections">
+<span class="mdot" style="left:{% widthratio nav_tab_index 1 20 %}%;margin-left:calc(10% - 2.5px)"></span>
+{% for n in nav_tabs %}<a href="{{ n.url }}" class="{% if n.on %}on{% endif %}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.icon }}"/></svg>{{ n.label|truncatewords:1|cut:" ..." }}</a>{% endfor %}
+<button type="button" data-sheet class="{% if nav_tab_index == nav_tabs|length %}on{% endif %}" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="{{ nav_more_icon }}"/></svg>More</button>
+</nav>
+<div class="sheet" data-sheet-panel>{% for n in nav_flat %}<a href="{{ n.url }}" class="{% if n.on %}on{% endif %}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.icon }}"/></svg>{{ n.label }}</a>{% endfor %}</div>
+<script src="{% asset 'js/management.js' %}" defer></script>
+<script src="{% asset 'js/work.js' %}" defer></script>
+</body>
+</html>

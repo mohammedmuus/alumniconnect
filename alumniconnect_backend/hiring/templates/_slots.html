@@ -1,0 +1,7 @@
+{% load ui %}<div class="slots" data-slots>
+<div class="slot-head"><span>Date</span><span>Starts</span><span>Ends</span><span>Places</span><span></span></div>
+{% for s, e, c in slot_rows %}<div class="slot-row" data-slot><input type="date" name="slot_day" value="{{ s|date:'Y-m-d' }}" aria-label="Date"><input type="time" name="slot_start" value="{{ s|time:'H:i' }}" aria-label="Starts"><input type="time" name="slot_end" value="{{ e|time:'H:i' }}" aria-label="Ends"><input type="number" name="slot_cap" value="{{ c }}" min="1" max="500" aria-label="Places"><button type="button" class="sq" data-slot-x aria-label="Remove this time">{% icon "x" 14 2.2 %}</button></div>
+{% empty %}<div class="slot-row" data-slot><input type="date" name="slot_day" aria-label="Date"><input type="time" name="slot_start" aria-label="Starts"><input type="time" name="slot_end" aria-label="Ends"><input type="number" name="slot_cap" value="1" min="1" max="500" aria-label="Places"><button type="button" class="sq" data-slot-x aria-label="Remove this time">{% icon "x" 14 2.2 %}</button></div>{% endfor %}
+<button type="button" class="btn-line xs" data-slot-add>{% icon "plus" 14 2.2 %}Add a time</button>
+{% if slot_error %}<span class="err">{{ slot_error }}</span>{% endif %}
+</div>

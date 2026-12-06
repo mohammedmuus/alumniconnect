@@ -1,0 +1,11 @@
+{% extends "base_management.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:members' %}">Members</a>{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+<form method="post" class="cd pad swap" novalidate data-guard>{% csrf_token %}
+<div class="note" style="margin-bottom:14px">The member ID is made from the Form 4 / Year 10 school and year, or the A-level / Year 12-13 ones when Form 4 / Year 10 is N/A.</div>
+{% include "partials/member_fields.html" %}
+<div class="sticky-acts"><a class="btn" href="{% url 'dashboard:members' %}">Cancel</a><button class="btn p" type="submit">Save</button></div>
+</form>
+{% endblock %}

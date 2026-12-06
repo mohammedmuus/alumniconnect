@@ -1,0 +1,34 @@
+{% extends "base_management.html" %}
+{% load ui %}
+{% block title %}{{ profile.user }}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:members' %}">Members</a>{% endblock %}
+{% block heading %}{{ profile.user }}{% endblock %}
+{% block content %}
+<div class="g2 swap" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+<div class="stack">
+{% if form %}<form method="post" class="cd pad" enctype="multipart/form-data" novalidate data-guard>{% csrf_token %}
+<div class="cd-h" style="margin-bottom:12px"><b>Details</b>{% if profile.user.is_active %}<span class="tag g">Active</span>{% else %}<span class="tag b">Suspended</span>{% endif %}</div>
+{% include "partials/member_fields.html" %}
+<div class="sticky-acts"><button class="btn p" type="submit">Save</button></div>
+</form>{% else %}
+<div class="cd pad"><b>Details</b><div class="row">Email<span style="margin-left:auto">{{ profile.user.email }}</span></div><div class="row">School<span style="margin-left:auto">{{ profile.class_label }}</span></div><div class="row">City<span style="margin-left:auto">{{ profile.city }}</span></div></div>
+{% endif %}
+<div class="cd pad"><b>Events</b>{% for r in registrations %}<div class="row"><span style="flex:1">{{ r.event.title }}</span><span class="tag">{{ r.status }}</span></div>{% empty %}<div class="sub" style="margin-top:6px">No registrations yet.</div>{% endfor %}</div>
+<div class="cd pad"><b>Gifts</b>{% for d in donations %}<div class="row"><span style="flex:1">{{ d.campaign.title }}</span><span>{{ d.amount|tsh }}</span><span class="tag{% if d.status == 'paid' %} g{% elif d.status == 'pending' %} w{% else %} b{% endif %}">{{ d.get_status_display }}</span></div>{% empty %}<div class="sub" style="margin-top:6px">No gifts yet.</div>{% endfor %}</div>
+</div>
+<div class="stack">
+<div class="cd pad"><div class="cd-h"><b>ID card</b><span class="tag m">{{ profile.member_id }}</span></div>
+<div style="margin-top:12px;position:relative"><div class="skel" style="position:absolute;inset:0;border-radius:18px" data-img-skel></div><img class="idcard" src="{% url 'dashboard:member_card' profile.pk 'png' %}?view=1" alt="ID card of {{ profile.user }}" width="1012" height="638" style="height:auto;position:relative" data-skel-img></div>
+<div class="acts" style="margin-top:12px"><a class="btn" href="{% url 'dashboard:member_card' profile.pk 'png' %}" data-download>Download image</a><a class="btn" href="{% url 'dashboard:member_card' profile.pk 'pdf' %}" data-download>Download PDF to print</a></div>
+</div>
+<div class="cd pad"><b>Account</b>
+<div class="row">Joined<span style="margin-left:auto">{{ profile.created_at|date:"j M Y" }}</span></div>
+<div class="row">Joined from<span style="margin-left:auto">{{ profile.get_source_display }}</span></div>
+<div class="row">Last sign in<span style="margin-left:auto">{{ profile.user.last_login|date:"j M Y H:i"|default:"Never" }}</span></div>
+{% if form %}<form method="post" action="{% url 'dashboard:member_bulk' %}" style="margin-top:12px">{% csrf_token %}<input type="hidden" name="ids" value="{{ profile.pk }}">
+<input type="hidden" name="from" value="detail"><div class="acts">{% if profile.user.is_active %}<button class="btn d" name="action" value="suspend" data-confirm="Suspend {{ profile.user }}? They will not be able to sign in.">Suspend member</button>{% else %}<button class="btn" name="action" value="activate">Make active</button>{% endif %}
+{% if request.user.is_superuser and not profile.user.is_staff %}<button class="btn d" name="action" value="delete" data-confirm="Delete {{ profile.user }} for good? Their profile, posts, messages and files are removed. Gift and event records stay without the name. This cannot be undone.">Delete member</button>{% endif %}</div></form>{% endif %}
+</div>
+</div>
+</div>
+{% endblock %}

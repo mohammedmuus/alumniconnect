@@ -1,0 +1,19 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}My giving{% endblock %}
+{% block content %}
+<div class="narrow swap stack">
+<div class="page-h"><h1 class="disp">Giving</h1></div>
+{% include "partials_search.html" with hint="Search campaigns, pledges and gifts" %}
+{% for c in campaigns %}<div class="cd pad"><div class="cd-h"><b>{{ c.title }}</b><span class="tag">{{ c.percent }}%</span></div><p class="muted small" style="margin:0 0 8px">{{ c.summary }}</p><div class="bar"><i style="width:{{ c.percent }}%"></i></div><div class="bar-l"><span>{{ c.raised|short_money }} of {{ c.goal|short_money }}</span></div>
+<div class="acts"><a class="btn-main sm" href="{{ c.get_absolute_url }}#give">Give now</a><a class="btn-line sm" href="{{ c.get_absolute_url }}?way=pledge#give">Pledge, pay later</a></div></div>
+{% empty %}<div class="cd pad"><p class="muted small">There are no open campaigns right now.</p></div>{% endfor %}
+<div class="cd pad"><b class="cd-t">My pledges</b>
+{% for p in pledges %}<details class="pledge-row"><summary class="row"><span class="pi"><b>{{ p.reference }}</b><small>{{ p.amount|tsh }} to {{ p.campaign.title }}. {{ p.get_channel_display }}. {{ p.created_at|date:"j M Y" }}</small></span><span class="tag{% if p.status == 'received' %} teal{% endif %}">{{ p.get_status_display }}</span></summary>
+{% if p.status == "open" %}<div class="pledge-how">{% if p.channel == "office" %}<p>Bring the pledge ID to the alumni office: {{ site.address }}{% if site.office_hours %}, open {{ site.office_hours }}{% endif %}.{% if site.map_link %} <a href="{{ site.map_link }}" target="_blank" rel="noopener">Open the map</a>{% endif %}</p>
+{% else %}<p>Pay by bank or mobile money and write <b>{{ p.reference }}</b> as the reference.</p>{% for b in banks %}<p>{{ b.bank_name }}{% if banks|length > 1 or b.currency != "TZS" %} ({{ b.currency }}){% endif %}<br>{{ b.account_name }}<br><b>{{ b.account_number }}</b>{% if b.branch %}<br>{{ b.branch }}{% endif %}{% if b.swift %}<br>SWIFT {{ b.swift }}{% endif %}</p>{% endfor %}{% if site.mobile_money %}<p>{{ site.mobile_money|linebreaksbr }}</p>{% endif %}{% endif %}</div>{% endif %}
+</details>{% empty %}<p class="muted small">Pledges you make show here with how to pay them.</p>{% endfor %}{% include "partials_pager.html" with pg=pledges param="ppage" keep=keep %}</div>
+<div class="cd pad"><b class="cd-t">My gifts</b>
+{% for d in gifts %}<div class="row"><span class="pi"><b>{{ d.amount|tsh }}</b><small>{{ d.campaign.title }}. {{ d.paid_at|date:"j M Y" }}. {{ d.reference }}</small></span><span class="tag teal">Received</span></div>{% empty %}<p class="muted small">Gifts you make show here.</p>{% endfor %}{% include "partials_pager.html" with pg=gifts param="gpage" keep=keep %}</div>
+</div>
+{% endblock %}

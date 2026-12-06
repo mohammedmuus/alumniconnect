@@ -1,0 +1,23 @@
+{% load ui %}<div class="cmodal" data-composer hidden>
+<form class="cbox" method="post" action="{% url 'feed:create' %}" enctype="multipart/form-data" data-create-form role="dialog" aria-modal="true" aria-labelledby="create-h" novalidate>
+{% csrf_token %}<input type="hidden" name="kind" value="post" data-kind>
+<div class="cbox-h"><b id="create-h">Create</b><button type="button" class="xbtn" data-close aria-label="Close">{% icon "x" 16 2.4 %}</button></div>
+<div class="cbox-b">
+<div class="ctabs" role="tablist">
+<button type="button" role="tab" aria-selected="true" class="on">{% icon "image" 16 %}Post</button>
+{% if can_post_jobs %}<a role="tab" href="{% url 'portal:job_new' %}">{% icon "briefcase" 16 %}Job</a>{% endif %}
+<a role="tab" href="{% url 'portal:event_new' %}">{% icon "calendar" 16 %}Event</a>
+{% if request.user.profile.mentors %}<a role="tab" href="{% url 'portal:mentor_offer' %}">{% icon "star" 16 %}Mentoring</a>{% endif %}
+</div>
+<div class="cwrite">{% if request.user.profile.photo %}<img loading="lazy" decoding="async" class="av" src="{{ request.user.profile.photo|thumb }}" alt="">{% else %}<span class="av">{{ request.user.initials }}</span>{% endif %}
+<div class="cwrite-in"><span class="qchip" data-qchip hidden>Question<button type="button" aria-label="Make it a normal post" data-unask>{% icon "x" 12 2.6 %}</button></span>
+<label class="sr" for="create-body">What would you like to share?</label><textarea id="create-body" name="body" maxlength="3000" rows="4" placeholder="Share news with your classmates" data-body-in data-mention></textarea></div></div>
+<b class="clabel">Photos, videos and files</b>
+<label class="dropz" data-drop>{% icon "upload" 22 %}<span>Drop files here or <u>browse</u></span><small>JPG, PNG or HEIC photos, MP4 videos up to 2 minutes, PDF files. Up to 10 at a time.</small><input type="file" name="files" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,video/mp4,application/pdf" data-files></label>
+<div class="thumbs" data-thumbs></div>
+<div class="upbar" data-upbar hidden><i></i><span>Uploading</span></div>
+</div>
+<div class="cbox-f"><label class="showto">Show to<select name="audience">{% for v, l in audiences %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
+<span class="grow"></span><button class="btn-line sm" type="submit" name="action" value="draft">Save draft</button><button class="btn-main sm" type="submit" name="action" value="publish">Post</button></div>
+</form>
+</div>

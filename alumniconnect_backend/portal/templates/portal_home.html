@@ -1,0 +1,68 @@
+{% extends "base_portal.html" %}
+{% load ui humanize %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="cols swap">
+<aside class="lcol">
+<div class="cd me-card"><div class="me-band"></div><div class="me-b">
+{% if profile.photo %}<img loading="lazy" decoding="async" class="av xl" src="{{ profile.photo|thumb }}" alt="">{% else %}<span class="av xl">{{ request.user.initials }}</span>{% endif %}
+<a class="nm" href="{% url 'portal:me' %}">{{ request.user }}</a><small>{{ profile.class_label }}{% if profile.headline %}. {{ profile.headline }}{% endif %}{% if profile.city %}, {{ profile.city }}{% endif %}</small>
+<div class="stats2"><a href="{% url 'network:directory' %}?show=connections"><b>{{ stats.connections|intcomma }}</b><small>Connections</small></a><a href="{% url 'portal:me' %}"><b>{{ stats.views|intcomma }}</b><small>Profile views</small></a></div>
+</div></div>
+<nav class="cd links counts" aria-label="Shortcuts">
+<a href="{% url 'portal:events' %}?tab=going">My events<span>{{ stats.going }}</span></a>
+<a href="{% url 'portal:saved' %}?kind=jobs">Saved jobs<span>{{ stats.saved_jobs }}</span></a>
+<a href="{% url 'portal:saved' %}">Saved posts<span>{{ stats.saved_posts }}</span></a>
+{% if waiting_count is not None %}<a href="{% url 'portal:approvals' %}">Approve classmates<span>{{ waiting_count }}</span></a>{% endif %}
+<a href="{% url 'portal:mentoring_sessions' %}">Mentoring<span>{{ stats.mentoring }}</span></a>
+<a href="{% url 'scheduling:mine' %}">Invitations<span>{{ stats.invites }}</span></a>
+{% if profile.id_school %}<a href="{% url 'network:directory' %}?school={{ profile.id_school.pk }}&year={{ profile.id_year }}">My class<span>{{ stats.classmates }}</span></a>{% endif %}
+<a href="{% url 'portal:me' %}#card">My ID card<span>{% icon "card" 16 %}</span></a>
+</nav>
+</aside>
+<section class="ccol" aria-label="Home">
+<nav class="phone-links" aria-label="Shortcuts">
+<a href="{% url 'portal:mentoring' %}">{% icon "star" 18 %}<span>Mentoring</span></a>
+<a href="{% url 'portal:events' %}?tab=going">{% icon "ticket" 18 %}<span>My events</span>{% if stats.going %}<em>{{ stats.going }}</em>{% endif %}</a>
+<a href="{% url 'portal:jobs' %}?f=saved">{% icon "briefcase" 18 %}<span>Saved jobs</span></a>
+<a href="{% url 'portal:saved' %}">{% icon "bookmark" 18 %}<span>Saved</span></a>{% if waiting_count is not None %}<a href="{% url 'portal:approvals' %}">{% icon "check" 18 %}<span>Approve classmates{% if waiting_count %} ({{ waiting_count }}){% endif %}</span></a>{% endif %}
+{% if profile.id_school %}<a href="{% url 'network:directory' %}?school={{ profile.id_school.pk }}&year={{ profile.id_year }}">{% icon "cap" 18 %}<span>My class</span></a>{% endif %}
+<a href="{% url 'scheduling:mine' %}">{% icon "calendar" 18 %}<span>Invitations</span>{% if stats.invites %}<em>{{ stats.invites }}</em>{% endif %}</a>
+{% if "hiring" in portal_tools %}<a href="{% url 'hiring:home' %}">{% icon "clipboard" 18 %}<span>Hiring</span></a>{% endif %}
+{% if "mentorship" in portal_tools %}<a href="{% url 'mentorship:home' %}">{% icon "user" 18 %}<span>Mentorship</span></a>{% endif %}
+{% if "eventdesk" in portal_tools %}<a href="{% url 'eventdesk:home' %}">{% icon "flag" 18 %}<span>Event desk</span></a>{% endif %}
+<a href="{% url 'portal:me' %}#card">{% icon "card" 18 %}<span>ID card</span></a>
+</nav>
+<div class="cd composer">
+<div class="comp-top">{% if profile.photo %}<img loading="lazy" decoding="async" class="av" src="{{ profile.photo|thumb }}" alt="">{% else %}<span class="av mar">{{ request.user.initials }}</span>{% endif %}<button type="button" class="comp-in" data-open-create>Share news with your classmates</button></div>
+<div class="comp-acts"><button type="button" data-open-create data-pick>{% icon "image" 18 %}Photo</button><a href="{% url 'portal:event_new' %}">{% icon "calendar" 18 %}Event</a>{% if can_post_jobs %}<a href="{% url 'portal:job_new' %}">{% icon "briefcase" 18 %}Job</a>{% endif %}<button type="button" data-open-create data-ask>{% icon "ask" 18 %}Ask</button><a href="{% url 'portal:reels' %}">{% icon "play" 18 0 %}Reels</a></div>
+</div>
+<nav class="chiprow feedchips" aria-label="Filter posts" data-feed-chips data-nobar>{% for key, label in filters %}<a class="chip-a{% if key == filt %} on{% endif %}" href="?f={{ key }}" data-f="{{ key }}"{% if key == filt %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if ask_interests and all_interests %}<form class="cd pad interests-ask" method="post" action="{% url 'portal:interests' %}" data-interests-card>{% csrf_token %}<input type="hidden" name="from" value="home"><input type="hidden" name="next" value="{% url 'portal:home' %}">
+<div class="cd-h"><b>What do you like to read about?</b><button type="button" class="linkbtn small" data-interests-later="{% url 'portal:interests_later' %}">Not now</button></div>
+<p class="muted small">Pick a few. Your feed shows more of them.</p>
+<div class="pick-chips">{% for i in all_interests %}<label class="pick"><input type="checkbox" name="interest" value="{{ i.pk }}"><span>{{ i.name }}</span></label>{% endfor %}</div>
+<div class="form-acts"><button class="btn-main sm" type="submit">Save</button></div></form>{% endif %}
+<div class="feed" data-feed data-more-url="{% url 'feed:more' %}" data-filter="{{ filt }}">{% include "feed_stream.html" %}</div>
+<div class="center"><button type="button" class="btn-line" data-load-more data-before="{{ cursor }}"{% if not more %} hidden{% endif %}>Load more posts</button></div>
+</section>
+<aside class="rcol">
+<div class="cd pad"><div class="cd-h"><b>People you may know</b></div>
+{% for p in people %}<div class="pymk">{% include "partials_person.html" %}{% include "connect_buttons.html" with size="slim" %}</div>{% empty %}<p class="muted small">Classmates who join will show here.</p>{% endfor %}
+<a class="see" href="{% url 'network:directory' %}">See all</a></div>
+<div class="cd pad"><div class="cd-h"><b>Your events</b></div>
+{% for r in going %}<a class="row" href="{% url 'portal:event' r.event.slug %}"><span class="date sm"><small>{{ r.event.starts_at|date:"M"|upper }}</small><b>{{ r.event.starts_at|date:"d" }}</b></span><span class="pi"><b>{{ r.event.title }}</b><small>{% if r.payment_status == "pending" %}Payment pending{% else %}Ticket ready{% endif %}. {{ r.event.place }}</small></span></a>{% empty %}<p class="muted small">Events you register for will show here. <a href="{% url 'portal:events' %}">See events</a></p>{% endfor %}
+</div>
+{% if picks.jobs or picks.events or picks.mentors %}<div class="cd pad"><div class="cd-h"><b>Picked for you</b></div>
+{% for j in picks.jobs %}<a class="row" href="{% url 'portal:job' j.pk %}"><span class="ic-sq">{% icon "briefcase" 16 %}</span><span class="pi"><b>{{ j.title }}</b><small>{{ j.workplace }}{% if j.location %}, {{ j.location }}{% endif %}</small></span></a>{% endfor %}
+{% for e in picks.events %}<a class="row" href="{% url 'portal:event' e.slug %}"><span class="date sm"><small>{{ e.starts_at|date:"M"|upper }}</small><b>{{ e.starts_at|date:"d" }}</b></span><span class="pi"><b>{{ e.title }}</b><small>{{ e.place }}</small></span></a>{% endfor %}
+{% for o in picks.mentors %}<a class="row" href="{% url 'portal:member' o.mentor.public_id %}"><span class="ic-sq">{% icon "star" 16 %}</span><span class="pi"><b>{{ o.mentor.get_full_name }}</b><small>Mentor{% if o.topic_list %}, {{ o.topic_list|join:", "|truncatechars:40 }}{% endif %}</small></span></a>{% endfor %}
+</div>{% endif %}
+{% if campaign %}<div class="cd pad"><div class="cd-h"><b>{{ campaign.title }}</b></div>
+<div class="bar"><i style="width:{{ campaign.percent }}%"></i></div>
+<div class="bar-l"><span>{{ campaign.raised|short_money }} of {{ campaign.goal|short_money }}</span>{% if campaign.impact_value %}<span>{{ campaign.impact_value }} {{ campaign.impact_label|lower }}</span>{% endif %}</div>
+<div class="acts"><a class="btn-main sm" href="{{ campaign.get_absolute_url }}">Give or pledge</a><a class="btn-line sm" href="{% url 'portal:giving' %}">My giving</a></div></div>{% endif %}
+</aside>
+</div>
+{% include "create_modal.html" %}
+{% endblock %}

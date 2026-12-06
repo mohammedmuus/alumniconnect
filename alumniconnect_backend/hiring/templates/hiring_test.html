@@ -1,0 +1,16 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{{ test.title }}{% endblock %}
+{% block content %}
+<div class="swap stack">
+{% if test.job %}<a class="back" href="{% url 'hiring:board' test.job_id %}">{% icon "left" 16 %}{{ test.job.title }}</a>{% endif %}
+<div class="page-h"><div><h1 class="h2">{{ test.title }}</h1><p class="muted" style="margin:2px 0 0">{{ questions|length }} question{{ questions|length|pluralize }}. {{ test.minutes }} minutes. Marked out of {{ max_score }}{% if test.closes_at %}. Closes {{ test.closes_at|date:"j M Y, H:i" }}{% endif %}</p></div>
+<div class="head-acts"><a class="btn-line sm" href="?export=pdf" data-download>{% icon "download" 15 %}PDF</a><a class="btn-line sm" href="?export=excel" data-download>{% icon "download" 15 %}Excel</a>{% if test.job %}<a class="btn-line sm" href="{% url 'hiring:test_edit' test.job_id test.pk %}">{% icon "edit" 15 %}Edit</a>{% endif %}<form method="post" action="{% url 'hiring:test_delete' test.pk %}">{% csrf_token %}<button class="btn-line sm" type="submit" data-confirm="Delete this test and all its answers?">Delete</button></form></div></div>
+<div class="cd pad"><div class="cd-h"><b>Results</b>{% if test.job %}<a class="btn-line xs" href="{% url 'hiring:board' test.job_id %}">Send to applicants</a>{% endif %}</div>
+{% for i in invites %}<div class="row"><a class="person" href="{% url 'portal:member' i.user.public_id %}">{% if i.user.profile.photo %}<img loading="lazy" decoding="async" class="av sm" src="{{ i.user.profile.photo|thumb }}" alt="">{% else %}<span class="av sm">{{ i.user.initials }}</span>{% endif %}<span class="pi"><b>{{ i.user }}</b><small>{{ i.get_status_display }}{% if i.submitted_at %}. Sent in {{ i.submitted_at|date:"j M, H:i" }}{% endif %}</small></span></a>
+{% if i.status == "submitted" %}<span class="score-pill">{{ i.score|default:0 }} / {{ max_score }}</span>{% if i.needs_marking %}<a class="btn-main xs" href="{% url 'hiring:marking' i.pk %}">Mark</a>{% else %}<a class="btn-line xs" href="{% url 'hiring:marking' i.pk %}">Answers</a>{% endif %}{% endif %}</div>
+{% empty %}<p class="muted small">Not sent yet. Choose applicants on the screening page and press Send test.</p>{% endfor %}
+</div>
+<div class="cd pad"><b class="cd-t">Questions</b>{% for q in questions %}<div class="qview"><b>{{ forloop.counter }}. {{ q.text }}</b><small class="muted"> {{ q.points }} point{{ q.points|pluralize }}</small>{% if q.kind == "choice" %}<ol type="A">{% for c in q.choices %}<li{% if forloop.counter0 == q.answer %} class="right"{% endif %}>{{ c }}</li>{% endfor %}</ol>{% else %}<p class="muted small">Short answer</p>{% endif %}</div>{% endfor %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Answers from {{ invite.user }}{% endblock %}
+{% block content %}
+<form method="post" class="cd pad narrow swap">{% csrf_token %}
+<a class="back" href="{% url 'hiring:test' invite.test_id %}">{% icon "left" 16 %}{{ invite.test.title }}</a>
+<h1 class="h2">Answers from {{ invite.user }}</h1>
+<p class="muted small">Score so far {{ invite.score|default:0 }}. Give points to each short answer, then save.</p>
+{% for q, a in items %}<div class="qview"><b>{{ forloop.counter }}. {{ q.text }}</b>
+{% if q.kind == "choice" %}<p class="small">{% if a and a.choice is not None %}Chose: {% for c in q.choices %}{% if forloop.counter0 == a.choice %}{{ c }}{% endif %}{% endfor %}{% else %}No answer{% endif %} <span class="tag{% if a and a.choice == q.answer %} teal{% endif %}">{% if a and a.choice == q.answer %}Right, {{ q.points }}{% else %}0{% endif %} / {{ q.points }}</span></p>
+{% else %}<p class="answer-box">{{ a.text|default:"No answer"|linebreaksbr }}</p><label class="fld inline-pts">Points out of {{ q.points }}<input type="number" name="points_{{ q.pk }}" min="0" max="{{ q.points }}" value="{{ a.points|default_if_none:'' }}"></label>{% endif %}</div>{% endfor %}
+<div class="form-acts"><button class="btn-main" type="submit">Save marks</button></div>
+</form>
+{% endblock %}

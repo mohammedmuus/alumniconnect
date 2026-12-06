@@ -1,0 +1,24 @@
+{% extends "base_management.html" %}
+{% block title %}Audit log{% endblock %}
+{% block crumb %} / Audit log{% endblock %}
+{% block heading %}Audit log{% endblock %}
+{% block content %}
+<div class="cd pad swap" data-list>
+<form method="get" class="filters" style="margin-top:0" data-filters>
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Search the log" placeholder="Staff, action or record"></label>
+<select name="who" aria-label="Staff member"><option value="">All staff</option>{% for s in staff %}<option value="{{ s.pk }}"{% if request.GET.who == s.pk|stringformat:"d" %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<select name="action" aria-label="Action"><option value="">All actions</option>{% for v, l in actions %}<option value="{{ v }}"{% if request.GET.action == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<input type="date" name="from" value="{{ request.GET.from }}" aria-label="From">
+<input type="date" name="to" value="{{ request.GET.to }}" aria-label="To">
+<a class="btn" style="margin-left:auto" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel" data-download>Export to Excel</a>
+</form>
+<div class="list-body">
+<div class="tw tbl-d"><table class="tbl" style="min-width:880px"><thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Record</th><th>Change</th><th>Address and device</th></tr></thead><tbody>
+{% for a in page %}<tr><td style="white-space:nowrap;color:var(--muted)">{{ a.created_at|date:"j M Y H:i" }}</td><td><b>{{ a.actor_label }}</b></td><td><span class="tag {% if a.action == 'failed_sign_in' or a.action == 'deleted' %}b{% elif a.action == 'signed_in' or a.action == 'sent' or a.action == 'signed_out' %}{% else %}g{% endif %}">{{ a.get_action_display }}</span></td><td>{{ a.record }}</td><td style="color:var(--text2)">{{ a.change }}</td><td style="font-size:12.5px;color:var(--muted)">{{ a.ip|default:"" }}{% if a.ip %}, {% endif %}{{ a.device }}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty"><b>Nothing found</b>Try other filters.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for a in page %}<div class="mcard"><div class="l1"><b>{{ a.actor_label }}</b><span class="tag {% if a.action == 'failed_sign_in' or a.action == 'deleted' %}b{% else %}g{% endif %}">{{ a.get_action_display }}</span></div><div class="l2">{{ a.record }}{% if a.change %}. {{ a.change }}{% endif %}</div><div class="l2">{{ a.created_at|date:"j M Y H:i" }}. {{ a.device }}</div></div>{% empty %}<div class="empty"><b>Nothing found</b>Try other filters.</div>{% endfor %}</div>
+</div>
+{% include "partials/pager.html" %}
+</div>
+{% endblock %}

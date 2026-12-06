@@ -1,0 +1,25 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{% if event %}Edit event{% else %}Create event{% endif %}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="cd pad narrow swap evform" novalidate data-guard data-event-form>{% csrf_token %}
+<div class="cd-h"><h1 class="h2">{% if event %}Edit event{% else %}Create event{% endif %}</h1><a class="xbtn" href="{% if event %}{% url 'portal:event' event.slug %}{% else %}{% url 'portal:events' %}{% endif %}" aria-label="Close">{% icon "x" 16 2.4 %}</a></div>
+{% if form.non_field_errors %}<div class="errbox">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+<div class="fgrid two-c">
+<div class="full">{% include "partials_fld.html" with f=form.title %}</div>
+{% include "partials_fld.html" with f=form.event_type %}{% include "partials_fld.html" with f=form.place %}
+{% include "partials_fld.html" with f=form.starts_at %}{% include "partials_fld.html" with f=form.ends_at %}
+{% include "partials_fld.html" with f=form.capacity %}
+<fieldset class="full fee-q"><legend>{{ form.has_fee.label }}</legend><div class="seg-r">{% for r in form.has_fee %}<label class="pick">{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div></fieldset>
+<div data-fee>{% include "partials_fld.html" with f=form.fee %}</div><div data-fee>{% include "partials_fld.html" with f=form.pay_when %}</div>
+<p class="hint full" data-fee data-before-note>Payments before the event must be approved by the alumni admins first. Please contact them to get this approved so it can be listed.</p>
+<p class="hint full" data-fee>People pay through Alumni Connect into the alumni account. We send the money collected to you.</p>
+<div data-fee>{% include "partials_fld.html" with f=form.organiser_name %}</div><div data-fee>{% include "partials_fld.html" with f=form.organiser_network %}</div>
+<div data-fee>{% include "partials_fld.html" with f=form.organiser_number %}</div>
+<div class="full">{% include "partials_fld.html" with f=form.remind_reps %}</div>
+<div class="full">{% include "partials_fld.html" with f=form.description %}</div>
+<div class="full">{% include "partials_fld.html" with f=form.cover %}</div>
+</div>
+<div class="form-acts"><a class="btn-line" href="{% url 'portal:events' %}">Cancel</a><button class="btn-main" type="submit">{% if event %}Save{% else %}Publish event{% endif %}</button></div>
+</form>
+{% endblock %}

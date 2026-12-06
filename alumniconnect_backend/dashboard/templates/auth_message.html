@@ -1,0 +1,7 @@
+{% extends "auth_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p class="lead">{{ text }}</p>
+<a class="btn p" style="width:100%" href="{% url 'dashboard:login' %}">Go to sign in</a>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base_management.html" %}
+{% load ui %}
+{% block title %}{% if session %}Edit {{ session.title }}{% else %}New interview{% endif %}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:work' %}?tab=sessions">Hiring and mentoring</a>{% endblock %}
+{% block heading %}{% if session %}Edit {{ session.get_kind_display|lower }}{% else %}New interview{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="cd pad swap" novalidate data-guard data-session-form>{% csrf_token %}
+{% if job %}<div class="note" style="margin-bottom:14px">For {{ job.title }} at {{ job.workplace }}. Each person invited picks one of the times below.</div>{% endif %}
+{% if form.non_field_errors %}<div class="errbox" style="margin-bottom:14px" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+<div class="form">{% for f in form %}{% if f.name == "mode" %}<div class="fld full"><span>How it happens</span><div class="seg wk-mode">{% for r in f %}<label>{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div></div>{% elif f.name == "meeting_link" %}<div class="full" data-online>{% include "partials/fld.html" with full=1 %}</div>{% elif f.name == "venue" or f.name == "map_url" %}<div data-physical>{% include "partials/fld.html" with full=1 %}</div>{% else %}{% include "partials/fld.html" with full=1 %}{% endif %}{% endfor %}</div>
+<b style="display:block;margin:16px 0 8px">Dates and times</b>
+{% include "_slots.html" %}
+<div class="sticky-acts"><a class="btn" href="{{ back }}">Cancel</a><button class="btn p" type="submit">Save</button></div>
+</form>
+{% endblock %}

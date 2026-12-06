@@ -1,0 +1,10 @@
+{% extends "base_management.html" %}
+{% block title %}Interests{% endblock %}
+{% block crumb %} / Interests{% endblock %}
+{% block heading %}Interests{% endblock %}
+{% block content %}
+<div class="cd pad swap"><div class="cd-h"><div><b>Interests members can pick</b><div class="sub">Each interest has words that tie posts, jobs and events to it. Members see more of what they pick.</div></div><a class="btn p" href="{% url 'dashboard:interest_add' %}">New interest</a></div>
+{% for i in items %}<div class="row" style="flex-wrap:wrap"><b style="flex:1 1 160px">{{ i.name }}</b><span style="flex:2 1 260px;color:var(--muted)">{{ i.keywords|truncatechars:90 }}</span><span style="color:var(--muted)">{{ i.n }} members</span>{% if not i.is_active %}<span class="tag">Hidden</span>{% endif %}<a class="btn sm" href="{% url 'dashboard:interest_edit' i.pk %}">Edit</a></div>
+{% empty %}<div class="empty"><b>No interests yet</b>Add the first one.</div>{% endfor %}
+</div>
+{% endblock %}

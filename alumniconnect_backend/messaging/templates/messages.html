@@ -1,0 +1,32 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{% if other %}{{ other }}{% else %}Messages{% endif %}{% endblock %}
+{% block content %}
+<div class="chat swap{% if other %} has-thread{% endif %}">
+{% include "chat_aside.html" %}
+<section class="cd chat-main">
+{% if other %}
+<header class="chat-h"><a class="back-ic" href="{% url 'messaging:inbox' %}" aria-label="All conversations">{% icon "left" 20 %}</a><a class="person" href="{% url 'portal:member' other.public_id %}">{% if other.profile.photo %}<img loading="lazy" decoding="async" class="av" src="{{ other.profile.photo|thumb }}" alt="">{% else %}<span class="av">{{ other.initials }}</span>{% endif %}<span class="pi"><b>{{ other }}</b><small class="teal-t" data-status data-default="{{ other.profile.class_label }}">{% if status %}{{ status }}{% else %}{{ other.profile.class_label }}{% endif %}</small></span></a><a class="sq chat-info" href="{% url 'messaging:search' other.public_id %}" aria-label="Search in this conversation" title="Search">{% icon "search" 17 %}</a><a class="sq" href="{% url 'messaging:shared' other.public_id %}" aria-label="Photos, documents and links" title="Shared">{% icon "image" 17 %}</a>{% if conv %}<button type="button" class="sq" data-thread-more aria-label="More">{% icon "more" 17 2.6 %}</button>
+<div class="msg-menu thread-menu" data-thread-menu hidden data-pin-url="{% url 'messaging:pin' other.public_id %}" data-mute-url="{% url 'messaging:mute' other.public_id %}"><button type="button" data-pin="{% if pinned %}0{% else %}1{% endif %}" class="plain">{% icon "pushpin" 15 %}{% if pinned %}Unpin{% else %}Pin to the top{% endif %}</button>{% if muted %}<button type="button" data-mute="off" class="plain">{% icon "bell" 15 %}Turn notifications on</button>{% else %}<button type="button" data-mute="8h" class="plain">{% icon "bellOff" 15 %}Mute for 8 hours</button><button type="button" data-mute="week" class="plain">{% icon "bellOff" 15 %}Mute for a week</button>{% endif %}</div>{% endif %}</header>
+<div class="chat-body" data-thread data-since="{{ now }}" data-typing-url="{% url 'messaging:typing' other.public_id %}"{% if found %} data-found="{{ found }}"{% endif %} data-react-url="{% url 'messaging:react' 0 %}" data-delete-url="{% url 'messaging:delete' 0 %}" data-undo-url="{% url 'messaging:undo' 0 %}" data-poll="{% url 'messaging:new' other.public_id %}" data-older-url="{% url 'messaging:older' other.public_id %}" data-last="{{ last_id }}" data-first="{% if items %}{{ items.0.pk }}{% endif %}"{% if older %} data-more{% endif %}>
+{% if older %}<div class="older" data-older-row><span class="muted small">Loading earlier messages</span></div>{% endif %}{% if items %}{% include "message_days.html" %}{% else %}<div class="empty" data-chat-empty>{% icon "chat" 28 1.6 %}<b>{% if allowed %}Say hello to {{ other.first_name }}{% else %}Connect first{% endif %}</b><p class="muted">{% if allowed %}Your messages stay between the two of you.{% else %}Messages open once {{ other.first_name }} accepts your invitation.{% endif %}</p></div>{% endif %}
+</div>
+{% if allowed %}<form class="chat-f" method="post" action="{% url 'messaging:thread' other.public_id %}" enctype="multipart/form-data" data-chat-form novalidate>{% csrf_token %}
+<input type="hidden" name="reply_to" value="" data-reply-id><input type="hidden" name="comment" value="{% if quote %}{{ quote.pk }}{% endif %}" data-comment-id>
+<div class="chat-quote" data-quote{% if not quote %} hidden{% endif %}><span><b data-quote-who>{% if quote %}Comment by {{ quote.author }}{% endif %}</b><small data-quote-text>{% if quote %}{{ quote.body|unmention|truncatechars:140 }}{% endif %}</small></span><button type="button" class="sq" data-quote-x aria-label="Remove">{% icon "x" 14 2.2 %}</button></div>
+<div class="chat-row">
+<label class="attach-b" aria-label="Attach a photo or document">{% icon "link" 18 %}<input type="file" name="file" accept="image/jpeg,image/png,image/webp,image/heic,.heic,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" data-chat-file></label>
+<div class="chat-in"><span class="chat-chip" data-chat-chip hidden></span><label class="sr" for="chat-body">Write a message</label><textarea id="chat-body" name="body" rows="1" maxlength="2000" placeholder="Write a message" data-chat-body></textarea></div>
+<div class="rec" data-rec hidden><i class="rec-dot"></i><span data-rec-time>0:00</span><button type="button" class="linkbtn small" data-rec-x>Cancel</button></div>
+<button class="mic-b" type="button" data-mic aria-label="Record a voice note">{% icon "mic" 19 %}</button>
+<button class="btn-main sm" type="submit" data-send>Send</button>
+</div>
+</form>{% else %}<div class="chat-lock"><p>You can message {{ other.first_name }} once you are connected.</p>{% include "connect_buttons.html" with p=other.profile size="slim" %}</div>{% endif %}
+<div class="react-pick" data-react-pick hidden><button type="button" class="re-like" data-pick="like" aria-label="Like">{% icon "like" 20 2 %}</button><button type="button" class="re-love" data-pick="love" aria-label="Love">{% icon "love" 20 2 %}</button><button type="button" class="re-laugh" data-pick="laugh" aria-label="Laugh">{% icon "laugh" 20 2 %}</button><button type="button" class="re-celebrate" data-pick="celebrate" aria-label="Celebrate">{% icon "celebrate" 20 2 %}</button><button type="button" class="re-sad" data-pick="sad" aria-label="Sad">{% icon "sad" 20 2 %}</button><button type="button" class="re-thanks" data-pick="thanks" aria-label="Thanks">{% icon "thanks" 20 2 %}</button></div>
+<div class="msg-menu" data-msg-menu hidden><button type="button" data-del="me">{% icon "trash" 15 %}Delete for me</button><button type="button" data-del="everyone">{% icon "trash" 15 %}Delete for everyone</button></div>
+{% else %}
+<div class="empty big">{% icon "chat" 34 1.5 %}<b>Your messages</b><p class="muted">Choose a conversation, or open a member's profile to start one.</p></div>
+{% endif %}
+</section>
+</div>
+{% endblock %}

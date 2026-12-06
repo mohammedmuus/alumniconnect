@@ -1,0 +1,2 @@
+{% load ui %}{% for u in people %}<label class="pick-row"><input type="checkbox" name="people" value="{{ u.public_id }}" data-pick-person>{% if u.profile.photo %}<img loading="lazy" decoding="async" class="av" src="{{ u.profile.photo|thumb }}" alt="">{% else %}<span class="av">{{ u.initials }}</span>{% endif %}<span class="pi"><b>{{ u.get_full_name }}</b><small>{{ u.profile.class_label }}</small></span></label>
+{% empty %}{% if first %}<p class="muted small">No one to add here yet.</p>{% endif %}{% endfor %}

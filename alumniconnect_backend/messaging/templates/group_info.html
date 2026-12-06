@@ -1,0 +1,40 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block content %}
+<div class="swap stack narrow">
+<a class="back-l" href="{% url 'messaging:group' group.public_id %}">{% icon "left" 16 %}{{ group.name }}</a>
+<section class="cd pad">
+<div class="grp-head">{% if group.photo %}<img class="av grp lg" src="{% url 'messaging:group_photo' group.public_id %}?size=avatar" alt="">{% else %}<span class="av grp lg">{{ group.initials }}</span>{% endif %}<div><h1 class="h2">{{ group.name }}</h1><p class="muted small">{{ group.get_kind_display }} group, {{ size }} of {{ group.limit }} people{% if group.batch_label %}. {{ group.batch_label }}{% endif %}</p></div></div>
+{% if group.about %}<p class="grp-about">{{ group.about }}</p>{% endif %}
+{% if member.admin %}<details class="grp-edit"><summary class="btn-line sm">{% icon "edit" 15 %}Edit group</summary>
+<form method="post" enctype="multipart/form-data" class="grp-form" data-group-edit>{% csrf_token %}<input type="hidden" name="action" value="profile">
+<label class="fld">Group name<input type="text" name="name" value="{{ group.name }}" maxlength="60" required></label>
+<label class="fld">About the group<textarea name="about" rows="3" maxlength="300" placeholder="What the group is for">{{ group.about }}</textarea></label>
+<label class="fld">Group photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/heic,.heic"></label>
+{% if group.photo %}<label class="check small"><input type="checkbox" name="remove_photo" value="1">Remove the photo</label>{% endif %}
+<button class="btn-main sm" type="submit">Save</button>
+</form></details>{% endif %}
+</section>
+<section class="cd pad">
+<h2 class="h3">Invite link</h2>
+<p class="muted small">{% if group.kind == "classmates" %}Anyone from {{ group.batch_label|default:"this class" }} can join with this link.{% else %}People connected to someone in the group can join with this link.{% endif %}</p>
+<div class="link-row"><input type="text" value="{{ link }}" readonly aria-label="Invite link" data-select-all><button type="button" class="btn-line sm" data-share-out="{{ link }}" data-share-title="Join {{ group.name }} on Alumni Connect">{% icon "share" 15 %}Share</button></div>
+{% if member.admin %}<form method="post" class="inline-gap">{% csrf_token %}<input type="hidden" name="action" value="link"><button class="linkbtn small" type="submit" data-confirm="Make a new link? The old one will stop working.">Make a new link</button></form>{% endif %}
+</section>
+{% if member.admin and room %}<form class="cd pad" method="post" data-group-form data-people-url="{% url 'messaging:group_people' %}?group={{ group.public_id }}" data-limit="{{ room }}" novalidate>{% csrf_token %}<input type="hidden" name="action" value="add">
+<h2 class="h3">Add people <small class="muted" data-pick-count>0 chosen</small></h2>
+<label class="field-search">{% icon "search" 16 %}<span class="sr">Search people</span><input type="search" placeholder="Search by name" maxlength="60" data-people-search></label>
+<div class="pick-list" data-people-list><p class="muted small">Loading</p></div>
+<button type="button" class="btn-line sm" data-people-more hidden>Show more</button>
+<button class="btn-main sm" type="submit">Add</button>
+</form>{% endif %}
+<section class="cd pad">
+<h2 class="h3">People</h2>
+<form method="get" class="field-search grp-search">{% icon "search" 16 %}<span class="sr">Search people in the group</span><input type="search" name="q" value="{{ q }}" placeholder="Search people in the group" maxlength="60"></form>
+<div class="pick-list tall">{% for gm in people %}<div class="pick-row"><a class="person" href="{% url 'portal:member' gm.user.public_id %}">{% if gm.user.profile.photo %}<img loading="lazy" decoding="async" class="av" src="{{ gm.user.profile.photo|thumb }}" alt="">{% else %}<span class="av">{{ gm.user.initials }}</span>{% endif %}<span class="pi"><b>{{ gm.user.get_full_name }}{% if gm.user_id == request.user.pk %} (you){% endif %}</b><small>{% if gm.admin %}Group admin{% else %}{{ gm.user.profile.class_label }}{% endif %}</small></span></a>{% if member.admin and not gm.admin and gm.user_id != request.user.pk %}<form method="post" class="row-acts">{% csrf_token %}<input type="hidden" name="person" value="{{ gm.user.public_id }}"><button class="linkbtn small" name="action" value="admin" type="submit">Make admin</button><button class="linkbtn small danger" name="action" value="remove" type="submit">Remove</button></form>{% endif %}</div>{% empty %}<p class="muted small">{% if q %}No one in the group matches.{% else %}No one here yet.{% endif %}</p>{% endfor %}</div>
+{% include "partials_pager.html" with pg=people param="page" %}
+</section>
+<form method="post" class="cd pad">{% csrf_token %}<input type="hidden" name="action" value="leave"><button class="btn-line danger" type="submit" data-confirm="Leave {{ group.name }}?">Leave group</button></form>
+</div>
+{% endblock %}

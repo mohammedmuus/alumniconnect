@@ -1,0 +1,1 @@
+{% load ui %}{% regroup items by day as days %}{% for day in days %}<div class="day"><span>{% if day.grouper == today %}Today{% else %}{{ day.grouper|date:"j F Y" }}{% endif %}</span></div>{% for m in day.list %}{% include "message.html" with me=request.user %}{% endfor %}{% endfor %}

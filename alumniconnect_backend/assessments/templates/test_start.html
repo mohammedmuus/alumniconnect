@@ -1,0 +1,13 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{{ test.title }}{% endblock %}
+{% block content %}
+<div class="narrow swap"><div class="cd pad invite-card">
+<em class="kind">Aptitude test</em><h1 class="h2">{{ test.title }}</h1>
+<p class="muted">From {{ test.owner }}{% if test.job %} for {{ test.job.title }}{% endif %}</p>
+<div class="facts"><div><small>Questions</small><b>{{ count }}</b></div><div><small>Time</small><b>{{ test.minutes }} minutes</b></div><div><small>Closes</small><b>{% if test.closes_at %}{{ test.closes_at|date:"j M, H:i" }}{% else %}Open{% endif %}</b></div></div>
+{% if test.instructions %}<p>{{ test.instructions|linebreaksbr }}</p>{% endif %}
+<p class="small muted">The clock starts when you press Start and keeps running if you leave the page. Your answers are saved as you go.</p>
+{% if test.is_closed %}<div class="errbox">This test is closed.</div>{% else %}<form method="post" action="{% url 'assessments:start' invite.pk %}">{% csrf_token %}<button class="btn-main" type="submit" data-confirm="Start the test now? You will have {{ test.minutes }} minutes.">Start the test</button></form>{% endif %}
+</div></div>
+{% endblock %}

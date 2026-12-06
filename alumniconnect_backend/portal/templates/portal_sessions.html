@@ -1,0 +1,20 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}My sessions{% endblock %}
+{% block content %}
+<div class="swap stack">
+{% include "portal_mentoring_tabs.html" %}
+{% include "partials_search.html" with hint="Search requests by name or topic" %}
+{% if request.user.profile.mentors or received.object_list or q %}<div class="cd pad"><b class="cd-t">Requests to you</b>
+{% for r in received %}<div class="req">{% with p=r.other.profile %}<a class="person" href="{% url 'portal:member' r.other.public_id %}">{% if p.photo %}<img loading="lazy" decoding="async" class="av" src="{{ p.photo|thumb }}" alt="">{% else %}<span class="av">{{ r.other.initials }}</span>{% endif %}<span class="pi"><b>{{ r.other }}</b><small>{% if r.from_mentor %}{% if r.mentor_id == request.user.pk %}You offered to mentor them{% else %}Wants to mentor you{% endif %}. {% endif %}{{ p.class_label }}{% if r.topic %}. {{ r.topic }}{% endif %}. {{ r.created_at|ago }}</small></span></a>
+<p class="req-m">{{ r.message|linebreaksbr }}</p>
+{% if r.status == "pending" %}<form method="post" class="req-f" action="{% url 'portal:mentor_answer' r.pk 'accept' %}">{% csrf_token %}<label class="sr" for="rep-{{ r.pk }}">Reply</label><input id="rep-{{ r.pk }}" type="text" name="reply" maxlength="300" placeholder="Add a short reply (optional)"><button class="btn-line xs" type="submit" formaction="{% url 'portal:mentor_answer' r.pk 'decline' %}">Decline</button><button class="btn-main xs" type="submit">Accept</button></form>
+{% else %}<div class="req-s"><span class="tag{% if r.status == 'accepted' %} teal{% endif %}">{{ r.get_status_display }}</span>{% if r.status == "accepted" %}<a href="{% url 'messaging:thread' r.other.public_id %}">Open messages</a>{% endif %}</div>{% endif %}
+{% endwith %}</div>{% empty %}<p class="muted small">No requests yet.</p>{% endfor %}{% include "partials_pager.html" with pg=received param="rpage" keep=keep %}</div>{% endif %}
+<div class="cd pad"><b class="cd-t">Your requests</b>
+{% for r in sent %}<div class="req">{% with p=r.other.profile %}<a class="person" href="{% url 'portal:member' r.other.public_id %}">{% if p.photo %}<img loading="lazy" decoding="async" class="av" src="{{ p.photo|thumb }}" alt="">{% else %}<span class="av t1">{{ r.other.initials }}</span>{% endif %}<span class="pi"><b>{{ r.other }}</b><small>{% if r.from_mentor %}{% if r.mentor_id == request.user.pk %}You offered to mentor them{% else %}Wants to mentor you{% endif %}. {% endif %}{{ p.class_label }}{% if r.topic %}. {{ r.topic }}{% endif %}. {{ r.created_at|ago }}</small></span></a>
+{% if r.reply %}<p class="req-m">{{ r.reply }}</p>{% endif %}
+<div class="req-s"><span class="tag{% if r.status == 'accepted' %} teal{% endif %}">{{ r.get_status_display }}</span>{% if r.status == "accepted" %}<a href="{% url 'messaging:thread' r.other.public_id %}">Open messages</a>{% elif r.status == "pending" %}<form method="post" action="{% url 'portal:mentor_withdraw' r.pk %}">{% csrf_token %}<button class="linkbtn small" type="submit">Withdraw</button></form>{% endif %}</div>
+{% endwith %}</div>{% empty %}<p class="muted small">You have not asked a mentor yet. <a href="{% url 'portal:mentoring' %}">Find a mentor</a></p>{% endfor %}{% include "partials_pager.html" with pg=sent param="spage" keep=keep %}</div>
+</div>
+{% endblock %}

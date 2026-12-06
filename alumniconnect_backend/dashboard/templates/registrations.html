@@ -1,0 +1,39 @@
+{% extends "base_management.html" %}
+{% load ui %}
+{% block title %}{{ event.title }} registrations{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:events' %}">Events</a>{% endblock %}
+{% block heading %}{{ event.title }}{% endblock %}
+{% block content %}
+<div class="stack swap">
+<div class="k4">
+<div class="cd kpi"><small>Registrations</small><b>{{ total }}</b><em>{{ event.starts_at|date:"j M Y, H:i" }}</em></div>
+{% for s in summary|slice:":2" %}<div class="cd kpi"><small>{{ s.status }}</small><b>{{ s.n }}</b><em>{{ s.people|default:0 }} people</em></div>{% endfor %}
+{% if event.is_paid %}<div class="cd kpi"><small>Paid</small><b>{{ collected|tsh }}</b><em>{{ event.get_payment_mode_display }}</em></div>{% endif %}
+</div>
+{% if event.payment_mode == "azampay" and event.created_by and not event.created_by.is_staff %}<div class="cd pad"><div class="cd-h"><div><b>Money for the organiser</b><div class="sub">Fees are paid into the alumni account. Record each transfer to {{ event.created_by.get_full_name }} here and they are told.</div></div><a class="btn" href="{% url 'dashboard:event_payouts' event.pk %}">Payouts</a></div></div>{% endif %}
+<div class="cd pad" data-list>
+<div class="cd-h">
+<div class="chips"><a class="chip{% if not request.GET.status %} on{% endif %}" href="?">All</a>{% for s in statuses %}<a class="chip{% if request.GET.status == s %} on{% endif %}" href="?status={{ s|urlencode }}">{{ s }}</a>{% endfor %}</div>
+<div class="acts"><a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=pdf" data-download>PDF</a><a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel" data-download>Excel</a><a class="btn p" href="{% url 'dashboard:registration_add' event.pk %}">Add person</a></div>
+</div>
+<form method="get" class="filters" data-filters>{% if request.GET.status %}<input type="hidden" name="status" value="{{ request.GET.status }}">{% endif %}
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Search registrations" placeholder="Name, phone, member ID or ticket"></label>
+{% if pay_statuses %}<select name="pay" aria-label="Payment"><option value="">All payments</option>{% for v, l in pay_statuses %}<option value="{{ v }}"{% if request.GET.pay == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endif %}
+</form>
+<form method="post" action="{% url 'dashboard:registrations_bulk' event.pk %}" data-select>{% csrf_token %}<input type="hidden" name="qs" value="{{ request.GET.urlencode }}">
+<div class="sel-bar" hidden data-sel-bar><b><span data-sel-count>0</span> selected</b><span>Mark as</span>{% for s in statuses %}<button type="submit" name="status" value="{{ s }}" class="btn sm">{{ s }}</button>{% endfor %}</div>
+<div class="list-body">
+<div class="tw tbl-d"><table class="tbl" style="min-width:820px"><thead><tr><th style="width:28px"><input type="checkbox" class="chk" aria-label="Select all" data-all></th><th>Name</th><th>Member ID</th><th>Phone</th><th>People</th><th>Status</th>{% if event.is_paid %}<th>Payment</th>{% endif %}<th>Ticket</th><th></th></tr></thead><tbody>
+{% for r in page %}<tr><td><input type="checkbox" class="chk" name="ids" value="{{ r.pk }}" aria-label="Select {{ r.name }}"></td><td><b>{{ r.name }}</b>{% if r.added_by_staff %}<br><small style="color:var(--grey)">Added by staff</small>{% endif %}</td><td class="mono">{{ r.member_id }}</td><td>{{ r.phone }}</td><td>{{ r.people }}</td>
+<td><span class="tag {% if r.status == statuses.0 %}w{% else %}g{% endif %}">{{ r.status }}</span></td>
+{% if event.is_paid %}<td><span class="tag {% if r.payment_status == 'paid' %}g{% elif r.payment_status == 'failed' %}b{% else %}w{% endif %}">{{ r.get_payment_status_display }}</span></td>{% endif %}
+<td class="mono">{{ r.ticket_code }}</td><td class="r"><a class="btn sm" href="{% url 'dashboard:registration_edit' event.pk r.pk %}">Edit</a></td></tr>
+{% empty %}<tr><td colspan="9"><div class="empty"><b>No registrations</b>People who register show here. You can also add people yourself.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for r in page %}<div class="mcard"><div class="l1"><label class="person"><input type="checkbox" class="chk" name="ids" value="{{ r.pk }}" aria-label="Select {{ r.name }}"><span><b>{{ r.name }}</b><small>{{ r.member_id|default:r.phone }}</small></span></label><span class="tag {% if r.status == statuses.0 %}w{% else %}g{% endif %}">{{ r.status }}</span></div><div class="l2">{{ r.people }} {% if r.people == 1 %}person{% else %}people{% endif %}. Ticket {{ r.ticket_code }}{% if event.is_paid %}. {{ r.get_payment_status_display }}{% endif %}</div><a class="btn sm" style="margin-top:10px" href="{% url 'dashboard:registration_edit' event.pk r.pk %}">Edit</a></div>{% empty %}<div class="empty"><b>No registrations</b>People who register show here.</div>{% endfor %}</div>
+</div>
+</form>
+{% include "partials/pager.html" %}
+</div>
+</div>
+{% endblock %}

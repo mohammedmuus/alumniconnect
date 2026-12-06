@@ -1,0 +1,11 @@
+{% extends "base_management.html" %}
+{% block title %}Site settings{% endblock %}
+{% block crumb %} / Site settings{% endblock %}
+{% block heading %}Site settings{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="stack swap" novalidate data-guard>{% csrf_token %}
+<div class="acts" style="justify-content:flex-end"><a class="btn" href="/" target="_blank" rel="noopener">Preview site</a><button class="btn p" type="submit">Save settings</button></div>
+<div class="g2e">{% for title, fields in form.sections %}<section class="cd pad"><b>{{ title }}</b>{% if title == "Mobile money for pledges" %}<p class="note" style="margin:8px 0 0">Bank accounts are under <a href="{% url 'dashboard:bank_accounts' %}">Giving, Bank accounts</a>.</p>{% endif %}<div class="form" style="margin-top:12px">{% for f in fields %}{% include "partials/fld.html" %}{% endfor %}</div></section>{% endfor %}</div>
+<div class="acts" style="justify-content:flex-end"><button class="btn p" type="submit">Save settings</button></div>
+</form>
+{% endblock %}

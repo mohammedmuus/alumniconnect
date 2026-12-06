@@ -1,0 +1,13 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Approve classmates{% endblock %}
+{% block content %}
+<div class="narrow swap stack">
+<div class="cd pad"><div class="cd-h"><b>Approve classmates</b></div><p class="muted small">These members joined from a class you represent. Approve the ones you know studied with you. If you are not sure, leave them and an alumni admin will check.</p></div>
+{% for p in items %}<div class="cd pad appr-row">{% if p.photo %}<img class="av" src="{{ p.photo|thumb }}" alt="" loading="lazy">{% else %}<span class="av">{{ p.user.initials }}</span>{% endif %}
+<a class="pi" href="{% url 'portal:member' p.user.public_id %}"><b>{{ p.user.get_full_name }}</b><small>{{ p.class_label }}{% if p.city %}. {{ p.city }}{% endif %}</small><small class="muted">Joined {{ p.created_at|ago }}</small></a>
+<form method="post" action="{% url 'portal:approval_give' p.user.public_id %}">{% csrf_token %}<button class="btn-main sm" type="submit">Yes, I know them</button></form></div>
+{% empty %}<div class="cd empty">{% icon "check" 28 1.6 %}<b>Nobody is waiting</b><p class="muted">When someone from your class joins, they show here.</p></div>{% endfor %}
+{% include "partials_pages.html" %}
+</div>
+{% endblock %}

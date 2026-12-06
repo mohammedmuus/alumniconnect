@@ -1,0 +1,37 @@
+{% extends "base_portal.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="narrow stack swap">
+<h1 class="h2">Settings</h1>
+<form method="post" class="cd pad" novalidate data-guard>{% csrf_token %}<input type="hidden" name="what" value="privacy">
+<b>Privacy and roles</b><p class="muted small">Choose what other members see, and turn on job posting or mentoring.</p>
+<div class="fgrid one">{% for f in privacy %}{% include "partials_fld.html" %}{% endfor %}</div>
+<div class="form-acts"><button class="btn-main" type="submit">Save</button></div>
+</form>
+{% if all_interests %}<form method="post" action="{% url 'portal:interests' %}" class="cd pad" data-guard>{% csrf_token %}<input type="hidden" name="next" value="{% url 'portal:settings' %}">
+<b>Your interests</b><p class="muted small">Your feed shows more posts, jobs and events about these.</p>
+<div class="pick-chips">{% for i in all_interests %}<label class="pick"><input type="checkbox" name="interest" value="{{ i.pk }}"{% if i.pk in my_interests %} checked{% endif %}><span>{{ i.name }}</span></label>{% endfor %}</div>
+<div class="form-acts"><button class="btn-main" type="submit">Save</button></div></form>{% endif %}
+<form method="post" class="cd pad" data-guard>{% csrf_token %}<input type="hidden" name="what" value="notes">
+<b>Notifications</b><p class="muted small">Everything still shows in your notifications. Choose what also buzzes your phone or comes by email.</p>
+<div class="note-tbl" role="table" aria-label="Notification settings"><div class="nt-h" role="row"><span role="columnheader">Type</span>{% for ch, label in note_channels %}<span role="columnheader">{{ label }}</span>{% endfor %}</div>
+{% for r in note_rows %}<div class="nt-r" role="row"><span role="cell"><b>{{ r.label }}</b><small>{{ r.help }}</small></span>
+<label role="cell" class="sw"><input type="checkbox" name="n-{{ r.kind }}-push" value="1"{% if r.push %} checked{% endif %} aria-label="{{ r.label }} phone alert"><i></i></label>
+<label role="cell" class="sw"><input type="checkbox" name="n-{{ r.kind }}-email" value="1"{% if r.email %} checked{% endif %} aria-label="{{ r.label }} email"><i></i></label></div>{% endfor %}</div>
+<div class="form-acts"><button class="btn-main" type="submit">Save</button></div>
+</form>
+<form method="post" class="cd pad" novalidate>{% csrf_token %}<input type="hidden" name="what" value="password">
+<b>Change password</b>
+<div class="fgrid">{% for f in password %}{% include "partials_fld.html" %}{% endfor %}</div>
+{% for e in password.non_field_errors %}<span class="err">{{ e }}</span>{% endfor %}
+<div class="form-acts"><button class="btn-main" type="submit">Change password</button></div>
+</form>
+<div class="cd pad"><b>Blocked members</b><p class="muted small">People you blocked cannot see your profile or posts, message you or invite you.</p><div class="form-acts"><a class="btn-line" href="{% url 'network:blocked' %}">See blocked members</a></div></div>
+<form method="post" action="{% url 'portal:signout' %}" class="cd pad">{% csrf_token %}<b>Sign out</b><p class="muted small">Sign out on this device.</p><div class="form-acts"><button class="btn-line" type="submit">Sign out</button></div></form>
+<form method="post" class="cd pad danger" novalidate>{% csrf_token %}<input type="hidden" name="what" value="close">
+<b>Close account</b><p class="muted small">This removes your sign in and personal details. Gifts you made stay in the records without your name.</p>
+<div class="fgrid">{% for f in close %}{% include "partials_fld.html" %}{% endfor %}</div>
+<div class="form-acts"><button class="btn-danger" type="submit" data-confirm="Close your account? This cannot be undone.">Close account</button></div>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">{% if approved %}Your event is approved{% else %}Your event is live{% endif %}</h1>
+<p style="margin:0">Hello {{ name }}, {{ event.title }} on {{ event.starts_at|date:"j F Y" }} is now open for registration.</p>
+{% include "emails/button.html" with url=link label="See the event" %}
+{% endblock %}

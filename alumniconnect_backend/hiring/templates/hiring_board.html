@@ -1,0 +1,52 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{{ job.title }} applicants{% endblock %}
+{% block content %}
+<div class="swap stack">
+<a class="back" href="{% url 'hiring:home' %}">{% icon "left" 16 %}Hiring</a>
+<div class="page-h"><div><h1 class="h2">{{ job.title }}</h1><p class="muted" style="margin:2px 0 0">{{ job.workplace }}, {{ job.location }}. {{ job.get_status_display }}</p></div>
+<div class="head-acts"><a class="btn-line sm" href="{% url 'portal:job_edit' job.pk %}">{% icon "edit" 15 %}Edit job</a><a class="btn-line sm" href="{% url 'hiring:export' job.pk 'pdf' %}" data-download>{% icon "download" 15 %}PDF</a><a class="btn-line sm" href="{% url 'hiring:export' job.pk 'excel' %}" data-download>{% icon "download" 15 %}Excel</a></div></div>
+
+<div class="two-eq">
+<div class="cd pad"><div class="cd-h"><b>Interviews</b><a class="btn-line xs" href="{% url 'hiring:session_new' job.pk %}">New interview</a></div>{% for s in sessions %}<a class="row" href="{% url 'hiring:session' s.pk %}"><span class="pi"><b>{{ s.title }}</b><small>{{ s.get_mode_display }}. {{ s.invites.count }} invited</small></span></a>{% empty %}<p class="muted small">Plan an interview with dates and times, then invite applicants.</p>{% endfor %}</div>
+<div class="cd pad"><div class="cd-h"><b>Aptitude tests</b><a class="btn-line xs" href="{% url 'hiring:test_new' job.pk %}">New test</a></div>{% for t in tests %}<a class="row" href="{% url 'hiring:test' t.pk %}"><span class="pi"><b>{{ t.title }}</b><small>{{ t.minutes }} minutes. {{ t.invites.count }} invited</small></span></a>{% empty %}<p class="muted small">Write questions, then send the test to the people you shortlist.</p>{% endfor %}</div>
+</div>
+
+<div class="cd pad">
+<nav class="chiprow" aria-label="Stage">{% for key, label, n in stages %}<a class="chip-a{% if key == stage %} on{% endif %}" href="?stage={{ key }}&min={{ min_score }}&sort={{ sort }}">{{ label }} <small>{{ n }}</small></a>{% endfor %}</nav>
+<form method="get" class="filters" style="margin-top:12px"><input type="hidden" name="stage" value="{{ stage }}">
+<label class="sel"><span class="sr">Lowest match</span><select name="min" data-autosubmit><option value="0">Any match</option><option value="40"{% if min_score == 40 %} selected{% endif %}>40 and above</option><option value="60"{% if min_score == 60 %} selected{% endif %}>60 and above</option><option value="75"{% if min_score == 75 %} selected{% endif %}>75 and above</option><option value="90"{% if min_score == 90 %} selected{% endif %}>90 and above</option></select></label>
+<label class="sel"><span class="sr">Order</span><select name="sort" data-autosubmit><option value="score"{% if sort == "score" %} selected{% endif %}>Best match</option><option value="date"{% if sort == "date" %} selected{% endif %}>Newest first</option></select></label>
+<noscript><button class="btn-line sm" type="submit">Show</button></noscript>
+</form>
+
+<form method="post" action="{% url 'hiring:act' job.pk %}" data-bulk>{% csrf_token %}<input type="hidden" name="back" value="{{ request.get_full_path }}">
+<div class="bulkbar" data-bulkbar hidden>
+<b><span data-bulk-n>0</span> chosen</b>
+<div class="bulk-acts">
+<label class="sel"><span class="sr">Move to</span><select name="stage_to" data-stage-to>{% for v, l in statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label><button class="btn-line xs" type="submit" name="action" value="move">Move</button>
+{% if sessions %}<label class="sel"><span class="sr">Interview</span><select name="session">{% for s in sessions %}<option value="{{ s.pk }}">{{ s.title }}</option>{% endfor %}</select></label><button class="btn-main xs" type="submit" name="action" value="invite_interview">Invite to interview</button>{% endif %}
+{% if tests %}<label class="sel"><span class="sr">Test</span><select name="test">{% for t in tests %}<option value="{{ t.pk }}">{{ t.title }}</option>{% endfor %}</select></label><button class="btn-main xs" type="submit" name="action" value="invite_test">Send test</button>{% endif %}
+</div>
+<label class="fld bulk-msg">Note to include (optional)<input type="text" name="message" maxlength="800" placeholder="A short line that goes with the invitation or update"></label>
+</div>
+
+<div class="cd-h" style="margin:14px 0 6px"><label class="check small"><input type="checkbox" data-bulk-all>Choose all</label><button class="linkbtn small" type="submit" name="action" value="rescore">{% icon "refresh" 14 %}Score again</button></div>
+{% for a in rows %}{% with p=a.applicant.profile d=a.score_detail %}
+<div class="appl">
+<label class="appl-chk"><span class="sr">Choose {{ a.applicant }}</span><input type="checkbox" name="ids" value="{{ a.pk }}" data-bulk-one></label>
+<div class="ring" style="--s:{{ a.score|default:0 }}" title="Match {{ a.score|default:0 }} out of 100"><b>{{ a.score|default:0 }}</b></div>
+<div class="appl-b">
+<div class="appl-h"><a href="{% url 'portal:member' a.applicant.public_id %}"><b>{{ a.applicant }}</b></a><span class="stars" aria-label="{{ a.stars }} of 5">{% for i in "12345" %}<i class="{% if forloop.counter <= a.stars %}on{% endif %}"></i>{% endfor %}</span><span class="tag{% if a.status == 'not_selected' %}{% elif a.status != 'received' %} teal{% endif %}">{{ a.get_status_display }}</span></div>
+<small class="muted">{{ p.class_label }}{% if p.headline %}. {{ p.headline }}{% endif %}{% if p.city %}, {{ p.city }}{% endif %}. Applied {{ a.created_at|date:"j M" }}</small>
+<div class="skills">{% for s in d.matched %}<span class="sk ok">{{ s }}</span>{% endfor %}{% for s in d.missing|slice:":6" %}<span class="sk no">{{ s }}</span>{% endfor %}</div>
+<div class="facts-s"><span>{{ d.years|default:0 }} year{{ d.years|default:0|pluralize }} of work{% if d.years_asked %} of {{ d.years_asked }} asked{% endif %}</span><span>{{ d.education|default:"Education not found" }}</span>{% if not d.read %}<span class="warn-t">No CV text could be read</span>{% endif %}</div>
+<details class="appl-more"><summary>Note and score</summary>{% if a.note %}<p>{{ a.note|linebreaksbr }}</p>{% endif %}<div class="parts"><span>Wording <b>{{ d.parts.wording|default:0 }}</b>/45</span><span>Skills <b>{{ d.parts.skills|default:0 }}</b>/30</span><span>Experience <b>{{ d.parts.experience|default:0 }}</b>/15</span><span>Education <b>{{ d.parts.education|default:0 }}</b>/10</span></div></details>
+</div>
+<div class="appl-r">{% if a.cv %}<a class="btn-line xs" href="{% url 'portal:job_cv' a.pk %}" data-download>{% icon "file" 14 %}CV</a>{% endif %}<a class="btn-line xs" href="{% url 'messaging:thread' a.applicant.public_id %}">{% icon "chat" 14 %}Message</a></div>
+</div>{% endwith %}
+{% empty %}<div class="empty">{% icon "people" 28 1.6 %}<b>No applicants here</b><p class="muted">{% if stage != "all" or min_score %}Try another stage or a lower match.{% else %}Applications for this job will show here, best match first.{% endif %}</p></div>{% endfor %}
+</form>
+</div>
+</div>
+{% endblock %}

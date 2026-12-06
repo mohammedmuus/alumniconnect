@@ -1,0 +1,5 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<p style="margin:0 0 12px">Hello {{ name }},</p>
+{{ body|linebreaks }}
+{% endblock %}

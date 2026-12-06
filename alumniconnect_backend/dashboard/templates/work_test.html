@@ -1,0 +1,14 @@
+{% extends "base_management.html" %}
+{% block title %}{{ test.title }}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:work' %}?tab=tests">Hiring and mentoring</a> / Test{% endblock %}
+{% block heading %}{{ test.title }}{% endblock %}
+{% block content %}
+<div class="stack swap">
+<div class="cd pad"><div class="cd-h"><span><b style="display:block">{% if test.job %}For <a href="{% url 'dashboard:work_job' test.job_id %}">{{ test.job.title }}</a>{% else %}Test{% endif %}</b><small style="color:var(--grey)">By {{ test.owner }}. {{ test.minutes }} minutes. Marked out of {{ test.max_score }}{% if test.closes_at %}. Closes {{ test.closes_at|date:"j M Y, H:i" }}{% endif %}</small></span>
+<div class="acts"><a class="btn" href="?export=pdf" data-download>PDF</a><a class="btn" href="?export=excel" data-download>Excel</a>{% if not locked and test.job %}<a class="btn" href="{% url 'dashboard:work_test_edit' test.pk %}">Edit</a>{% endif %}<form method="post" action="{% url 'dashboard:work_test_delete' test.pk %}">{% csrf_token %}<button class="btn d" type="submit" data-confirm="Delete {{ test.title }} and all answers for good?">Delete</button></form></div></div></div>
+<div class="wk-two">
+<div class="cd pad"><b>Results</b>{% for i in invites %}<div class="row"><span style="flex:1;min-width:0"><b>{{ i.user }}</b><br><small style="color:var(--grey)">{{ i.get_status_display }}{% if i.needs_marking %}. Short answers to mark{% endif %}</small></span>{% if i.status == "submitted" %}<span class="tag g">{{ i.score|default:0 }} / {{ test.max_score }}</span><a class="btn sm" href="{% url 'dashboard:work_marking' i.pk %}">Answers</a>{% else %}<span class="tag">{{ i.get_status_display }}</span>{% endif %}</div>{% empty %}<p class="help">No one invited yet.</p>{% endfor %}</div>
+<div class="cd pad"><b>Questions</b>{% for q in questions %}<div class="row" style="display:block"><b>{{ forloop.counter }}. {{ q.text }}</b> <small style="color:var(--grey)">{{ q.points }} point{{ q.points|pluralize }}</small>{% if q.kind == "choice" %}<ol class="wk-ol">{% for c in q.choices %}<li{% if forloop.counter0 == q.answer %} class="right"{% endif %}>{{ c }}</li>{% endfor %}</ol>{% else %}<br><small style="color:var(--grey)">Short answer</small>{% endif %}</div>{% endfor %}</div>
+</div>
+</div>
+{% endblock %}

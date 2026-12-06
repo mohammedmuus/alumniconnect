@@ -1,0 +1,19 @@
+{% extends "base_site.html" %}
+{% load ui %}
+{% block title %}{{ post.title }} | {{ site.site_name }}{% endblock %}
+{% block description %}{{ post.excerpt|default:post.title }}{% endblock %}
+{% block og_title %}{{ post.title }}{% endblock %}
+{% block og_image %}{% if post.cover %}{{ site_url }}{{ post.cover.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block content %}
+<section class="page"><div class="wrap" style="max-width:880px">
+<div class="crumbs"><a href="{% url 'website:home' %}">Home</a> / <a href="{% url 'website:home' %}#blog">News</a></div>
+<article class="panel">
+<div class="post" style="border:0"><div class="m" style="display:flex;justify-content:space-between;font-size:12px"><span class="t c-{{ post.topic.colour|default:'maroon' }}" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase">{{ post.topic.name|default:"News" }}</span><span style="color:var(--muted)">{{ post.published_at|date:"j F Y" }}</span></div></div>
+<h1 style="font-size:clamp(30px,4vw,46px);margin-top:10px">{{ post.title }}</h1>
+{% if post.cover %}<img class="cover" style="margin-top:20px" src="{{ post.cover.url }}" alt="">{% endif %}
+<div class="prose" style="margin-top:18px">{{ post.body|linebreaks }}</div>
+</article>
+{% if more %}<h2 style="font-size:30px;margin:40px 0 16px">More news</h2>
+<div class="gridst">{% for b in more %}<a href="{{ b.get_absolute_url }}" class="card post">{% if b.cover %}<img src="{{ b.cover.url }}" alt="" loading="lazy">{% endif %}<div class="b"><div class="m"><span class="t c-{{ b.topic.colour|default:'maroon' }}">{{ b.topic.name|default:"News" }}</span><span style="color:var(--muted)">{{ b.published_at|date:"j M Y" }}</span></div><h3>{{ b.title }}</h3><span class="read">Read{% icon "arrow" 14 %}</span></div></a>{% endfor %}</div>{% endif %}
+</div></section>
+{% endblock %}

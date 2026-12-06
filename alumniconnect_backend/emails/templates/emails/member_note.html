@@ -1,0 +1,6 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<p style="margin:0 0 12px">Hello {{ name }},</p>
+{% for line in lines %}<p style="margin:0 0 10px">{{ line }}</p>{% endfor %}
+{% if link %}{% include "emails/button.html" with url=link label=button %}{% endif %}
+{% endblock %}

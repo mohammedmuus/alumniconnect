@@ -1,0 +1,24 @@
+{% extends "base_management.html" %}
+{% load ui %}
+{% block title %}{{ event.title }} payouts{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:events' %}">Events</a> / <a href="{% url 'dashboard:registrations' event.pk %}">{{ event.title|truncatechars:30 }}</a>{% endblock %}
+{% block heading %}Payouts{% endblock %}
+{% block content %}
+<div class="stack swap">
+<div class="k4">
+<div class="cd kpi"><small>Collected</small><b>{{ collected|tsh }}</b><em>Paid into the alumni account</em></div>
+<div class="cd kpi"><small>Sent to the organiser</small><b>{{ paid_out|tsh }}</b><em>{{ payouts|length }} transfer{{ payouts|length|pluralize }}</em></div>
+<div class="cd kpi"><small>Left to send</small><b>{{ left|tsh }}</b><em>Less what was sent</em></div>
+</div>
+<div class="cd pad"><div class="cd-h"><div><b>Organiser's account</b><div class="sub">{{ event.organiser_name }}, {{ event.get_organiser_network_display }} {{ event.organiser_number }}</div></div></div>
+<form method="post" novalidate data-guard>{% csrf_token %}
+{% if form.non_field_errors %}<div class="errbox" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+<div class="form">{% for f in form %}{% include "partials/fld.html" %}{% endfor %}</div>
+<div class="sticky-acts"><button class="btn p" type="submit">Record payout</button></div></form></div>
+<div class="cd pad"><b>Transfers</b>
+<div class="tw"><table class="tbl" style="min-width:560px"><thead><tr><th>Sent on</th><th>Amount</th><th>To</th><th>Reference</th><th>By</th></tr></thead><tbody>
+{% for p in payouts %}<tr><td>{{ p.paid_at|date:"j M Y, H:i" }}</td><td>{{ p.amount|tsh }}</td><td>{{ p.get_method_display }} {{ p.sent_to }}</td><td class="mono">{{ p.reference }}</td><td>{{ p.by.get_full_name|default:"" }}</td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty"><b>No transfers yet</b>Record the first one above.</div></td></tr>{% endfor %}
+</tbody></table></div></div>
+</div>
+{% endblock %}

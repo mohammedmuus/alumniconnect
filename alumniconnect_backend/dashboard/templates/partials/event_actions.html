@@ -1,0 +1,2 @@
+{% if e.status == "pending" %}<form method="post" action="{% url 'dashboard:event_review' e.pk %}" class="acts">{% csrf_token %}<button class="btn sm p" name="decision" value="approve">Approve</button><button type="button" class="btn sm d" data-reject="{% url 'dashboard:event_review' e.pk %}">Send back</button></form>{% endif %}
+<a class="btn sm" href="{% url 'dashboard:registrations' e.pk %}">Registrations</a><a class="btn sm" href="{% url 'dashboard:event_edit' e.pk %}">Edit</a>

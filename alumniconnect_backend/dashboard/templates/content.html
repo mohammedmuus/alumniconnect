@@ -1,0 +1,18 @@
+{% extends "base_management.html" %}
+{% block title %}Content{% endblock %}
+{% block crumb %} / Content{% endblock %}
+{% block heading %}Content{% endblock %}
+{% block content %}
+<div class="stack swap" data-list>
+<div class="chips">{% for key, l, n in tabs %}<a class="chip{% if key == kind %} on{% endif %}" href="{% url 'dashboard:content' key %}">{{ l }} <small>{{ n }}</small></a>{% endfor %}</div>
+<div class="cd pad">
+<div class="cd-h"><form method="get" class="filters" style="margin:0;flex:1" data-filters><label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Search {{ label }}" placeholder="Search {{ label|lower }}"></label></form>
+<a class="btn p" href="{% url 'dashboard:content_add' kind %}">Add</a></div>
+<div class="list-body" style="margin-top:10px">
+{% for it in items %}<a class="row" href="{% url 'dashboard:content_edit' kind it.obj.pk %}" style="color:inherit">{% if has_image %}{% if it.img %}<img src="{{ it.img.url }}" alt="" class="av" style="border-radius:10px;width:46px;height:46px">{% else %}<span class="av" style="border-radius:10px;width:46px;height:46px">{{ it.title|slice:":1" }}</span>{% endif %}{% endif %}<span style="flex:1;min-width:0"><b style="display:block">{{ it.title }}</b><small style="color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ it.line }}</small></span>{% if not it.published %}<span class="tag">Hidden</span>{% endif %}<span class="btn sm">Edit</span></a>
+{% empty %}<div class="empty"><b>Nothing here yet</b>Add the first one.</div>{% endfor %}
+</div>
+{% include "partials/pager.html" %}
+</div>
+</div>
+{% endblock %}

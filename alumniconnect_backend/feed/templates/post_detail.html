@@ -1,0 +1,8 @@
+{% extends "base_portal.html" %}
+{% block title %}Post by {{ post.author }}{% endblock %}
+{% block content %}
+<div class="narrow swap stack">
+<a class="back" href="{% url 'portal:home' %}">Back to home</a>
+{% include "post_card.html" %}
+</div>
+{% endblock %}

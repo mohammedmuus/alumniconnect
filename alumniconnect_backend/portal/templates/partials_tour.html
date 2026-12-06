@@ -1,0 +1,5 @@
+{% load ui %}{% with steps=portal_tour.steps %}<div class="cmodal tour" data-tour data-url="{% url 'portal:tour_done' %}" data-which="{{ portal_tour.which }}" hidden><div class="cbox sm-box" role="dialog" aria-modal="true" aria-labelledby="tour-h">
+{% for s in steps %}<section class="tour-step" data-step="{{ forloop.counter0 }}"{% if not forloop.first %} hidden{% endif %}><span class="tour-ic">{% icon s.icon 26 1.8 %}</span><b class="tour-t"{% if forloop.first %} id="tour-h"{% endif %}>{{ s.title }}</b><p>{{ s.text }}</p></section>{% endfor %}
+<div class="tour-dots" aria-hidden="true">{% for s in steps %}<i{% if forloop.first %} class="on"{% endif %}></i>{% endfor %}</div>
+<div class="tour-f"><button type="button" class="linkbtn" data-tour-skip>{% if steps|length > 1 %}Skip{% else %}Close{% endif %}</button><button type="button" class="btn-main sm" data-tour-next data-last="{{ steps|length|add:'-1' }}">{% if steps|length > 1 %}Next{% else %}Got it{% endif %}</button></div>
+</div></div>{% endwith %}

@@ -1,0 +1,6 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">Welcome, {{ name }}</h1>
+<p style="margin:0 0 14px">Your account is ready. Your member ID is <b style="color:#6E1423">{{ member_id }}</b>.</p>
+{% include "emails/button.html" with url=link label="Open your account" %}
+{% endblock %}

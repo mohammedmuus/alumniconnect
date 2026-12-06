@@ -1,0 +1,28 @@
+{% extends "base_management.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:work' %}">Hiring and mentoring</a> / CV screening{% endblock %}
+{% block heading %}{{ job.title }}{% endblock %}
+{% block content %}
+<div class="stack swap">
+<div class="cd pad"><div class="cd-h"><span><b style="display:block">{{ job.workplace }}, {{ job.location }}</b><small style="color:var(--grey)">Posted by {% if job.owner and not job.owner.is_staff %}member {{ job.owner }}{% else %}the team{% endif %}. {{ job.get_status_display }}</small></span>
+<div class="acts"><a class="btn" href="{% url 'dashboard:content_edit' 'jobs' job.pk %}">Edit job</a><a class="btn" href="?export=pdf" data-download>PDF</a><a class="btn" href="?export=excel" data-download>Excel</a></div></div></div>
+<div class="wk-two">
+<div class="cd pad"><div class="cd-h"><b>Interviews</b><a class="btn sm" href="{% url 'dashboard:work_session_add' job.pk %}">New interview</a></div>{% for s in sessions %}<a class="row" href="{% url 'dashboard:work_session' s.pk %}"><span style="flex:1"><b>{{ s.title }}</b><br><small style="color:var(--grey)">{{ s.get_mode_display }}</small></span></a>{% empty %}<p class="help">No interviews planned.</p>{% endfor %}</div>
+<div class="cd pad"><div class="cd-h"><b>Tests</b><a class="btn sm" href="{% url 'dashboard:work_test_add' job.pk %}">New test</a></div>{% for t in tests %}<a class="row" href="{% url 'dashboard:work_test' t.pk %}"><span style="flex:1"><b>{{ t.title }}</b><br><small style="color:var(--grey)">{{ t.minutes }} minutes</small></span></a>{% empty %}<p class="help">No tests yet.</p>{% endfor %}</div>
+</div>
+<form method="post" class="cd pad" data-bulk>{% csrf_token %}
+<div class="cd-h"><div class="seg">{% for k, l, n in stages %}<a href="?stage={{ k }}" class="{% if stage == k %}on{% endif %}">{{ l }} ({{ n }})</a>{% endfor %}</div><button class="btn sm" type="submit" name="action" value="rescore">Score again</button></div>
+<div class="wk-bar" data-bulkbar hidden><b><span data-bulk-n>0</span> chosen</b>
+<select name="stage_to" aria-label="Move to">{% for v, l in statuses %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select><button class="btn sm" type="submit" name="action" value="move">Move</button>
+{% if sessions %}<select name="session" aria-label="Interview">{% for s in sessions %}<option value="{{ s.pk }}">{{ s.title }}</option>{% endfor %}</select><button class="btn sm p" type="submit" name="action" value="invite_interview">Invite to interview</button>{% endif %}
+{% if tests %}<select name="test" aria-label="Test">{% for t in tests %}<option value="{{ t.pk }}">{{ t.title }}</option>{% endfor %}</select><button class="btn sm p" type="submit" name="action" value="invite_test">Send test</button>{% endif %}
+<input type="text" name="message" maxlength="800" placeholder="Add a short message (optional)" aria-label="Message"></div>
+<label class="row wk-all" style="border:0;gap:8px"><input type="checkbox" data-bulk-all style="margin:0">Choose all</label>
+{% for a in rows %}<div class="row wk-app"><input type="checkbox" name="ids" value="{{ a.pk }}" data-bulk-one aria-label="Choose {{ a.applicant }}"><span class="wk-ring" style="--s:{{ a.score|default:0 }}"><b>{{ a.score|default:0 }}</b></span>
+<span style="flex:1;min-width:0"><b>{{ a.applicant }}</b> <span class="wk-stars">{% for i in "12345" %}<i class="{% if forloop.counter <= a.stars %}on{% endif %}"></i>{% endfor %}</span><br><small style="color:var(--grey)">{{ a.applicant.profile.member_id }}. {{ a.applicant.profile.class_label }}. Applied {{ a.created_at|date:"j M Y" }}{% with d=a.score_detail %}{% if d.years %}. {{ d.years }} years{% endif %}{% if d.education %}. {{ d.education }}{% endif %}{% endwith %}</small>
+{% if a.score_detail.matched or a.score_detail.missing %}<span class="wk-skills">{% for s in a.score_detail.matched %}<i class="ok">{{ s }}</i>{% endfor %}{% for s in a.score_detail.missing %}<i>{{ s }}</i>{% endfor %}</span>{% endif %}</span>
+<span class="tag{% if a.status == 'hired' or a.status == 'offered' %} g{% elif a.status == 'not_selected' %} b{% endif %}">{{ a.get_status_display }}</span>{% if a.cv %}<a class="btn sm" href="{% url 'dashboard:application_cv' a.pk %}" data-download>CV</a>{% endif %}</div>
+{% empty %}<div class="empty"><b>No applicants here</b>People who apply through the portal show here, ranked by match.</div>{% endfor %}
+</form>
+</div>
+{% endblock %}

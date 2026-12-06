@@ -1,0 +1,18 @@
+{% extends "base_management.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block crumb %} / {{ crumb }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="cd pad swap" novalidate data-guard>
+{% csrf_token %}
+{% if note %}<div class="note" style="margin-bottom:14px">{{ note }}</div>{% endif %}
+{% if form.non_field_errors %}<div class="errbox" style="margin-bottom:14px" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+{% if event and event.created_by and not event.created_by.is_staff %}<div class="note" style="margin-bottom:14px">Created by member {{ event.created_by }}. Status: {{ event.get_status_display }}.</div>{% endif %}
+<div class="form">{% for f in form %}{% include "partials/fld.html" %}{% endfor %}</div>
+<div class="sticky-acts">
+{% if delete_url %}<button type="submit" class="btn d" formaction="{{ delete_url }}" formnovalidate data-confirm="Delete this for good? It cannot be undone." style="margin-right:auto">Delete</button>{% endif %}
+<a class="btn" href="{% if back_url %}{{ back_url }}{% elif back %}{% url back %}{% else %}{% url 'dashboard:overview' %}{% endif %}">Cancel</a>
+<button class="btn p" type="submit">Save</button>
+</div>
+</form>
+{% endblock %}

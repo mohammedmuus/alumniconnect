@@ -1,0 +1,18 @@
+{% extends "base_management.html" %}
+{% load ui %}
+{% block title %}Member posts{% endblock %}
+{% block crumb %} / Member posts{% endblock %}
+{% block heading %}Member posts{% endblock %}
+{% block content %}
+<div class="stack swap" data-list>
+<div class="chips">{% for key, l, n in tabs %}<a class="chip{% if key == tab %} on{% endif %}" href="?tab={{ key }}">{{ l }} <small>{{ n }}</small></a>{% endfor %}</div>
+<div class="cd pad">
+<div class="cd-h"><form method="get" class="filters" style="margin:0;flex:1" data-filters><input type="hidden" name="tab" value="{{ tab }}"><label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Search posts" placeholder="Search by words or member"></label></form></div>
+<div class="list-body" style="margin-top:10px">
+{% for p in page %}<a class="row" href="{% url 'dashboard:post_view' p.pk %}" style="color:inherit"><span style="flex:1;min-width:0"><b style="display:block">{{ p.author }}</b><small style="color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.body|unmention|default:p.get_kind_display|truncatechars:120 }}</small></span><small style="color:var(--muted);white-space:nowrap">{{ p.published_at|date:"j M Y" }}</small>{% if p.open_reports %}<span class="tag b">{{ p.open_reports }} report{{ p.open_reports|pluralize }}</span>{% endif %}{% if p.status == "hidden" %}<span class="tag">Hidden</span>{% endif %}<span class="btn sm">Review</span></a>
+{% empty %}<div class="empty"><b>{% if tab == "reported" %}No reports{% else %}Nothing here{% endif %}</b>{% if tab == "reported" %}Posts members report will show here.{% endif %}</div>{% endfor %}
+</div>
+{% include "partials/pager.html" %}
+</div>
+</div>
+{% endblock %}

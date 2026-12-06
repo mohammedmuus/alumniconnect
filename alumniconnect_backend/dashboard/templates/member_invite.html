@@ -1,0 +1,11 @@
+{% extends "base_management.html" %}
+{% block title %}Invite members{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:members' %}">Members</a>{% endblock %}
+{% block heading %}Invite members{% endblock %}
+{% block content %}
+<form method="post" class="cd pad swap" novalidate style="max-width:720px">{% csrf_token %}
+<div class="note" style="margin-bottom:14px">Each person gets a branded email with a link to create their account.</div>
+<div class="form">{% for f in form %}{% include "partials/fld.html" with full=True %}{% endfor %}</div>
+<div class="sticky-acts"><a class="btn" href="{% url 'dashboard:members' %}">Cancel</a><button class="btn p" type="submit">Send invitations</button></div>
+</form>
+{% endblock %}

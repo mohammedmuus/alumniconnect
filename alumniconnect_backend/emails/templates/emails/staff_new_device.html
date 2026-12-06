@@ -1,0 +1,6 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">New sign in</h1>
+<p style="margin:0">Your management account was used from {{ device }} at {{ when|date:"j M Y, H:i" }} ({{ ip }}).</p>
+<p style="margin:12px 0 0">If this was not you, change your password and tell your super admin.</p>
+{% endblock %}

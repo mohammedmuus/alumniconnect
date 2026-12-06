@@ -1,0 +1,22 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}New group{% endblock %}
+{% block content %}
+<div class="swap stack narrow">
+<a class="back-l" href="{% url 'messaging:inbox' %}?tab={{ kind }}">{% icon "left" 16 %}Groups</a>
+<form class="cd pad" method="post" data-group-form data-people-url="{% url 'messaging:group_people' %}" data-limit="{{ limit }}" novalidate>{% csrf_token %}
+<h1 class="h2">New group</h1>
+<div class="seg-r" role="radiogroup" aria-label="Kind of group">
+<label class="pick"><input type="radio" name="kind" value="classmates"{% if kind == "classmates" %} checked{% endif %}{% if not batches %} disabled{% endif %} data-group-kind><span>Classmates, up to 50</span></label>
+<label class="pick"><input type="radio" name="kind" value="connections"{% if kind == "connections" %} checked{% endif %} data-group-kind><span>Connections, up to 20</span></label>
+</div>
+<label class="fld"><span>Group name</span><input type="text" name="name" value="{{ name }}" maxlength="60" required></label>
+<label class="fld" data-batch-row{% if kind != "classmates" %} hidden{% endif %}><span>Class</span><select name="batch" data-group-batch>{% for b in batches %}<option value="{{ b.0 }}"{% if b.0 == batch %} selected{% endif %}>{{ b.3 }}</option>{% endfor %}</select></label>
+<div class="fld"><span>Add people <small class="muted" data-pick-count>0 chosen</small></span>
+<label class="field-search">{% icon "search" 16 %}<span class="sr">Search people</span><input type="search" placeholder="Search by name" maxlength="60" data-people-search></label>
+<div class="pick-list" data-people-list><p class="muted small">Loading</p></div>
+<button type="button" class="btn-line sm" data-people-more hidden>Show more</button></div>
+<button class="btn-main" type="submit">Create group</button>
+</form>
+</div>
+{% endblock %}

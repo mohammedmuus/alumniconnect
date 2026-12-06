@@ -1,0 +1,46 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{% if detail and selected %}{{ selected.title }}{% else %}Jobs{% endif %}{% endblock %}
+{% block content %}
+<div class="swap{% if detail %} on-detail{% endif %}">
+<div class="page-h"><h1 class="disp">Jobs</h1>{% if can_post %}<a class="btn-main sm" href="{% url 'portal:job_new' %}">Post a job</a>{% endif %}</div>
+<form class="filters top" method="get" action="{% url 'portal:jobs' %}">
+<label class="field-search grow">{% icon "search" 16 %}<span class="sr">Search jobs</span><input type="search" name="q" value="{{ q }}" placeholder="Job title or workplace" maxlength="80"></label>
+<input type="hidden" name="f" value="{{ f }}">
+<nav class="chiprow" aria-label="Filter jobs">{% for key, label in filters %}{% if key != "mine" or can_post %}<a class="chip-a{% if key == f %} on{% endif %}" href="?f={{ key }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ label }}</a>{% endif %}{% endfor %}</nav>
+</form>
+<div class="two">
+<div class="two-list">
+{% for j in items %}<a class="jb{% if selected and j.pk == selected.pk %} on{% endif %}" href="{% url 'portal:job' j.pk %}?f={{ f }}"><span class="jb-h"><em class="kind teal">{{ j.get_kind_display }}</em><small>{{ j.created_at|ago }}</small></span><b>{{ j.title }}</b><small>{{ j.workplace }}, {{ j.location }}</small>{% if j.owner %}<small class="by">Shared by {{ j.owner }}</small>{% endif %}{% if f == "mine" %}<small class="by">{{ j.applicants }} applicant{{ j.applicants|pluralize }}. {{ j.get_status_display }}</small>{% endif %}</a>
+{% empty %}<div class="cd empty">{% icon "briefcase" 28 1.6 %}<b>{% if f == "saved" %}No saved jobs{% elif f == "mine" %}You have not posted a job{% else %}No jobs found{% endif %}</b><p class="muted">{% if q %}Try another word.{% else %}New jobs will show here.{% endif %}</p></div>{% endfor %}
+{% include "partials_pages.html" %}
+</div>
+<div class="two-main">
+{% if selected %}{% with j=selected %}
+<a class="back-l" href="{% url 'portal:jobs' %}?f={{ f }}">{% icon "left" 16 %}All jobs</a>
+<article class="cd pad jbd">
+<div class="jbd-h"><div>{% if j.logo %}<img loading="lazy" decoding="async" class="jlogo" src="{{ j.logo.url }}" alt="">{% endif %}<em class="kind teal">{{ j.get_kind_display }}. {{ j.get_work_mode_display }}</em><h2 class="h2">{{ j.title }}</h2><p class="muted">{{ j.workplace }}, {{ j.location }}</p></div>
+<div class="jbd-acts">{% if j.is_open %}<a class="sq" href="{% url 'messaging:share' %}?kind=job&id={{ j.pk }}" aria-label="Send in a chat" title="Send in a chat">{% icon "send" 17 %}</a><button class="sq" type="button" data-share-out="{% url 'portal:job' j.pk %}" data-share-title="{{ j.title }}" aria-label="Share link" title="Share link">{% icon "share" 17 %}</button>{% endif %}{% if j.owner_id != request.user.pk and j.is_open %}<form method="post" action="{% url 'portal:job_save' j.pk %}" data-act="jobsave">{% csrf_token %}<button class="sq{% if j.saved %} on{% endif %}" type="submit" aria-pressed="{% if j.saved %}true{% else %}false{% endif %}" aria-label="Save job">{% icon "bookmark" 17 %}</button></form>
+{% if applied %}<span class="tag teal big">Applied. {{ applied.get_status_display }}</span>{% else %}{% if request.user.profile.cv %}<form method="post" action="{% url 'portal:job_apply' j.pk %}">{% csrf_token %}<input type="hidden" name="use_saved" value="1"><button class="btn-main" type="submit" data-confirm="Send your profile and your saved CV to {{ j.owner|default:j.workplace }}?">Apply now</button></form><button class="btn-line" type="button" data-open="apply">Add a note</button>{% else %}<button class="btn-main" type="button" data-open="apply">Apply with profile</button>{% endif %}{% endif %}{% endif %}</div></div>
+<div class="facts"><div><small>Location</small><b>{{ j.location }}</b></div><div><small>Closes</small><b>{% if j.closes_on %}{{ j.closes_on|date:"j M" }}{% else %}When filled{% endif %}</b></div><div><small>Applicants</small><b>{{ j.applicants }}</b></div></div>
+<h3 class="h3">About the role</h3><div class="prose">{{ j.description|links }}</div>
+{% if j.apply_link %}<p class="small muted">You can also apply {% if "@" in j.apply_link and "/" not in j.apply_link %}by email to <a href="mailto:{{ j.apply_link }}">{{ j.apply_link }}</a>{% else %}on <a href="{{ j.apply_link }}" target="_blank" rel="noopener nofollow">their website</a>{% endif %}.</p>{% endif %}
+{% if applied %}<form method="post" action="{% url 'portal:job_withdraw' j.pk %}">{% csrf_token %}<button class="linkbtn small" type="submit" data-confirm="Withdraw your application?">Withdraw application</button></form>{% endif %}
+{% if j.owner_id == request.user.pk %}<div class="acts"><a class="btn-main sm" href="{% url 'hiring:board' j.pk %}">{% icon "clipboard" 15 %}Screen CVs ({{ j.applicants }})</a><a class="btn-line sm" href="{% url 'portal:job_edit' j.pk %}">{% icon "edit" 15 %}Edit</a><form method="post" action="{% url 'portal:job_toggle' j.pk %}">{% csrf_token %}<button class="btn-line sm" type="submit">{% if j.status == "open" %}Close job{% else %}Open again{% endif %}</button></form><form method="post" action="{% url 'portal:job_delete' j.pk %}">{% csrf_token %}<button class="btn-line sm" type="submit" data-confirm="Delete {{ j.title }}? Applicants are told and their CVs are removed.">{% icon "trash" 15 %}Delete</button></form></div>
+{% elif j.owner and j.owner.profile %}<div class="sharer"><a class="person" href="{% url 'portal:member' j.owner.public_id %}">{% if j.owner.profile.photo %}<img loading="lazy" decoding="async" class="av sm" src="{{ j.owner.profile.photo|thumb }}" alt="">{% else %}<span class="av sm">{{ j.owner.initials }}</span>{% endif %}<span><b>{{ j.owner }}</b> shared this.</span></a>{% if can_msg_owner %}<a href="{% url 'messaging:thread' j.owner.public_id %}">Message for a referral</a>{% endif %}</div>{% endif %}
+</article>
+{% if not applied and j.owner_id != request.user.pk and j.is_open %}
+<div class="cmodal" data-modal="apply" hidden><form class="cbox sm-box" method="post" action="{% url 'portal:job_apply' j.pk %}" enctype="multipart/form-data" role="dialog" aria-modal="true" aria-labelledby="apply-h">{% csrf_token %}
+<div class="cbox-h"><b id="apply-h">Apply for {{ j.title }}</b><button type="button" class="xbtn" data-close aria-label="Close">{% icon "x" 16 2.4 %}</button></div>
+<div class="cbox-b stack"><p class="muted small">{{ j.owner|default:"The team" }} sees your profile, your note and your CV.</p>
+<label class="fld">Short note<textarea name="note" maxlength="800" rows="4" placeholder="Why you are a good fit"></textarea></label>
+{% if request.user.profile.cv %}<input type="hidden" name="use_saved" value="1"><p class="saved-cv">{% icon "file" 18 %}<span>Your saved CV goes with it: <b>{{ request.user.profile.cv_name }}</b></span><button class="linkbtn small" type="submit" form="forget-cv">Remove</button></p>{% endif %}
+<label class="fld file">{% if request.user.profile.cv %}Or send a different CV{% else %}CV{% endif %}<span class="drop">{% icon "file" 20 %}<span data-file-label>Choose a PDF or Word file, up to 5 MB</span><input type="file" name="cv" accept="application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></span></label>
+<label class="check"><input type="checkbox" name="keep_cv" value="1" checked> Keep this CV for one tap applications</label></div>
+<div class="cbox-f"><span class="grow"></span><button class="btn-line sm" type="button" data-close>Cancel</button><button class="btn-main sm" type="submit">Send application</button></div>
+</form>{% if request.user.profile.cv %}<form id="forget-cv" method="post" action="{% url 'portal:cv_forget' %}" hidden>{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"></form>{% endif %}</div>{% endif %}
+{% endwith %}{% else %}<div class="cd empty big hide-phone">{% icon "briefcase" 34 1.5 %}<b>Choose a job</b></div>{% endif %}
+</div>
+</div>
+</div>
+{% endblock %}

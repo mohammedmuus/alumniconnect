@@ -1,0 +1,33 @@
+{% load ui %}<article class="cd post{% if post.status == 'draft' %} is-draft{% endif %}" id="p-{{ post.pk }}" data-post="{{ post.pk }}">
+<header class="post-h">
+<a class="post-av" href="{% url 'portal:member' post.author.public_id %}" tabindex="-1" aria-hidden="true">{% if post.author.profile.photo %}<img class="av" src="{{ post.author.profile.photo|thumb }}" alt="" loading="lazy">{% else %}<span class="av">{{ post.author.initials }}</span>{% endif %}</a>
+<div class="pi"><a class="nm" href="{% url 'portal:member' post.author.public_id %}">{{ post.author }}</a><small>{% with pr=post.author.profile %}{% if pr.class_label %}{{ pr.class_label }}. {% endif %}{% if pr.headline %}{{ pr.headline }}{% if pr.city %}, {{ pr.city }}{% endif %}. {% endif %}{% endwith %}{{ post.published_at|ago }}{% if post.edited_at %}. Edited{% endif %}</small></div>
+{% if post.tag %}<span class="ptag {{ post.tag.1 }}">{{ post.tag.0 }}</span>{% endif %}
+<details class="pmenu"><summary aria-label="More options">{% icon "dots" 20 2.4 %}</summary><div class="pmenu-b">
+{% if post.status == "published" %}<a href="{% url 'messaging:share' %}?kind=post&id={{ post.pk }}">{% icon "send" 16 %}Send in a chat</a><button type="button" data-share-out="{% url 'feed:detail' post.pk %}" data-share-title="Post by {{ post.author }}">{% icon "share" 16 %}Share link</button>{% endif %}
+{% if post.author_id == request.user.pk %}{% if post.status != "hidden" %}<button type="button" data-edit="{% url 'feed:edit' post.pk %}">{% icon "edit" 16 %}Edit</button><button type="button" data-audience="{% url 'feed:audience' post.pk %}" data-current="{{ post.audience }}">{% icon "people" 16 %}Who can see this</button>{% endif %}
+<form method="post" action="{% url 'feed:delete' post.pk %}" data-act="delete">{% csrf_token %}<button type="submit" data-confirm="Delete this post? This cannot be undone.">{% icon "trash" 16 %}Delete</button></form>
+{% else %}{% if post.status == "published" %}<form method="post" action="{% url 'feed:fewer' post.pk %}" data-act="fewer">{% csrf_token %}<button type="submit">{% icon "eyeoff" 16 %}See fewer posts like this</button></form>{% endif %}<button type="button" data-report="{% url 'feed:report' post.pk %}">{% icon "flag" 16 %}Report</button>{% endif %}
+{% if post.status == "published" and post.audience != "me" %}<button type="button" data-share="{% url 'feed:detail' post.pk %}">{% icon "link" 16 %}Copy link</button>{% endif %}
+</div></details>
+</header>
+<div data-body>{% include "post_body.html" %}</div>
+{% if post.status == "hidden" %}<p class="note small">Only you can see this post. {{ post.hidden_reason }}</p>{% endif %}
+{% if post.job %}<div class="attach"><span class="pi"><b>{{ post.job.title }}</b><small>{{ post.job.location }}. {{ post.job.get_kind_display }}</small></span><a class="btn-main sm" href="{% url 'portal:job' post.job.pk %}">View job</a></div>{% endif %}
+{% if post.event %}<div class="attach"><span class="date sm"><small>{{ post.event.starts_at|date:"M"|upper }}</small><b>{{ post.event.starts_at|date:"d" }}</b></span><span class="pi"><b>{{ post.event.title }}</b><small>{{ post.event.place }}, {{ post.event.starts_at|time:"g:i A" }}</small></span><a class="btn-main sm" href="{% url 'portal:event' post.event.slug %}">View</a></div>{% endif %}
+{% if post.visual %}{% with n=post.visual|length %}<div class="pgrid n{% if n > 4 %}4{% else %}{{ n }}{% endif %}" data-gallery>{% for m in post.visual|slice:":4" %}<button type="button" class="tile" data-view="{{ forloop.counter0 }}" aria-label="Open {{ m.get_kind_display|lower }}">{% if m.kind == "video" %}<video src="{% url 'feed:media' m.pk %}#t=0.1" preload="metadata" muted playsinline></video><span class="play">{% icon "play" 22 0 %}</span>{% else %}<img src="{% url 'feed:media' m.pk %}?size=feed" srcset="{% url 'feed:media' m.pk %}?size=feed 900w, {% url 'feed:media' m.pk %}?size=hd 1600w" sizes="(max-width: 760px) 100vw, 680px" alt="" loading="lazy" decoding="async"{% if m.width %} width="{{ m.width }}" height="{{ m.height }}"{% endif %}>{% endif %}{% if forloop.last and post.extra %}<span class="more-n">+{{ post.extra }}</span>{% endif %}</button>{% endfor %}
+<template data-items>{% for m in post.visual %}<i data-kind="{{ m.kind }}" data-src="{% url 'feed:media' m.pk %}"></i>{% endfor %}</template></div>{% endwith %}{% endif %}
+{% if post.docs %}<div class="docs">{% for m in post.docs %}<a class="doc" href="{% url 'feed:media' m.pk %}" data-download>{% icon "file" 18 %}<span>{{ m.name }}</span><small>{{ m.size|filesizeformat }}</small></a>{% endfor %}</div>{% endif %}
+{% if post.status == "draft" %}
+<div class="post-acts draft-acts"><form method="post" action="{% url 'feed:publish' post.pk %}" data-act="publish">{% csrf_token %}<button class="btn-main sm" type="submit">Post now</button></form><span class="muted small">Only you can see this draft.</span></div>
+{% elif post.status == "published" %}
+<div class="post-stats"><span data-like-n>{{ post.like_count }} like{{ post.like_count|pluralize }}</span><button type="button" class="linkbtn plain" data-comments="{% url 'feed:comments' post.pk %}"><span data-cmt-n>{{ post.comment_count }} comment{{ post.comment_count|pluralize }}</span></button></div>
+<div class="post-acts">
+<form method="post" action="{% url 'feed:like' post.pk %}" data-act="like">{% csrf_token %}<button type="submit" class="pact{% if post.liked %} on{% endif %}" aria-pressed="{% if post.liked %}true{% else %}false{% endif %}">{% icon "heart" 18 %}<span>Like</span></button></form>
+<button type="button" class="pact" data-comments="{% url 'feed:comments' post.pk %}">{% icon "comment" 18 %}<span>Comment</span></button>
+{% if post.audience == "me" %}<button type="button" class="pact" data-audience="{% url 'feed:audience' post.pk %}" data-current="me">{% icon "people" 18 %}<span>Show</span></button>{% else %}<button type="button" class="pact" data-share="{% url 'feed:detail' post.pk %}">{% icon "share" 18 %}<span>Share</span></button>{% endif %}
+<form method="post" action="{% url 'feed:save' post.pk %}" data-act="save">{% csrf_token %}<button type="submit" class="pact{% if post.saved %} on{% endif %}" aria-pressed="{% if post.saved %}true{% else %}false{% endif %}">{% icon "bookmark" 18 %}<span>Save</span></button></form>
+</div>
+<div class="cmts" data-cmts hidden></div>
+{% endif %}
+</article>

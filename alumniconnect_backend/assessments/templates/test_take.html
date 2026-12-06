@@ -1,0 +1,13 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{{ test.title }}{% endblock %}
+{% block content %}
+<form method="post" action="{% url 'assessments:save' invite.pk %}" class="narrow swap stack" data-test-run data-seconds="{{ seconds }}">{% csrf_token %}
+<div class="timer gl" data-timer aria-live="polite"><b>{{ test.title }}</b><span data-clock>{{ seconds }}</span></div>
+{% for q, a in items %}<fieldset class="cd pad qtake"><legend><b>{{ forloop.counter }}. {{ q.text }}</b><small class="muted"> {{ q.points }} point{{ q.points|pluralize }}</small></legend>
+{% if q.kind == "choice" %}{% for c in q.choices %}<label class="aud"><input type="radio" name="q{{ q.pk }}" value="{{ forloop.counter0 }}"{% if a.choice == forloop.counter0 %} checked{% endif %}><span>{{ c }}</span></label>{% endfor %}
+{% else %}<label class="sr" for="q{{ q.pk }}">Your answer</label><textarea id="q{{ q.pk }}" name="q{{ q.pk }}" rows="4" maxlength="3000">{{ a.text }}</textarea>{% endif %}
+</fieldset>{% endfor %}
+<div class="form-acts"><button class="btn-line" type="submit">Save answers</button><button class="btn-main" type="submit" name="finish" value="1" data-confirm="Send your answers now? You cannot change them after.">Send answers</button></div>
+</form>
+{% endblock %}

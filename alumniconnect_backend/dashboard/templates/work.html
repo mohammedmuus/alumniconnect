@@ -1,0 +1,27 @@
+{% extends "base_management.html" %}
+{% block title %}Hiring and mentoring{% endblock %}
+{% block crumb %} / Hiring and mentoring{% endblock %}
+{% block heading %}Hiring and mentoring{% endblock %}
+{% block content %}
+<div class="cd pad swap" data-list>
+<div class="cd-h"><div class="seg" role="tablist" aria-label="Hiring and mentoring">{% for key, label, n in tabs %}<a role="tab" href="?tab={{ key }}" class="{% if tab == key %}on{% endif %}">{{ label }}{% if n %} ({{ n }}){% endif %}</a>{% endfor %}</div>
+{% if tab == "jobs" %}<a class="btn p" href="{% url 'dashboard:content_add' 'jobs' %}">New job</a>{% endif %}</div>
+<form method="get" class="filters" data-filters><input type="hidden" name="tab" value="{{ tab }}">
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Search" placeholder="Title or member name"></label>
+{% if tab == "sessions" %}<select name="kind" aria-label="Kind"><option value="">All kinds</option>{% for k, l in kinds %}<option value="{{ k }}"{% if kind == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endif %}
+</form>
+<div class="list-body">
+{% if tab == "jobs" %}
+{% for j in page %}<a class="row" href="{% url 'dashboard:work_job' j.pk %}"><span style="flex:1;min-width:0"><b style="display:block">{{ j.title }}</b><small style="color:var(--grey)">{{ j.workplace }}. Posted by {% if j.owner and not j.owner.is_staff %}member {{ j.owner }}{% else %}the team{% endif %}. {{ j.created_at|date:"j M Y" }}</small></span><span class="wk-n"><b>{{ j.n }}</b>applied</span><span class="wk-n"><b>{{ j.short }}</b>moved on</span><span class="wk-n"><b>{% if j.avg %}{{ j.avg|floatformat:0 }}{% else %}0{% endif %}</b>avg match</span><span class="tag{% if j.status == 'open' %} g{% endif %}">{{ j.get_status_display }}</span></a>
+{% empty %}<div class="empty"><b>No jobs here</b>Jobs members and the team post show here with their applicants.</div>{% endfor %}
+{% elif tab == "sessions" %}
+{% for s in page %}<a class="row" href="{% url 'dashboard:work_session' s.pk %}"><span style="flex:1;min-width:0"><b style="display:block">{{ s.title }}</b><small style="color:var(--grey)">{{ s.get_kind_display }}{% if s.job %} for {{ s.job.title }}{% endif %}. By {{ s.owner }}. {{ s.get_mode_display }}</small></span><span class="wk-n"><b>{{ s.n }}</b>invited</span><span class="wk-n"><b>{{ s.going }}</b>booked</span><span class="tag{% if s.cancelled_at %} b{% else %} g{% endif %}">{% if s.cancelled_at %}Cancelled{% else %}Active{% endif %}</span></a>
+{% empty %}<div class="empty"><b>Nothing planned yet</b>Interviews, programmes, webinars and trainings members plan show here.</div>{% endfor %}
+{% else %}
+{% for t in page %}<a class="row" href="{% url 'dashboard:work_test' t.pk %}"><span style="flex:1;min-width:0"><b style="display:block">{{ t.title }}</b><small style="color:var(--grey)">{% if t.job %}{{ t.job.title }}. {% endif %}By {{ t.owner }}. {{ t.minutes }} minutes</small></span><span class="wk-n"><b>{{ t.n }}</b>invited</span><span class="wk-n"><b>{{ t.done }}</b>sent in</span></a>
+{% empty %}<div class="empty"><b>No tests yet</b>Aptitude tests written for jobs show here.</div>{% endfor %}
+{% endif %}
+</div>
+{% include "partials/pager.html" %}
+</div>
+{% endblock %}

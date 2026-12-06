@@ -1,0 +1,6 @@
+{% if form.non_field_errors %}<div class="errbox" style="margin-bottom:14px" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+<div class="form">{% for f in form %}{% if f.field.widget.input_type != "checkbox" and f.name != "photo" and f.name != "member_id" %}{% include "partials/fld.html" %}{% endif %}{% endfor %}</div>
+{% if form.full %}<b style="display:block;margin:18px 0 8px">Photo and member ID</b>
+<div class="form">{% with f=form.photo full=True %}{% include "partials/fld.html" %}{% endwith %}{% with f=form.remove_photo %}{% include "partials/fld.html" %}{% endwith %}{% with f=form.member_id %}{% include "partials/fld.html" %}{% endwith %}</div>
+<b style="display:block;margin:18px 0 8px">Privacy and alerts</b>{% endif %}
+<div class="form" style="margin-top:12px">{% for f in form %}{% if f.field.widget.input_type == "checkbox" and f.name != "remove_photo" %}{% include "partials/fld.html" %}{% endif %}{% endfor %}</div>

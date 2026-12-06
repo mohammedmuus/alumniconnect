@@ -1,0 +1,17 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}People registered{% endblock %}
+{% block content %}
+<div class="swap stack">
+<a class="back-l" href="{% url 'portal:event' event.slug %}">{% icon "left" 16 %}{{ event.title }}</a>
+<div class="page-h"><h1 class="h2">People registered</h1><span class="muted">{{ totals.people }} going{% if event.is_paid %}. {{ totals.paid|tsh }} paid{% endif %}</span></div>
+<div class="cd pad">
+{% for r in rows %}<form method="post" class="prow">{% csrf_token %}<input type="hidden" name="reg" value="{{ r.pk }}">
+<span class="pi"><b>{{ r.name }}</b><small>{{ r.member_id|default:"Guest" }}. {{ r.people }} place{{ r.people|pluralize }}{% if r.amount %}. {{ r.amount|tsh }}, {{ r.get_payment_status_display|lower }}{% if r.payment_reference %}, ref {{ r.payment_reference }}{% endif %}{% endif %}</small></span>
+<label class="sel"><span class="sr">Status</span><select name="status">{% for s in statuses %}<option{% if s == r.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+{% if event.payment_mode == "organiser" and r.payment_status != "paid" %}<label class="check small"><input type="checkbox" name="paid">Paid</label>{% endif %}
+<button class="btn-line xs" type="submit">Save</button></form>
+{% empty %}<div class="empty">{% icon "people" 28 1.6 %}<b>No one yet</b><p class="muted">People who register will show here.</p></div>{% endfor %}
+</div>
+</div>
+{% endblock %}

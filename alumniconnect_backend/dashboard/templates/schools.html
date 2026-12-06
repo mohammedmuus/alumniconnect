@@ -1,0 +1,13 @@
+{% extends "base_management.html" %}
+{% block title %}Schools{% endblock %}
+{% block crumb %} / Schools{% endblock %}
+{% block heading %}Schools{% endblock %}
+{% block content %}
+<div class="cd pad swap">
+<div class="cd-h"><div><b>Schools at sign up</b><div class="sub">The code builds member IDs, for example 2015FB-001. The logo goes on ID cards.</div></div><a class="btn p" href="{% url 'dashboard:school_add' %}">Add school</a></div>
+<div class="tw"><table class="tbl" style="min-width:640px"><thead><tr><th>Logo</th><th>School</th><th>Code</th><th>Form 4 / Year 10</th><th>A-level / Year 12-13</th><th>Status</th><th></th></tr></thead><tbody>
+{% for s in schools %}<tr><td>{% if s.logo %}<img src="{{ s.logo.url }}" alt="" style="height:36px;width:auto;max-width:90px;object-fit:contain">{% else %}<span class="tag w">No logo</span>{% endif %}</td><td><b>{{ s.name }}</b></td><td class="mono">{{ s.code }}</td><td>{{ s.o }}</td><td>{{ s.a }}</td><td>{% if s.is_active %}<span class="tag g">Shown</span>{% else %}<span class="tag">Hidden</span>{% endif %}</td><td class="r"><a class="btn sm" href="{% url 'dashboard:school_edit' s.pk %}">Edit</a></td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty"><b>No schools yet</b>Add the first school.</div></td></tr>{% endfor %}
+</tbody></table></div>
+</div>
+{% endblock %}

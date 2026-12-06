@@ -1,0 +1,25 @@
+{% extends "base_management.html" %}
+{% block title %}Users and groups{% endblock %}
+{% block crumb %} / Users and groups{% endblock %}
+{% block heading %}Users and groups{% endblock %}
+{% block content %}
+<div class="stack swap">
+<div class="cd-h"><div class="seg" role="tablist"><a role="tab" href="?tab=users" class="{% if tab != 'groups' %}on{% endif %}">Users</a><a role="tab" href="?tab=groups" class="{% if tab == 'groups' %}on{% endif %}">Groups</a></div>
+{% if tab == "groups" %}<a class="btn p" href="{% url 'dashboard:group_add' %}">New group</a>{% else %}<a class="btn p" href="{% url 'dashboard:staff_add' %}">Add staff user</a>{% endif %}</div>
+{% if tab == "groups" %}
+<div class="g2e">{% for g in groups %}<a class="cd pad" href="{% url 'dashboard:group_edit' g.pk %}" style="color:inherit"><div class="cd-h"><b>{{ g.name }}</b><span class="sub">{{ g.n }} {% if g.n == 1 %}user{% else %}users{% endif %}</span></div><div class="sub" style="margin-top:6px">{{ g.about }}</div><div class="chips" style="margin-top:10px">{% for area, acts in g.perms.items %}<span class="tag">{{ area|capfirst }}: {{ acts|join:", " }}</span>{% endfor %}</div></a>{% endfor %}
+<div class="cd pad"><b>Super admin</b><div class="sub" style="margin-top:6px">Everything, including staff, groups, security, backups and app control.</div></div></div>
+{% else %}
+<div class="cd pad">
+<div class="tw tbl-d"><table class="tbl" style="min-width:820px"><thead><tr><th>Name</th><th>Group</th><th>Status</th><th>Last sign in</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr><td><div class="person"><span class="av t{% cycle '0' '1' '2' %}">{{ u.initials }}</span><div><b>{{ u }}</b><small>{{ u.email }}</small></div></div></td>
+<td><span class="tag">{% if u.is_superuser %}Super admin{% else %}{{ u.staff_group|default:"No group" }}{% endif %}</span></td>
+<td>{% if not u.is_active %}<span class="tag b">Disabled</span>{% elif not u.has_usable_password %}<span class="tag w">Invited</span>{% elif u.live %}<span class="tag g">Signed in</span>{% else %}<span class="tag g">Active</span>{% endif %}</td>
+<td style="color:var(--muted)">{{ u.last_login|date:"j M Y H:i"|default:"Never" }}</td>
+<td class="r">{% include "partials/staff_actions.html" %}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for u in users %}<div class="mcard"><div class="l1"><span class="person"><span class="av t{% cycle '0' '1' '2' %}">{{ u.initials }}</span><span><b>{{ u }}</b><small>{{ u.email }}</small></span></span>{% if not u.is_active %}<span class="tag b">Disabled</span>{% else %}<span class="tag g">Active</span>{% endif %}</div><div class="l2">{% if u.is_superuser %}Super admin{% else %}{{ u.staff_group|default:"No group" }}{% endif %}. Last sign in {{ u.last_login|date:"j M Y"|default:"never" }}</div><div style="margin-top:10px">{% include "partials/staff_actions.html" %}</div></div>{% endfor %}</div>
+</div>
+{% endif %}
+</div>
+{% endblock %}

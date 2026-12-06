@@ -1,0 +1,3 @@
+{% if selcom_on and mobile_on %}<div class="seg-r pay-by" data-pay-by><label class="pick"><input type="radio" name="pay_by" value="mobile" checked><span>Phone prompt</span></label><label class="pick"><input type="radio" name="pay_by" value="selcom"><span>Card or mobile money</span></label></div>{% elif selcom_on %}<input type="hidden" name="pay_by" value="selcom">{% endif %}
+{% if mobile_on %}<div data-mobile-fields class="stack s8"><label class="fld">Mobile money number<input type="tel" name="phone" value="{{ request.user.phone }}" placeholder="0712 345 678"></label>
+<label class="fld">Network<select name="provider">{% for v, l in providers %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label></div>{% endif %}

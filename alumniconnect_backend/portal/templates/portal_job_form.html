@@ -1,0 +1,11 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{% if job %}Edit job{% else %}Post a job{% endif %}{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="cd pad narrow swap" novalidate data-guard>{% csrf_token %}
+<div class="cd-h"><h1 class="h2">{% if job %}Edit job{% else %}Post a job{% endif %}</h1><a class="xbtn" href="{% if job %}{% url 'portal:job' job.pk %}{% else %}{% url 'portal:jobs' %}{% endif %}" aria-label="Close">{% icon "x" 16 2.4 %}</a></div>
+{% if form.non_field_errors %}<div class="errbox">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+<div class="fgrid two-c">{% for f in form %}{% if f.name in "title,description,apply_link,logo" %}<div class="full">{% include "partials_fld.html" %}</div>{% else %}{% include "partials_fld.html" %}{% endif %}{% endfor %}</div>
+<div class="form-acts"><a class="btn-line" href="{% url 'portal:jobs' %}">Cancel</a><button class="btn-main" type="submit">{% if job %}Save{% else %}Post job{% endif %}</button></div>
+</form>
+{% endblock %}

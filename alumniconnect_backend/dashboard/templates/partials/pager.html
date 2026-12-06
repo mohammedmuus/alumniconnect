@@ -1,0 +1,6 @@
+{% if page.paginator.num_pages > 1 or page.paginator.count %}<nav class="pager" aria-label="Pages"><span>Showing {{ page.start_index }} to {{ page.end_index }} of {{ page.paginator.count }}</span>{% if page.paginator.num_pages > 1 %}<div>
+<a href="?{{ page.query }}{% if page.query %}&{% endif %}page={% if page.has_previous %}{{ page.previous_page_number }}{% else %}1{% endif %}" class="{% if not page.has_previous %}off{% endif %}" aria-label="Previous page">&lt;</a>
+{% for n in page.window %}<a href="?{{ page.query }}{% if page.query %}&{% endif %}page={{ n }}" class="{% if n == page.number %}cur{% endif %}"{% if n == page.number %} aria-current="page"{% endif %}>{{ n }}</a>{% endfor %}
+<span style="padding:0 4px">of {{ page.paginator.num_pages }}</span>
+<a href="?{{ page.query }}{% if page.query %}&{% endif %}page={% if page.has_next %}{{ page.next_page_number }}{% else %}{{ page.paginator.num_pages }}{% endif %}" class="{% if not page.has_next %}off{% endif %}" aria-label="Next page">&gt;</a>
+</div>{% endif %}</nav>{% endif %}

@@ -1,0 +1,13 @@
+{% extends "auth_base.html" %}
+{% block title %}Management sign in{% endblock %}
+{% block content %}
+<h1>Management</h1>
+<p class="lead">Sign in with your staff account.</p>
+<form method="post" novalidate>{% csrf_token %}
+{% if form.non_field_errors %}<div class="errbox" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+<input type="hidden" name="next" value="{{ next }}">
+<label class="fld">Email{{ form.email }}{% for e in form.email.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label class="fld">Password{{ form.password }}{% for e in form.password.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<button class="btn p" type="submit">Continue</button>
+</form>
+{% endblock %}

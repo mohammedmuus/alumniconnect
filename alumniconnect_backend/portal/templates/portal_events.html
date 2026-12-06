@@ -1,0 +1,57 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{% if detail and selected %}{{ selected.title }}{% else %}Events{% endif %}{% endblock %}
+{% block content %}
+<div class="swap{% if detail %} on-detail{% endif %}">
+<div class="page-h"><h1 class="disp">Events</h1>
+<div class="head-acts"><a class="btn-main sm" href="{% url 'portal:event_new' %}">Create event</a>
+<nav class="tabpills" aria-label="Show">{% for key, label in tabs %}<a href="{% url 'portal:events' %}?tab={{ key }}" class="{% if key == tab %}on{% endif %}"{% if key == tab %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav></div></div>
+<div class="two">
+<div class="two-list">
+{% include "partials_search.html" with hint="Search events" %}
+{% for e in items %}<a class="ev{% if selected and e.pk == selected.pk %} on{% endif %}" href="{% url 'portal:event' e.slug %}?tab={{ tab }}"><span class="date"><small>{{ e.starts_at|date:"M"|upper }}</small><b>{{ e.starts_at|date:"d" }}</b></span><span class="pi"><em class="kind {{ e.event_type.colour }}">{{ e.event_type.name }}</em><b>{{ e.title }}</b><small>{{ e.place }}. {{ e.going|default:0 }} going{% if tab == "mine" and e.status != "published" %}. {{ e.get_status_display }}{% endif %}</small></span></a>
+{% empty %}<div class="cd empty">{% icon "calendar" 28 1.6 %}<b>{% if tab == "going" %}No tickets yet{% elif tab == "mine" %}You have not created an event{% elif tab == "past" %}No past events{% else %}No events coming up{% endif %}</b><p class="muted">{% if tab == "mine" %}Create a reunion, a dinner or a career talk for your classmates.{% else %}New events will show here.{% endif %}</p></div>{% endfor %}
+{% include "partials_pages.html" %}
+</div>
+<div class="two-main">
+{% if selected %}{% with e=selected %}
+<a class="back-l" href="{% url 'portal:events' %}?tab={{ tab }}">{% icon "left" 16 %}All events</a>
+<article class="cd evd">
+<div class="evd-hero">{% if e.cover %}<img loading="lazy" decoding="async" src="{{ e.cover|thumb:"cover" }}" alt="">{% else %}<img loading="lazy" decoding="async" src="{{ hero_default }}" alt="" data-default-hero>{% endif %}<div class="evd-shade"></div><div class="evd-t"><em>{{ e.event_type.name }}</em><h2>{{ e.title }}</h2></div></div>
+<div class="evd-b">
+<div class="evd-main">
+<div class="facts"><div><small>Date</small><b>{{ e.starts_at|date:"j M" }}, {{ e.starts_at|time:"g:i A" }}</b></div><div><small>Place</small><b>{{ e.place }}</b></div><div><small>Going</small><b>{{ going_count }}</b></div></div>
+{% if e.description %}<p>{{ e.description|links }}</p>{% endif %}
+{% if friend_count %}<div class="friends">{% for r in friend_regs %}{% if r.user.profile.photo %}<img loading="lazy" decoding="async" class="av sm" src="{{ r.user.profile.photo|thumb }}" alt="">{% else %}<span class="av sm">{{ r.user.initials }}</span>{% endif %}{% endfor %}<small>{{ friend_count }} of your connections {{ friend_count|pluralize:"is,are" }} going</small></div>{% endif %}
+{% if e.created_by and e.created_by.profile %}<p class="muted small">Organised by <a href="{% url 'portal:member' e.created_by.public_id %}">{{ e.created_by }}</a></p>{% endif %}
+{% if is_owner %}<div class="acts"><a class="btn-main sm" href="{% url 'eventdesk:event' e.slug %}">{% icon "flag" 15 %}Manage</a><a class="btn-line sm" href="{% url 'portal:event_people' e.slug %}">{% icon "people" 15 %}People registered</a><a class="btn-line sm" href="{% url 'portal:event_edit' e.slug %}">{% icon "edit" 15 %}Edit</a>{% if e.status != "cancelled" %}<form method="post" action="{% url 'portal:event_cancel' e.slug %}">{% csrf_token %}<button class="btn-line sm" type="submit" data-confirm="Cancel this event? Everyone registered will be told.">Cancel event</button></form>{% endif %}{% if not e.registrations.exists %}<form method="post" action="{% url 'portal:event_delete' e.slug %}">{% csrf_token %}<button class="btn-line sm" type="submit" data-confirm="Delete {{ e.title }}? This cannot be undone.">{% icon "trash" 15 %}Delete</button></form>{% endif %}</div>{% endif %}
+</div>
+<aside class="entry">
+<small>Entry</small><b class="fee">{% if e.fee %}{{ e.fee|tsh }}{% else %}No charge{% endif %}</b>
+{% if state == "going" %}
+<div class="ticket-ok">{% icon "check" 18 2.4 %}<span>{% if reg.payment_status == "pending" %}Registered. Payment pending{% else %}You are going{% endif %}</span></div>
+{% if e.payment_mode == "organiser" and reg.payment_status != "paid" %}<p class="small pay-note">Pay {{ reg.amount|tsh }} to {{ e.organiser_name }}, {{ e.get_organiser_network_display }} {{ e.organiser_number }}{% if e.pay_when == "after" %}, at or after the event{% endif %}.</p>
+{% if e.pay_when == "before" %}<form method="post" action="{% url 'portal:event_reference' e.slug %}" class="stack s8">{% csrf_token %}<label class="fld">Payment reference<input type="text" name="reference" maxlength="60" value="{{ reg.payment_reference }}" placeholder="From your payment message"></label><button class="btn-line sm full" type="submit">{% if reg.payment_reference %}Update reference{% else %}I have paid{% endif %}</button></form>{% endif %}{% endif %}
+{% if pay_later %}{% if e.pay_open %}<form method="post" action="{% url 'portal:event_pay' e.slug %}" class="stack s8">{% csrf_token %}{% include "partials_pay_fields.html" %}<button class="btn-main full" type="submit">Pay {{ reg.amount|tsh }}</button></form>
+{% else %}<p class="small pay-note">Pay {{ reg.amount|tsh }} through Alumni Connect {% if e.pay_when == "during" %}at the event{% else %}after the event{% endif %}. The pay button opens on the day.</p>{% endif %}{% endif %}
+<a class="btn-main full" href="{% url 'portal:ticket' e.slug %}">See ticket</a>
+<a class="sublink" href="{% url 'portal:event_ics' e.slug %}">Add to calendar</a>
+{% if reg.payment_status == "none" or reg.payment_status == "pending" and not reg.payment_reference %}<form method="post" action="{% url 'portal:event_unregister' e.slug %}">{% csrf_token %}<button class="linkbtn small" type="submit" data-confirm="Cancel your registration?">Cancel registration</button></form>{% endif %}
+{% elif state == "paying" %}<p class="small center">Your payment is in progress.</p><a class="btn-main full" href="{% url 'portal:pay' last_payment.pk %}">See payment</a>
+{% elif state == "closed" %}<p class="small muted center">{{ closed }}</p>
+{% else %}
+<form method="post" action="{% url 'portal:event_register' e.slug %}" class="stack s8">{% csrf_token %}
+<label class="fld">Places<select name="people">{% for n in people_range %}<option value="{{ n }}"{% if reg and reg.people == n %} selected{% endif %}>{{ n }}{% if n == 1 %} person{% else %} people{% endif %}</option>{% endfor %}</select></label>
+{% if e.payment_mode == "azampay" and e.pay_when == "before" %}{% include "partials_pay_fields.html" %}{% endif %}
+<button class="btn-main full" type="submit">{% if reg %}Try paying again{% else %}Register{% endif %}</button>
+</form>
+<small class="center muted">{% if e.payment_mode == "azampay" and e.pay_when != "before" %}You pay {% if e.pay_when == "during" %}at{% else %}after{% endif %} the event, through Alumni Connect.{% elif e.payment_mode == "azampay" %}You pay now, through Alumni Connect.{% elif e.payment_mode == "organiser" %}You pay the organiser {% if e.pay_when == "before" %}before{% else %}at or after{% endif %} the event.{% else %}Add it to your calendar after you register.{% endif %}</small>
+{% endif %}
+</aside>
+</div>
+</article>
+{% endwith %}{% else %}<div class="cd empty big hide-phone">{% icon "calendar" 34 1.5 %}<b>Choose an event</b></div>{% endif %}
+</div>
+</div>
+</div>
+{% endblock %}

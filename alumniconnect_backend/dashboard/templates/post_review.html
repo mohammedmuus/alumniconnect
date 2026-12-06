@@ -1,0 +1,24 @@
+{% extends "base_management.html" %}
+{% load ui %}
+{% block title %}Post by {{ post.author }}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:posts' %}">Member posts</a>{% endblock %}
+{% block heading %}Post by {{ post.author }}{% endblock %}
+{% block content %}
+<div class="g2 swap" style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start">
+<div class="cd pad stack">
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>{{ post.author }}</b><small style="color:var(--muted)">{{ post.author.profile.member_id }}. {{ post.published_at|date:"j M Y, H:i" }}. {{ post.get_audience_display }}</small>{% if post.status == "hidden" %}<span class="tag">Hidden</span>{% endif %}</div>
+{% if post.body %}<p style="margin:0;white-space:pre-line">{{ post.body|unmention }}</p>{% endif %}
+{% if media %}<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">{% for m in media %}{% if m.kind == "image" %}<a href="{% url 'dashboard:post_file' m.pk %}" target="_blank" rel="noopener"><img src="{% url 'dashboard:post_file' m.pk %}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px"></a>{% elif m.kind == "video" %}<video src="{% url 'dashboard:post_file' m.pk %}" controls preload="metadata" style="width:100%;border-radius:12px"></video>{% else %}<a class="btn sm" href="{% url 'dashboard:post_file' m.pk %}">{{ m.name }}</a>{% endif %}{% endfor %}</div>{% endif %}
+{% if post.hidden_reason %}<div class="note">Hidden because: {{ post.hidden_reason }}</div>{% endif %}
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+{% if post.status != "hidden" %}<form method="post" action="{% url 'dashboard:post_action' post.pk 'hide' %}" style="display:flex;gap:8px;flex-wrap:wrap;flex:1">{% csrf_token %}<input type="text" name="reason" maxlength="200" placeholder="Reason the member will see" style="flex:1;min-width:200px;height:40px;border:1px solid var(--line2);border-radius:12px;padding:0 12px"><button class="btn d" type="submit">Hide post</button></form>
+{% else %}<form method="post" action="{% url 'dashboard:post_action' post.pk 'restore' %}">{% csrf_token %}<button class="btn p" type="submit">Show again</button></form>{% endif %}
+<form method="post" action="{% url 'dashboard:post_action' post.pk 'delete' %}">{% csrf_token %}<button class="btn" type="submit" data-confirm="Delete this post and its files for good?">Delete</button></form>
+</div>
+</div>
+<div class="cd pad"><div class="cd-h"><b>Reports</b>{% if reports %}<form method="post" action="{% url 'dashboard:post_action' post.pk 'keep' %}">{% csrf_token %}<button class="btn sm" type="submit">Keep the post</button></form>{% endif %}</div>
+{% for r in reports %}<div class="row" style="align-items:flex-start"><span style="flex:1"><b style="display:block">{{ r.get_reason_display }}</b><small style="color:var(--muted)">{{ r.reporter }}. {{ r.created_at|date:"j M, H:i" }}</small>{% if r.note %}<p style="margin:4px 0 0">{{ r.note }}</p>{% endif %}</span>{% if r.resolved_at %}<span class="tag g">Closed</span>{% else %}<span class="tag b">Open</span>{% endif %}</div>
+{% empty %}<p style="color:var(--muted)">No reports.</p>{% endfor %}
+</div>
+</div>
+{% endblock %}

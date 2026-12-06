@@ -1,0 +1,25 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Network{% endblock %}
+{% block content %}
+<div class="swap stack">
+<div class="page-h"><h1 class="disp">Network</h1><span class="muted" data-net-count>{{ connections }} connection{{ connections|pluralize }}{% if inv_page.paginator.count %}. {{ inv_page.paginator.count }} invitation{{ inv_page.paginator.count|pluralize }}{% endif %}</span></div>
+{% if invitations %}<div class="cd pad" data-invites><b class="cd-t">Invitations</b>
+{% for inv in invitations %}<div class="invite" data-invite>{% with p=inv.profile %}<a class="person" href="{% url 'portal:member' inv.from_user.public_id %}">{% if p.photo %}<img loading="lazy" decoding="async" class="av" src="{{ p.photo|thumb }}" alt="">{% else %}<span class="av t{{ forloop.counter|divisibleby:2|yesno:'1,0' }}">{{ inv.from_user.initials }}</span>{% endif %}<span class="pi"><b>{{ inv.from_user }}</b><small>{{ p.class_label }}{% if inv.line %}. {{ inv.line }}{% endif %}</small></span></a>
+<div class="inv-acts"><form method="post" action="{% url 'network:act' inv.from_user.public_id 'ignore' %}" data-act="invite">{% csrf_token %}<button class="btn-line xs" type="submit">Ignore</button></form><form method="post" action="{% url 'network:act' inv.from_user.public_id 'accept' %}" data-act="invite">{% csrf_token %}<button class="btn-main xs" type="submit">Accept</button></form></div>{% endwith %}</div>{% endfor %}
+{% if inv_page.has_other_pages %}<nav class="pages-nav" aria-label="Invitation pages">{% if inv_page.has_previous %}<a class="btn-line sm" href="?ipage={{ inv_page.previous_page_number }}">Previous</a>{% endif %}<span class="muted small">Page {{ inv_page.number }} of {{ inv_page.paginator.num_pages }}</span>{% if inv_page.has_next %}<a class="btn-line sm" href="?ipage={{ inv_page.next_page_number }}">Next</a>{% endif %}</nav>{% endif %}
+</div>{% endif %}
+<div class="cd pad">
+<form class="filters" method="get" data-live action="{% url 'network:directory' %}">
+<div class="seg-mini" role="radiogroup" aria-label="Who to show"><label><input type="radio" name="show" value="everyone"{% if show != "connections" %} checked{% endif %}><span>Everyone</span></label><label><input type="radio" name="show" value="connections"{% if show == "connections" %} checked{% endif %}><span>My connections</span></label></div>
+<label class="field-search grow">{% icon "search" 16 %}<span class="sr">Search members</span><input type="search" name="q" value="{{ filters.q }}" placeholder="Search by name, workplace or city" maxlength="80"></label>
+<label class="sel"><span class="sr">Class year</span><select name="year"><option value="">Any class year</option>{% for y in years %}<option value="{{ y }}"{% if y == filters.year %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+<label class="sel"><span class="sr">School</span><select name="school"><option value="">Any school</option>{% for s in schools %}<option value="{{ s.pk }}"{% if s.pk == filters.school %} selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>
+<label class="sel"><span class="sr">Country</span><select name="country"><option value="">Any country</option>{% for c in countries %}<option value="{{ c }}"{% if c == filters.country %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+<div class="chiprow"><label class="chip"><input type="radio" name="field" value=""{% if not filters.field %} checked{% endif %}><span>All</span></label>{% for f in fields %}<label class="chip"><input type="radio" name="field" value="{{ f.pk }}"{% if f.pk == filters.field %} checked{% endif %}><span>{{ f.name }}</span></label>{% endfor %}</div>
+<noscript><button class="btn-main sm" type="submit">Search</button></noscript>
+</form>
+<div class="results" data-results data-nobar>{% include "network_results.html" %}</div>
+</div>
+</div>
+{% endblock %}

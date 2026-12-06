@@ -1,0 +1,9 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Reels{% endblock %}
+{% block content %}
+<div class="reels" data-reels data-url="{% url 'portal:reels' %}" data-before="{{ before }}"{% if more %} data-more{% endif %}>
+<a class="reels-x" href="{% url 'portal:home' %}" aria-label="Back to home">{% icon "left" 20 %}</a>
+{% if posts %}{% include "reel_items.html" %}{% else %}<div class="reel reel-empty"><div class="empty">{% icon "play" 30 1.6 %}<b>No videos yet</b><p class="muted">Videos people share in posts show here. Post a short video to start.</p><a class="btn-main sm" href="{% url 'portal:home' %}">Back to home</a></div></div>{% endif %}
+</div>
+{% endblock %}

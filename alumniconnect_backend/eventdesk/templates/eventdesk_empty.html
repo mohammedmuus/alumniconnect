@@ -1,0 +1,6 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Event management{% endblock %}
+{% block content %}
+<div class="narrow swap"><div class="cd pad empty big">{% icon "calendar" 34 1.5 %}<b>Event management</b><p class="muted">Create an event to see who registered, the money collected and your reports here.</p><a class="btn-main" href="{% url 'portal:event_new' %}">Create an event</a></div></div>
+{% endblock %}

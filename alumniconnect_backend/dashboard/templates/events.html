@@ -1,0 +1,30 @@
+{% extends "base_management.html" %}
+{% block title %}Events{% endblock %}
+{% block crumb %} / Events{% endblock %}
+{% block heading %}Events{% endblock %}
+{% load ui %}
+{% block content %}
+<div class="cd pad swap" data-list>
+<div class="cd-h">
+<div class="seg" role="tablist" aria-label="Events">{% for key, label, n in tabs %}<a role="tab" href="?tab={{ key }}" class="{% if tab == key %}on{% endif %}">{{ label }}{% if n %} ({{ n }}){% endif %}</a>{% endfor %}</div>
+<div class="acts"><a class="btn" href="{% url 'dashboard:event_types' %}">Event kinds</a><a class="btn p" href="{% url 'dashboard:event_add' %}">New event</a></div>
+</div>
+<form method="get" class="filters" data-filters><input type="hidden" name="tab" value="{{ tab }}">
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Search events" placeholder="Title or place"></label>
+<select name="type" aria-label="Kind"><option value="">All kinds</option>{% for t in types %}<option value="{{ t.pk }}"{% if request.GET.type == t.pk|stringformat:"d" %} selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
+</form>
+<div class="list-body">
+<div class="tw tbl-d"><table class="tbl" style="min-width:900px"><thead><tr><th>Date</th><th>Event</th><th>Kind</th><th>Fee</th><th>Registered</th><th>Status</th><th></th></tr></thead><tbody>
+{% for e in page %}<tr><td style="white-space:nowrap">{{ e.starts_at|date:"j M Y" }}<br><small style="color:var(--grey)">{{ e.starts_at|time:"H:i" }}</small></td>
+<td><b>{{ e.title }}</b><br><small style="color:var(--grey)">{{ e.place }}{% if e.created_by and not e.created_by.is_staff %}. By member {{ e.created_by }}{% endif %}</small></td>
+<td>{{ e.event_type.name }}</td><td>{% if e.is_paid %}{{ e.fee|tsh }}<br><small style="color:var(--grey)">{{ e.get_payment_mode_display }}</small>{% else %}Free{% endif %}</td>
+<td>{{ e.regs }}{% if e.capacity %} of {{ e.capacity }}{% endif %}</td>
+<td><span class="tag {% if e.status == 'published' %}g{% elif e.status == 'pending' %}w{% else %}b{% endif %}">{{ e.get_status_display }}</span></td>
+<td class="r"><div class="acts" style="justify-content:flex-end">{% include "partials/event_actions.html" %}</div></td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty"><b>No events here</b>{% if tab == "review" %}Member events waiting for review show here.{% else %}Try another tab or filter.{% endif %}</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for e in page %}<div class="mcard"><div class="l1"><b>{{ e.title }}</b><span class="tag {% if e.status == 'published' %}g{% elif e.status == 'pending' %}w{% else %}b{% endif %}">{{ e.get_status_display }}</span></div><div class="l2">{{ e.starts_at|date:"j M Y, H:i" }}. {{ e.place }}. {{ e.event_type.name }}. {{ e.regs }} registered</div><div class="acts" style="margin-top:10px">{% include "partials/event_actions.html" %}</div></div>{% empty %}<div class="empty"><b>No events here</b>Try another tab or filter.</div>{% endfor %}</div>
+</div>
+{% include "partials/pager.html" %}
+</div>
+{% endblock %}

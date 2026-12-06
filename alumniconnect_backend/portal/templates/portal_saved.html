@@ -1,0 +1,24 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}Saved{% endblock %}
+{% block content %}
+<div class="narrow swap stack">
+<div class="cd pad stack">
+<div class="cd-h"><b>Saved</b><button type="button" class="btn-line sm" data-open="new-folder">{% icon "plus" 15 %}<span>New folder</span></button></div>
+<nav class="chiprow" aria-label="Posts or jobs">{% for key, label in kinds %}<a class="chip-a{% if key == kind %} on{% endif %}" href="?kind={{ key }}{% if folder %}&folder={{ folder }}{% endif %}">{{ label }}</a>{% endfor %}</nav>
+<nav class="chiprow folders" aria-label="Folders"><a class="chip-a{% if not folder %} on{% endif %}" href="?kind={{ kind }}">All</a><a class="chip-a{% if folder == 'none' %} on{% endif %}" href="?kind={{ kind }}&folder=none">Not in a folder</a>{% for f in folders %}<a class="chip-a{% if current and current.pk == f.pk %} on{% endif %}" href="?kind={{ kind }}&folder={{ f.pk }}">{% icon "folder" 14 %}{{ f.name }}<small>{% if kind == "posts" %}{{ f.post_count }}{% else %}{{ f.job_count }}{% endif %}</small></a>{% endfor %}</nav>
+{% if current %}<form method="post" action="{% url 'portal:folder_edit' current.pk %}" class="folder-edit">{% csrf_token %}<input type="hidden" name="next" value="{{ here }}"><label class="sr" for="fname">Folder name</label><input id="fname" name="name" value="{{ current.name }}" maxlength="40" required><button class="btn-line sm" type="submit" name="action" value="rename">Rename</button><button class="btn-line sm danger" type="submit" name="action" value="delete" formnovalidate>Delete folder</button></form>{% endif %}
+</div>
+{% for item in items %}<div class="saved-item">
+<form method="post" action="{% url 'portal:saved_move' %}" class="move-f">{% csrf_token %}<input type="hidden" name="next" value="{{ here }}"><input type="hidden" name="kind" value="{% if kind == 'posts' %}post{% else %}job{% endif %}"><input type="hidden" name="item" value="{{ item.pk }}">
+<label class="sr" for="mv-{{ forloop.counter }}">Folder</label><select id="mv-{{ forloop.counter }}" name="folder"><option value="none">Not in a folder</option>{% for f in folders %}<option value="{{ f.pk }}"{% if current and current.pk == f.pk %} selected{% endif %}>{{ f.name }}</option>{% endfor %}</select><button class="btn-line sm" type="submit">Move</button></form>
+{% if kind == "posts" %}{% with post=item %}{% include "post_card.html" %}{% endwith %}{% else %}<a class="cd jb" href="{% url 'portal:job' item.pk %}"><span class="jb-h"><em class="kind teal">{{ item.get_kind_display }}</em><small>{{ item.created_at|ago }}</small></span><b>{{ item.title }}</b><small>{{ item.workplace }}, {{ item.location }}</small></a>{% endif %}
+</div>{% empty %}<div class="cd empty">{% icon "bookmark" 28 1.6 %}<b>{% if current %}This folder is empty{% elif kind == "posts" %}No saved posts{% else %}No saved jobs{% endif %}</b><p class="muted">{% if current %}Move saved {{ kind }} here with the folder menu above each one.{% else %}Tap Save on a {% if kind == "posts" %}post{% else %}job{% endif %} to keep it here.{% endif %}</p></div>{% endfor %}
+{% include "partials_pages.html" %}
+</div>
+<div class="cmodal" data-modal="new-folder" hidden><form class="cbox sm-box" method="post" action="{% url 'portal:folder_new' %}" role="dialog" aria-modal="true" aria-labelledby="nf-h">{% csrf_token %}<input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="next" value="{{ here }}">
+<div class="cbox-h"><b id="nf-h">New folder</b><button type="button" class="xbtn" data-close aria-label="Close">{% icon "x" 16 2.4 %}</button></div>
+<div class="cbox-b stack"><label class="fld">Name<input name="name" maxlength="40" required placeholder="For example, Job ideas"></label></div>
+<div class="cbox-f"><span class="grow"></span><button class="btn-line sm" type="button" data-close>Cancel</button><button class="btn-main sm" type="submit">Create</button></div>
+</form></div>
+{% endblock %}

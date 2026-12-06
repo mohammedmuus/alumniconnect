@@ -1,0 +1,14 @@
+{% extends "base_portal.html" %}
+{% load ui %}
+{% block title %}{% if session %}Edit {{ session.title }}{% else %}New programme{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="cd pad narrow swap" novalidate data-guard data-session-form>{% csrf_token %}
+<div class="cd-h"><h1 class="h2">{% if session %}Edit {{ session.get_kind_display|lower }}{% else %}New programme{% endif %}</h1><a class="xbtn" href="{% if session %}{% url 'mentorship:programme' session.pk %}{% else %}{% url 'mentorship:home' %}{% endif %}" aria-label="Close">{% icon "x" 16 2.4 %}</a></div>
+<p class="muted small">Add one or more dates. Each person you invite picks the one that suits them.</p>
+{% if form.non_field_errors %}<div class="errbox">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+<div class="fgrid two-c">{% for f in form %}{% if f.name == "mode" %}<div class="full"><span class="flabel">How it happens</span><div class="seg-mini mode-pick">{% for r in f %}<label>{{ r.tag }}<span>{{ r.choice_label }}</span></label>{% endfor %}</div></div>{% elif f.name == "meeting_link" %}<div class="full" data-online>{% include "partials_fld.html" %}</div>{% elif f.name == "venue" or f.name == "map_url" %}<div data-physical>{% include "partials_fld.html" %}</div>{% elif f.name == "kind" %}<div>{% include "partials_fld.html" %}</div>{% else %}<div class="full">{% include "partials_fld.html" %}</div>{% endif %}{% endfor %}</div>
+<span class="flabel">Dates and times</span>
+{% include "_slots.html" %}
+<div class="form-acts"><a class="btn-line" href="{% if session %}{% url 'mentorship:programme' session.pk %}{% else %}{% url 'mentorship:home' %}{% endif %}">Cancel</a><button class="btn-main" type="submit">Save</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base_management.html" %}
+{% load ui humanize %}
+{% block title %}Giving{% endblock %}
+{% block crumb %} / Giving{% endblock %}
+{% block heading %}Giving{% endblock %}
+{% block content %}
+<div class="stack swap" data-list>
+<div class="k4">
+<div class="cd kpi"><small>Given</small><b>{{ totals.raised|short_money }}</b></div>
+<div class="cd kpi"><small>Gifts</small><b>{{ totals.gifts|intcomma }}</b></div>
+<div class="cd kpi"><small>People giving</small><b>{{ totals.givers|intcomma }}</b></div>
+<div class="cd kpi"><small>Open campaigns</small><b>{{ totals.open }}</b></div>
+</div>
+<div class="cd pad"><div class="cd-h"><b>Campaigns</b><div class="acts"><a class="btn" href="{% url 'dashboard:pledges' %}">Pledges{% if pledges_open %} ({{ pledges_open }}){% endif %}</a>{% if can_banks %}<a class="btn" href="{% url 'dashboard:bank_accounts' %}">Bank accounts</a>{% endif %}{% if request.user.is_superuser %}<a class="btn" href="{% url 'dashboard:payment_keys' %}">Payment gateways</a>{% endif %}{% if request.user.is_superuser %}<a class="btn p" href="{% url 'dashboard:campaign_add' %}">New campaign</a>{% endif %}</div></div>
+{% for c in campaigns %}<div class="row" style="flex-wrap:wrap"><span style="flex:1 1 200px;min-width:0"><b>{{ c.title }}</b><small style="display:block;color:var(--muted)">{{ c.raised_sum|default:0|tsh }} of {{ c.goal|tsh }}. {{ c.gifts }} gifts</small></span>
+<span style="flex:1 1 160px"><span style="display:block;height:8px;border-radius:999px;background:#EFE6DA;overflow:hidden"><i style="display:block;height:100%;background:#6E1423;width:{{ c.percent }}%"></i></span></span>
+{% if not c.is_active %}<span class="tag">Closed</span>{% elif c.is_complete %}<span class="tag g">Goal reached</span>{% else %}<span class="tag m">Open</span>{% endif %}{% if request.user.is_superuser %}<a class="btn sm" href="{% url 'dashboard:campaign_edit' c.pk %}">Edit</a>{% endif %}</div>
+{% empty %}<div class="empty"><b>No campaigns yet</b>{% if request.user.is_superuser %}Create one to show it on the website.{% else %}The super admin creates campaigns.{% endif %}</div>{% endfor %}</div>
+<div class="cd pad"><div class="cd-h"><b>Gifts</b><div class="acts"><a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel" data-download>Export to Excel</a><a class="btn p" href="{% url 'dashboard:donation_record' %}">Record a gift</a></div></div>
+<form method="get" class="filters" data-filters>
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Search gifts" placeholder="Name, phone or reference"></label>
+<select name="campaign" aria-label="Campaign"><option value="">All campaigns</option>{% for c in campaigns %}<option value="{{ c.pk }}"{% if request.GET.campaign == c.pk|stringformat:"d" %} selected{% endif %}>{{ c.title }}</option>{% endfor %}</select>
+<select name="status" aria-label="Status"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}"{% if request.GET.status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<select name="method" aria-label="Method"><option value="">All methods</option>{% for v, l in methods %}<option value="{{ v }}"{% if request.GET.method == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+</form>
+<div class="list-body">
+<div class="tw tbl-d"><table class="tbl" style="min-width:760px"><thead><tr><th>Date</th><th>Name</th><th>Campaign</th><th class="r">Amount</th><th>Method</th><th>Reference</th><th>Status</th></tr></thead><tbody>
+{% for d in page %}<tr><td style="color:var(--muted)">{{ d.created_at|date:"j M Y H:i" }}</td><td><b>{{ d.name }}</b>{% if d.anonymous %}<br><small style="color:var(--grey)">Hidden on the website</small>{% endif %}</td><td>{{ d.campaign.title }}</td><td class="r">{{ d.amount|tsh }}</td><td>{{ d.get_method_display }}</td><td class="mono">{{ d.reference }}</td><td><span class="tag {% if d.status == 'paid' %}g{% elif d.status == 'pending' %}w{% else %}b{% endif %}">{{ d.get_status_display }}</span></td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty"><b>No gifts found</b>Try another filter.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for d in page %}<div class="mcard"><div class="l1"><b>{{ d.name }}</b><span class="tag {% if d.status == 'paid' %}g{% elif d.status == 'pending' %}w{% else %}b{% endif %}">{{ d.get_status_display }}</span></div><div class="l2">{{ d.amount|tsh }}. {{ d.campaign.title }}. {{ d.get_method_display }}. {{ d.created_at|date:"j M Y" }}. {{ d.reference }}</div></div>{% empty %}<div class="empty"><b>No gifts found</b>Try another filter.</div>{% endfor %}</div>
+</div>
+{% include "partials/pager.html" %}
+</div>
+</div>
+{% endblock %}

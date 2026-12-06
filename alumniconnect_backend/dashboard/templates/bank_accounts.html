@@ -1,0 +1,17 @@
+{% extends "base_management.html" %}
+{% block title %}Bank accounts{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:giving' %}">Giving</a> / Bank accounts{% endblock %}
+{% block heading %}Bank accounts{% endblock %}
+{% block content %}
+<div class="stack swap">
+<div class="cd pad"><div class="cd-h"><b>Accounts for pledges</b><div class="acts"><a class="btn" href="{% url 'dashboard:site_settings' %}">Mobile money numbers</a>{% if request.user.is_superuser %}<a class="btn" href="{% url 'dashboard:payment_keys' %}">Payment gateways</a>{% endif %}{% if can_change %}<a class="btn p" href="{% url 'dashboard:bank_account_add' %}">New account</a>{% endif %}</div></div>
+<p class="note" style="margin:0 0 12px">People who pledge by bank or mobile money see the accounts switched on here, in this order.</p>
+<div class="tw tbl-d"><table class="tbl" style="min-width:760px"><thead><tr><th>Order</th><th>Bank</th><th>Account name</th><th>Account number</th><th>Currency</th><th>SWIFT</th><th>Status</th><th></th></tr></thead><tbody>
+{% for a in accounts %}<tr><td>{{ a.order }}</td><td><b>{{ a.bank_name }}</b>{% if a.branch %}<br><small style="color:var(--grey)">{{ a.branch }}</small>{% endif %}</td><td>{{ a.account_name }}</td><td class="mono">{{ a.account_number }}</td><td>{{ a.currency }}</td><td class="mono">{{ a.swift|default:"-" }}</td><td><span class="tag {% if a.shown %}g{% else %}b{% endif %}">{% if a.shown %}Shown{% else %}Hidden{% endif %}</span></td>
+<td>{% if can_change %}<a class="btn sm" href="{% url 'dashboard:bank_account_edit' a.pk %}">Edit</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8"><div class="empty"><b>No bank accounts yet</b>Add one so people who pledge know where to pay.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for a in accounts %}<div class="mcard"><div class="l1"><b>{{ a.bank_name }} ({{ a.currency }})</b><span class="tag {% if a.shown %}g{% else %}b{% endif %}">{% if a.shown %}Shown{% else %}Hidden{% endif %}</span></div><div class="l2">{{ a.account_name }}. {{ a.account_number }}.{% if a.branch %} {{ a.branch }}.{% endif %}{% if a.swift %} SWIFT {{ a.swift }}.{% endif %} Order {{ a.order }}</div>{% if can_change %}<div class="acts" style="margin-top:8px"><a class="btn sm" href="{% url 'dashboard:bank_account_edit' a.pk %}">Edit</a></div>{% endif %}</div>{% empty %}<div class="empty"><b>No bank accounts yet</b>Add one so people who pledge know where to pay.</div>{% endfor %}</div>
+</div>
+</div>
+{% endblock %}
