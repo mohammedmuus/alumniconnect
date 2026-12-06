@@ -378,18 +378,22 @@ h1,h2,h3{margin:0}
 .post-edit .acts{justify-content:flex-end;margin-top:8px}
 .attach{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:16px;background:#F8F3EC}
 .attach .pi{flex:1}
-.pgrid{display:grid;gap:4px;margin-top:12px;border-radius:16px;overflow:hidden}
+/* Photos and videos in a post sit together like a small wall: one fills the
+   width, two stand side by side, three put one tall tile next to two, four
+   make a square and five or more show two large over three small. */
+.pgrid{display:grid;gap:3px;margin-top:12px;border-radius:16px;overflow:hidden;background:#F0E8DF}
 .pgrid.n1{grid-template-columns:1fr}
-.pgrid.n2{grid-template-columns:1fr 1fr}
-.pgrid.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}
+.pgrid.n2{grid-template-columns:1fr 1fr;aspect-ratio:16/10}
+.pgrid.n3{grid-template-columns:3fr 2fr;grid-template-rows:1fr 1fr;aspect-ratio:16/10}
 .pgrid.n3 .tile:first-child{grid-row:span 2}
-.pgrid.n4{grid-template-columns:1fr 1fr}
-.tile{position:relative;padding:0;border:0;background:#F0E8DF;overflow:hidden;cursor:zoom-in;display:block;min-height:0}
-.pgrid.n1 .tile{max-height:520px}
-.pgrid:not(.n1) .tile{aspect-ratio:1}
-.pgrid.n3 .tile:first-child{aspect-ratio:auto}
+.pgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:1/1}
+.pgrid.n5{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:3fr 2fr;aspect-ratio:6/5}
+.pgrid.n5 .tile{grid-column:span 2}
+.pgrid.n5 .tile:nth-child(-n+2){grid-column:span 3}
+.tile{position:relative;padding:0;border:0;background:#F0E8DF;overflow:hidden;cursor:zoom-in;display:block;min-height:0;min-width:0}
+.pgrid.n1 .tile{max-height:560px}
 .tile img,.tile video{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
-.pgrid.n1 .tile img,.pgrid.n1 .tile video{height:auto;max-height:520px}
+.pgrid.n1 .tile img,.pgrid.n1 .tile video{height:auto;max-height:560px;object-fit:contain;background:#F0E8DF}
 .tile:hover img,.tile:hover video{transform:scale(1.03)}
 .play{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;display:grid;place-items:center;background:rgba(28,4,9,.55);color:#fff;fill:#fff}
 .play svg{fill:#fff;margin-left:3px}

@@ -17,7 +17,7 @@ MAX_VIDEO_SECONDS = 120
 MB = 1024 * 1024
 TYPES = {
     "jpg": "image", "jpeg": "image", "png": "image", "webp": "image", "heic": "image", "heif": "image",
-    "mp4": "video",
+    "mp4": "video", "mov": "video", "m4v": "video",
     "pdf": "file",
 }
 LIMITS = {"image": 10 * MB, "video": 60 * MB, "file": 10 * MB}
@@ -112,7 +112,7 @@ def _video(upload, name):
     upload.seek(0)
     head = upload.read(12)
     if len(head) < 12 or head[4:8] != b"ftyp":
-        raise UploadError(f"{name} is not an MP4 video.")
+        raise UploadError(f"{name} is not an MP4 or MOV video.")
     try:
         seconds = mp4_seconds(upload)
     except (struct.error, IndexError, OSError):
@@ -141,7 +141,7 @@ def check(upload):
     ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
     kind = TYPES.get(ext)
     if not kind:
-        raise UploadError(f"{name} is not a photo, MP4 video or PDF file.")
+        raise UploadError(f"{name} is not a photo, video (MP4 or MOV) or PDF file.")
     if upload.size > LIMITS[kind]:
         raise UploadError(f"{name} is larger than {LIMIT_TEXT[kind]}.")
     if kind == "image":

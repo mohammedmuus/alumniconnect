@@ -251,13 +251,12 @@ class _PostCardState extends State<PostCard> {
   }
 
   void _openPhoto(int index) {
-    final photos = List<Map<String, dynamic>>.from((_p['media'] as List?) ?? const []).where((m) => m['kind'] == 'image').toList();
-    final urls = photos.map((m) => '${m['url']}').toList();
     final media = List<Map<String, dynamic>>.from((_p['media'] as List?) ?? const []);
-    final start = urls.indexOf('${media[index]['url']}');
+    final visual = media.where(MediaGrid.isVisual).toList();
+    final start = index >= 0 && index < media.length ? visual.indexOf(media[index]) : 0;
     Navigator.of(context).push(
       GlassRoute(
-        builder: (_) => PhotoViewer(urls: urls, start: start < 0 ? 0 : start),
+        builder: (_) => MediaViewer(items: visual, start: start < 0 ? 0 : start),
       ),
     );
   }

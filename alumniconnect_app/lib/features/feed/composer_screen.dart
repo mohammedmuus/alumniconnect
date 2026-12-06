@@ -58,6 +58,11 @@ class _ComposerScreenState extends State<ComposerScreen> {
     super.dispose();
   }
 
+  static bool _isVideo(XFile f) {
+    final name = f.path.toLowerCase();
+    return name.endsWith('.mp4') || name.endsWith('.mov') || name.endsWith('.m4v');
+  }
+
   Future<void> _pick() async {
     try {
       final left = _maxPhotos - _photos.length;
@@ -65,14 +70,14 @@ class _ComposerScreenState extends State<ComposerScreen> {
       final picker = ImagePicker();
       final List<XFile> files;
       if (left >= 2) {
-        files = await picker.pickMultiImage(maxWidth: 2000, maxHeight: 2000, imageQuality: 85, limit: left);
+        files = await picker.pickMultipleMedia(maxWidth: 2000, maxHeight: 2000, imageQuality: 85, limit: left);
       } else {
-        final one = await picker.pickImage(source: ImageSource.gallery, maxWidth: 2000, maxHeight: 2000, imageQuality: 85);
+        final one = await picker.pickMedia(maxWidth: 2000, maxHeight: 2000, imageQuality: 85);
         files = one == null ? const [] : [one];
       }
       if (files.isNotEmpty && mounted) setState(() => _photos.addAll(files.take(left)));
     } catch (_) {
-      if (mounted) toast(context, 'Could not open your photos. Check the app permissions.');
+      if (mounted) toast(context, 'Could not open your photos and videos. Check the app permissions.');
     }
   }
 
@@ -121,7 +126,10 @@ class _ComposerScreenState extends State<ComposerScreen> {
               children: [
                 const Padding(
                   padding: EdgeInsets.fromLTRB(18, 8, 18, 6),
-                  child: Align(alignment: Alignment.centerLeft, child: Text('Who can see this post', style: TextStyle(fontWeight: FontWeight.w600))),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Who can see this post', style: TextStyle(fontWeight: FontWeight.w600)),
+                  ),
                 ),
                 for (final e in audienceLabels.entries)
                   ListTile(
@@ -173,7 +181,11 @@ class _ComposerScreenState extends State<ComposerScreen> {
                                       child: Container(
                                         margin: const EdgeInsets.only(top: 3),
                                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                                        decoration: BoxDecoration(border: Border.all(color: Brand.line), borderRadius: BorderRadius.circular(20), color: Colors.white.withValues(alpha: .7)),
+                                        decoration: BoxDecoration(
+                                          border: Border.all(color: Brand.line),
+                                          borderRadius: BorderRadius.circular(20),
+                                          color: Colors.white.withValues(alpha: .7),
+                                        ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
@@ -220,7 +232,9 @@ class _ComposerScreenState extends State<ComposerScreen> {
                           textCapitalization: TextCapitalization.sentences,
                           keyboardType: TextInputType.multiline,
                           decoration: InputDecoration(
-                            hintText: _kind == 'question' ? 'What would you like to ask your classmates?' : 'Share news with your classmates. Type @ to mention someone.',
+                            hintText: _kind == 'question'
+                                ? 'What would you like to ask your classmates?'
+                                : 'Share news with your classmates. Type @ to mention someone.',
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,
                             focusedBorder: InputBorder.none,
@@ -234,42 +248,50 @@ class _ComposerScreenState extends State<ComposerScreen> {
                   ),
                   if (_photos.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    LayoutBuilder(builder: (context, box) {
-                      const gap = 8.0;
-                      final size = (box.maxWidth - gap * 2) / 3;
-                      return Wrap(
-                        spacing: gap,
-                        runSpacing: gap,
-                        children: [
-                          for (var i = 0; i < _photos.length; i++)
-                            SizedBox(
-                              width: size,
-                              height: size,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    Image.file(File(_photos[i].path), fit: BoxFit.cover, cacheWidth: 360),
-                                    Positioned(
-                                      right: 4,
-                                      top: 4,
-                                      child: GestureDetector(
-                                        onTap: () => setState(() => _photos.removeAt(i)),
-                                        child: Container(
-                                          padding: const EdgeInsets.all(4),
-                                          decoration: BoxDecoration(color: Brand.deep.withValues(alpha: .6), shape: BoxShape.circle),
-                                          child: const Icon(Icons.close_rounded, size: 14, color: Colors.white),
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        const gap = 8.0;
+                        final size = (box.maxWidth - gap * 2) / 3;
+                        return Wrap(
+                          spacing: gap,
+                          runSpacing: gap,
+                          children: [
+                            for (var i = 0; i < _photos.length; i++)
+                              SizedBox(
+                                width: size,
+                                height: size,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      if (_isVideo(_photos[i]))
+                                        const ColoredBox(
+                                          color: Color(0xFF1C1718),
+                                          child: Center(child: Icon(Icons.play_circle_outline_rounded, color: Colors.white, size: 34)),
+                                        )
+                                      else
+                                        Image.file(File(_photos[i].path), fit: BoxFit.cover, cacheWidth: 360),
+                                      Positioned(
+                                        right: 4,
+                                        top: 4,
+                                        child: GestureDetector(
+                                          onTap: () => setState(() => _photos.removeAt(i)),
+                                          child: Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: BoxDecoration(color: Brand.deep.withValues(alpha: .6), shape: BoxShape.circle),
+                                            child: const Icon(Icons.close_rounded, size: 14, color: Colors.white),
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                        ],
-                      );
-                    }),
+                          ],
+                        );
+                      },
+                    ),
                   ],
                 ],
               ),
@@ -284,14 +306,11 @@ class _ComposerScreenState extends State<ComposerScreen> {
                   if (!_editing)
                     IconButton(
                       onPressed: _photos.length >= _maxPhotos ? null : _pick,
-                      tooltip: 'Add photos',
+                      tooltip: 'Add photos or videos',
                       icon: const Icon(Icons.photo_library_outlined, color: Brand.maroon),
                     ),
                   const Spacer(),
-                  if (!_editing) ...[
-                    BusyButton(label: 'Save draft', outlined: true, onPressed: () => _send(draft: true)),
-                    const SizedBox(width: 10),
-                  ],
+                  if (!_editing) ...[BusyButton(label: 'Save draft', outlined: true, onPressed: () => _send(draft: true)), const SizedBox(width: 10)],
                   BusyButton(label: _editing ? 'Save' : 'Post', onPressed: () => _send()),
                 ],
               ),

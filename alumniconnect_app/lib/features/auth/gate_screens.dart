@@ -44,7 +44,11 @@ class OfflineScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Text('No connection', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 6),
-          Text('Check your internet connection and try again.', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Brand.muted)),
+          Text(
+            'Check your internet connection and try again.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Brand.muted),
+          ),
           const SizedBox(height: 20),
           BusyButton(label: 'Try again', onPressed: session.retry),
         ],
@@ -60,7 +64,7 @@ class UpdateScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = SessionScope.read(context);
-    final link = '${session.config[AppConfig.platform == 'ios' ? 'appstore_link' : 'play_link'] ?? ''}';
+    final link = storeLink(session.config);
     return GlassScaffold(
       showBar: false,
       body: FormColumn(
@@ -99,7 +103,7 @@ class BlockedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = SessionScope.read(context);
-    final link = '${session.config[AppConfig.platform == 'ios' ? 'appstore_link' : 'play_link'] ?? ''}';
+    final link = storeLink(session.config);
     return GlassScaffold(
       showBar: false,
       body: FormColumn(
@@ -109,7 +113,11 @@ class BlockedScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Text('Alumni Connect cannot open', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 6),
-          Text(reason, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Brand.muted)),
+          Text(
+            reason,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Brand.muted),
+          ),
           const SizedBox(height: 6),
           Text(
             'To keep your account safe, use the app from the App Store or Google Play on a phone that has not been changed.',
@@ -161,13 +169,11 @@ class _LockScreenState extends State<LockScreen> {
       body: FormColumn(
         top: const Center(child: BrandMark(size: 22)),
         children: [
-          Center(child: Avatar(photo: '${session.user['photo'] ?? ''}', initials: '${session.user['initials'] ?? ''}', size: 64)),
-          const SizedBox(height: 12),
-          Text(
-            session.firstName.isEmpty ? 'Welcome back' : 'Welcome back, ${session.firstName}',
-            textAlign: TextAlign.center,
-            style: text.headlineSmall,
+          Center(
+            child: Avatar(photo: '${session.user['photo'] ?? ''}', initials: '${session.user['initials'] ?? ''}', size: 64),
           ),
+          const SizedBox(height: 12),
+          Text(session.firstName.isEmpty ? 'Welcome back' : 'Welcome back, ${session.firstName}', textAlign: TextAlign.center, style: text.headlineSmall),
           const SizedBox(height: 6),
           Text(
             _failed ? 'That did not work. Try again.' : 'Use your fingerprint or face to open the app.',
@@ -182,4 +188,15 @@ class _LockScreenState extends State<LockScreen> {
       ),
     );
   }
+}
+
+/// Where to get the newest app: the App Store on iPhone; on Android, Google
+/// Play, then AppGallery, then the APK download, whichever is set.
+String storeLink(Map<String, dynamic> config) {
+  final keys = AppConfig.platform == 'ios' ? ['appstore_link'] : ['play_link', 'appgallery_link', 'apk_link'];
+  for (final k in keys) {
+    final v = '${config[k] ?? ''}';
+    if (v.isNotEmpty) return v;
+  }
+  return '';
 }

@@ -111,7 +111,11 @@ def home(request):
     graph = [org, {"@context": "https://schema.org", "@type": "WebSite", "name": site.site_name, "url": settings.SITE_URL}]
     if faq:
         graph.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faq})
-    app_link = site.play_link or site.appstore_link
+    app_links = [
+        (label, url, _qr_data_uri(url))
+        for label, url in [("Google Play", site.play_link), ("App Store", site.appstore_link), ("AppGallery", site.appgallery_link), ("Android APK", site.apk_link)]
+        if url
+    ]
     context = {
         "hero_url": _hero_url(site),
         "featured": FeaturedProfile.objects.filter(is_published=True)[:8],
@@ -128,7 +132,7 @@ def home(request):
         "story_topics": Topic.objects.filter(kind="story", story__is_published=True).distinct(),
         "campaigns": open_campaigns(),
         "app": AppControl.load(),
-        "app_qr": _qr_data_uri(app_link),
+        "app_links": app_links,
         "questions": Question.objects.filter(is_published=True),
         "testimonials": testimonials,
         "decades": decades,

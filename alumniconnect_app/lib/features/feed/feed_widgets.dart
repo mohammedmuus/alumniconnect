@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:video_player/video_player.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api.dart';
@@ -126,12 +127,16 @@ class _AuthImageState extends State<AuthImage> {
   }
 }
 
-/// Photos laid out like the portal: one wide, two side by side, or a grid
-/// with "+n" on the last tile.
+/// Photos and videos laid out like a small wall, as on the portal: one fills
+/// the width, two stand side by side, three put one tall tile next to two,
+/// four make a square and five or more show two large over three small, with
+/// "+n" on the last tile. Documents follow as rows.
 class MediaGrid extends StatelessWidget {
   const MediaGrid({super.key, required this.media, required this.onOpen, this.onDoubleTap, this.edge = false});
 
   final List<Map<String, dynamic>> media;
+
+  /// Called with the tapped item's place in [media].
   final ValueChanged<int> onOpen;
 
   /// Double tap on the photos, as on Instagram: likes the post with a heart.
@@ -140,66 +145,95 @@ class MediaGrid extends StatelessWidget {
   /// Photos run edge to edge across the card, with no rounded corners.
   final bool edge;
 
+  static bool isVisual(Map<String, dynamic> m) => m['kind'] == 'image' || m['kind'] == 'video';
+
   @override
   Widget build(BuildContext context) {
-    final photos = media.where((m) => m['kind'] == 'image').toList();
-    final others = media.where((m) => m['kind'] != 'image').toList();
+    final visual = media.where(isVisual).toList();
+    final others = media.where((m) => !isVisual(m)).toList();
     final width = MediaQuery.sizeOf(context).width;
     final cache = (width * MediaQuery.devicePixelRatioOf(context)).round();
-    Widget tile(int i, {int? more}) => GestureDetector(
-      onTap: () => onOpen(media.indexOf(photos[i])),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          AuthImage(url: '${photos[i]['thumb'] ?? ''}'.isNotEmpty ? '${photos[i]['thumb']}' : '${photos[i]['url']}', cacheWidth: cache),
-          if (more != null)
-            ColoredBox(
-              color: Brand.deep.withValues(alpha: .55),
-              child: Center(
-                child: Text(
-                  '+$more',
-                  style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
+    const gap = 3.0;
+
+    Widget tile(int i, {int? more}) {
+      final m = visual[i];
+      return GestureDetector(
+        onTap: () => onOpen(media.indexOf(m)),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (m['kind'] == 'video')
+              VideoTile(item: m)
+            else
+              AuthImage(url: '${m['thumb'] ?? ''}'.isNotEmpty ? '${m['thumb']}' : '${m['url']}', cacheWidth: cache),
+            if (more != null)
+              ColoredBox(
+                color: Brand.deep.withValues(alpha: .55),
+                child: Center(
+                  child: Text(
+                    '+$more',
+                    style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
-            ),
-        ],
-      ),
+          ],
+        ),
+      );
+    }
+
+    Widget row(List<Widget> tiles, {List<int>? flex}) => Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < tiles.length; i++) ...[if (i > 0) const SizedBox(width: gap), Expanded(flex: flex?[i] ?? 1, child: tiles[i])],
+      ],
     );
+
     Widget grid;
-    if (photos.isEmpty) {
+    final n = visual.length;
+    if (n == 0) {
       grid = const SizedBox.shrink();
-    } else if (photos.length == 1) {
-      final w = (photos[0]['width'] as num?)?.toDouble() ?? 4;
-      final h = (photos[0]['height'] as num?)?.toDouble() ?? 3;
+    } else if (n == 1) {
+      final w = (visual[0]['width'] as num?)?.toDouble() ?? (visual[0]['kind'] == 'video' ? 16 : 4);
+      final h = (visual[0]['height'] as num?)?.toDouble() ?? (visual[0]['kind'] == 'video' ? 9 : 3);
       grid = AspectRatio(aspectRatio: (w / h).clamp(.8, 1.9), child: tile(0));
-    } else if (photos.length == 2) {
+    } else if (n == 2) {
+      grid = AspectRatio(aspectRatio: 1.6, child: row([tile(0), tile(1)]));
+    } else if (n == 3) {
       grid = AspectRatio(
-        aspectRatio: 2,
-        child: Row(
+        aspectRatio: 1.6,
+        child: row(
+          [
+            tile(0),
+            Column(
+              children: [
+                Expanded(child: tile(1)),
+                const SizedBox(height: gap),
+                Expanded(child: tile(2)),
+              ],
+            ),
+          ],
+          flex: [3, 2],
+        ),
+      );
+    } else if (n == 4) {
+      grid = AspectRatio(
+        aspectRatio: 1,
+        child: Column(
           children: [
-            Expanded(child: tile(0)),
-            const SizedBox(width: 3),
-            Expanded(child: tile(1)),
+            Expanded(child: row([tile(0), tile(1)])),
+            const SizedBox(height: gap),
+            Expanded(child: row([tile(2), tile(3)])),
           ],
         ),
       );
     } else {
-      final extra = photos.length - 3;
       grid = AspectRatio(
-        aspectRatio: 1.5,
-        child: Row(
+        aspectRatio: 1.2,
+        child: Column(
           children: [
-            Expanded(flex: 2, child: tile(0)),
-            const SizedBox(width: 3),
-            Expanded(
-              child: Column(
-                children: [
-                  Expanded(child: tile(1)),
-                  const SizedBox(height: 3),
-                  Expanded(child: tile(2, more: extra > 0 ? extra : null)),
-                ],
-              ),
-            ),
+            Expanded(flex: 3, child: row([tile(0), tile(1)])),
+            const SizedBox(height: gap),
+            Expanded(flex: 2, child: row([tile(2), tile(3), tile(4, more: n > 5 ? n - 5 : null)])),
           ],
         ),
       );
@@ -207,7 +241,7 @@ class MediaGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (photos.isNotEmpty)
+        if (visual.isNotEmpty)
           ClipRRect(
             borderRadius: BorderRadius.circular(edge ? 0 : 16),
             child: onDoubleTap == null ? grid : HeartBurst(onDoubleTap: onDoubleTap!, child: grid),
@@ -224,10 +258,98 @@ class MediaGrid extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(f['kind'] == 'video' ? Icons.play_circle_outline_rounded : Icons.picture_as_pdf_outlined, color: Brand.maroon, size: 20),
+                  const Icon(Icons.picture_as_pdf_outlined, color: Brand.maroon, size: 20),
                   const SizedBox(width: 10),
                   Expanded(child: Text('${f['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis)),
                 ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// A video in the wall: its first frame, a play sign and its length. Only
+/// the start of the file loads, so the feed stays quick.
+class VideoTile extends StatefulWidget {
+  const VideoTile({super.key, required this.item});
+
+  final Map<String, dynamic> item;
+
+  @override
+  State<VideoTile> createState() => _VideoTileState();
+}
+
+class _VideoTileState extends State<VideoTile> {
+  VideoPlayerController? _player;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    final url = '${widget.item['url'] ?? ''}';
+    if (url.isEmpty) return;
+    try {
+      final headers = await SessionScope.read(context).api.fileHeaders();
+      if (!mounted) return;
+      final player = VideoPlayerController.networkUrl(Uri.parse(url), httpHeaders: headers, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+      _player = player;
+      await player.initialize();
+      await player.setVolume(0);
+      if (mounted) setState(() {});
+    } catch (_) {
+      // The play sign still shows; the full player opens on a tap.
+    }
+  }
+
+  @override
+  void dispose() {
+    _player?.dispose();
+    super.dispose();
+  }
+
+  String _length() {
+    final s = (widget.item['seconds'] as num?)?.round() ?? 0;
+    if (s <= 0) return '';
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _player;
+    final length = _length();
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Color(0xFF1C1718)),
+        if (p != null && p.value.isInitialized)
+          FittedBox(
+            fit: BoxFit.cover,
+            clipBehavior: Clip.hardEdge,
+            child: SizedBox(width: p.value.size.width, height: p.value.size.height, child: VideoPlayer(p)),
+          ),
+        Center(
+          child: Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(color: Colors.black.withValues(alpha: .45), shape: BoxShape.circle),
+            child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 30),
+          ),
+        ),
+        if (length.isNotEmpty)
+          Positioned(
+            right: 8,
+            bottom: 8,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: .55), borderRadius: BorderRadius.circular(6)),
+              child: Text(
+                length,
+                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -319,6 +441,134 @@ class PhotoViewer extends StatelessWidget {
             child: AuthImage(url: urls[i], fit: BoxFit.contain),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Full screen photos and videos of one post, swiped side to side. Photos
+/// zoom with a pinch; a video plays with sound when its page is open.
+class MediaViewer extends StatefulWidget {
+  const MediaViewer({super.key, required this.items, this.start = 0});
+
+  final List<Map<String, dynamic>> items;
+  final int start;
+
+  @override
+  State<MediaViewer> createState() => _MediaViewerState();
+}
+
+class _MediaViewerState extends State<MediaViewer> {
+  late final _pages = PageController(initialPage: widget.start);
+  late int _index = widget.start;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: widget.items.length > 1 ? Text('${_index + 1} of ${widget.items.length}', style: const TextStyle(fontSize: 15)) : null,
+      ),
+      body: PageView.builder(
+        controller: _pages,
+        itemCount: widget.items.length,
+        onPageChanged: (i) => setState(() => _index = i),
+        itemBuilder: (context, i) {
+          final m = widget.items[i];
+          if (m['kind'] == 'video') return _VideoPage(item: m, active: i == _index);
+          return InteractiveViewer(
+            maxScale: 4,
+            child: Center(
+              child: AuthImage(url: '${m['url']}', fit: BoxFit.contain),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _VideoPage extends StatefulWidget {
+  const _VideoPage({required this.item, required this.active});
+
+  final Map<String, dynamic> item;
+  final bool active;
+
+  @override
+  State<_VideoPage> createState() => _VideoPageState();
+}
+
+class _VideoPageState extends State<_VideoPage> {
+  VideoPlayerController? _player;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  Future<void> _load() async {
+    try {
+      final headers = await SessionScope.read(context).api.fileHeaders();
+      if (!mounted) return;
+      final player = VideoPlayerController.networkUrl(Uri.parse('${widget.item['url']}'), httpHeaders: headers);
+      _player = player;
+      await player.initialize();
+      await player.setLooping(true);
+      if (widget.active) await player.play();
+      if (mounted) setState(() {});
+    } catch (_) {
+      if (mounted) setState(() {});
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _VideoPage old) {
+    super.didUpdateWidget(old);
+    final p = _player;
+    if (p == null || !p.value.isInitialized) return;
+    widget.active ? p.play() : p.pause();
+  }
+
+  @override
+  void dispose() {
+    _player?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _player;
+    if (p == null || !p.value.isInitialized) {
+      return const Center(child: CircularProgressIndicator(color: Colors.white54, strokeWidth: 2));
+    }
+    return GestureDetector(
+      onTap: () => setState(() => p.value.isPlaying ? p.pause() : p.play()),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Center(
+            child: AspectRatio(aspectRatio: p.value.aspectRatio == 0 ? 16 / 9 : p.value.aspectRatio, child: VideoPlayer(p)),
+          ),
+          ValueListenableBuilder<VideoPlayerValue>(
+            valueListenable: p,
+            builder: (context, v, _) => IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: v.isPlaying ? 0 : 1,
+                duration: const Duration(milliseconds: 150),
+                child: const Icon(Icons.play_arrow_rounded, size: 72, color: Colors.white70),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

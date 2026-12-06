@@ -157,8 +157,8 @@
 <div class="appbox">
 <div style="flex:1 1 420px;min-width:0">
 <h2>Get the<br><span>app</span></h2>
-<p>Your feed, messages, mentoring and event tickets on your phone. For Android and iPhone.</p>
-{% if site.play_link or site.appstore_link %}{% include "partials/store_badges.html" %}{% else %}<p style="font-size:14px;margin-top:14px">The apps are coming to Google Play and the App Store soon.</p>{% endif %}
+<p>Your feed, messages, mentoring and event tickets on your phone. For Android, Huawei and iPhone.</p>
+{% if app_links %}{% include "partials/store_badges.html" %}<div class="qrs">{% for label, url, qr in app_links %}<a class="qr" href="{{ url }}" target="_blank" rel="noopener"><img src="{{ qr }}" alt="QR code for {{ label }}">{{ label }}</a>{% endfor %}</div>{% else %}<p style="font-size:14px;margin-top:14px">The apps are coming to Google Play and the App Store soon.</p>{% endif %}
 </div>
 <div style="flex:0 1 320px;display:flex;justify-content:center;align-items:flex-end;gap:18px;min-width:0">
 <div class="phone" aria-hidden="true"><div class="in">
@@ -170,7 +170,6 @@
 </div>
 <div class="tabs"><span style="color:var(--maroon);font-weight:700"><span style="display:block;width:23px;height:23px;margin:0 auto 2px;border-radius:50%;background:var(--maroon)"></span>Home</span><span>Network</span><span>Mentors</span><span>Events</span><span>Jobs</span></div>
 </div>
-{% if app_qr %}<div class="qr"><img src="{{ app_qr }}" alt="QR code to download the app">Scan to download</div>{% endif %}
 </div>
 </div></section>
 {% endif %}

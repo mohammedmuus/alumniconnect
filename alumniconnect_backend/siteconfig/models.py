@@ -57,6 +57,8 @@ class SiteSettings(Singleton):
     tiktok = models.URLField(blank=True)
     play_link = models.URLField(blank=True, verbose_name="Google Play link")
     appstore_link = models.URLField(blank=True, verbose_name="App Store link")
+    appgallery_link = models.URLField(blank=True, verbose_name="Huawei AppGallery link")
+    apk_link = models.URLField(blank=True, verbose_name="Android APK download link", help_text="A direct download, such as the APK in a GitHub release.")
     show_app_section = models.BooleanField(default=True, verbose_name="Show the Get the app section")
     show_footer_badges = models.BooleanField(default=True, verbose_name="Show store badges in the footer")
     google_verification = models.CharField(max_length=120, blank=True, verbose_name="Google Search Console code")

@@ -62,7 +62,7 @@ def decorate(posts, user):
         items = list(post.media.all())
         post.visual = [m for m in items if m.kind != "file"]
         post.docs = [m for m in items if m.kind == "file"]
-        post.extra = max(0, len(post.visual) - 4)
+        post.extra = max(0, len(post.visual) - 5)
         if post.status == "draft":
             post.tag = ("Draft", "grey")
         elif post.status == "hidden":

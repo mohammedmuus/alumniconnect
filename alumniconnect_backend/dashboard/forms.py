@@ -350,7 +350,7 @@ SITE_SECTIONS = [
     ("Organisation", ["site_name", "organisation_name", "founded_year", "short_description"]),
     ("Contact", ["email", "phone", "whatsapp", "office_hours", "address", "map_link"]),
     ("Social links", ["facebook", "instagram", "linkedin", "x", "youtube", "tiktok"]),
-    ("Apps", ["play_link", "appstore_link", "show_app_section", "show_footer_badges"]),
+    ("Apps", ["play_link", "appstore_link", "appgallery_link", "apk_link", "show_app_section", "show_footer_badges"]),
     ("Search and sharing", ["google_verification", "bing_verification", "share_text", "share_card", "logo", "site_icon", "hero_image"]),
     ("Emails and site status", ["sender_name", "reply_to", "email_footer", "site_open", "joining_open"]),
     ("Mobile money for pledges", ["mobile_money"]),

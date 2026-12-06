@@ -54,7 +54,7 @@
 {% if site.youtube %}<a href="{{ site.youtube }}" rel="noopener" target="_blank" aria-label="YouTube">{% icon "youtube" 16 %}</a>{% endif %}
 {% if site.tiktok %}<a href="{{ site.tiktok }}" rel="noopener" target="_blank" aria-label="TikTok">{% icon "tiktok" 16 %}</a>{% endif %}
 </div>{% endif %}
-{% if site.show_footer_badges and site.play_link or site.show_footer_badges and site.appstore_link %}{% include "partials/store_badges.html" %}{% endif %}
+{% if site.show_footer_badges %}{% if site.play_link or site.appstore_link or site.appgallery_link or site.apk_link %}{% include "partials/store_badges.html" %}{% endif %}{% endif %}
 </div>
 <div class="foot-links">
 <div><b>Network</b><a href="/portal/">Directory</a><a href="/portal/">Chapters</a><a href="{% url 'website:home' %}#mentors">Mentoring</a></div>

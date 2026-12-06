@@ -266,8 +266,10 @@ section.dark{margin-bottom:72px}
 .phone .cd{border-radius:10px;background:#fff;border:1px solid #EFE6DA;padding:7px}
 .phone .tk{border-radius:10px;background:var(--deep);color:#fff;padding:8px}
 .phone .tabs{position:absolute;left:0;right:0;bottom:0;height:44px;background:#fff;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding-bottom:7px;font-size:7px;color:var(--grey);text-align:center}
-.qr{background:#fff;border-radius:18px;padding:12px;color:var(--ink);text-align:center;font-size:12px;font-weight:600;align-self:flex-end}
-.qr img{display:block;width:96px;height:96px;margin:0 auto 8px;image-rendering:pixelated}
+.qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:18px;max-width:520px}
+.qr{display:block;background:#fff;border-radius:16px;padding:10px;color:var(--ink);text-align:center;font-size:12px;font-weight:600;min-width:0}
+.qr img{display:block;width:100%;max-width:96px;aspect-ratio:1;margin:0 auto 6px;image-rendering:pixelated}
+@media(max-width:420px){.qrs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* questions */
 .faq{display:flex;flex-wrap:wrap;gap:40px}
