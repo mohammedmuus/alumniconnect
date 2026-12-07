@@ -1,0 +1,9 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<p style="margin:0 0 12px">A message came in from the website.</p>
+<p style="margin:0 0 4px"><b>{{ m.name }}</b></p>
+<p style="margin:0 0 4px">{{ m.email }}{% if m.phone %}, {{ m.phone }}{% endif %}</p>
+{% if m.subject %}<p style="margin:0 0 12px"><b>{{ m.subject }}</b></p>{% endif %}
+{{ m.message|linebreaks }}
+<p style="margin:12px 0 0">Reply to this email to answer {{ m.name }}.</p>
+{% endblock %}

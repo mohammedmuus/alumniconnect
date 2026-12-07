@@ -37,7 +37,7 @@ class BrandedEmail(EmailMultiAlternatives):
                 html.add_related(self.logo, maintype="image", subtype="png", cid="<logo>", disposition="inline", filename="logo.png")
 
 
-def send_branded(to, subject, template, context=None, attachments=None, fail_silently=True):
+def send_branded(to, subject, template, context=None, attachments=None, fail_silently=True, reply_to=None):
     """
     Every automated email goes through here so they all share one layout:
     maroon header with the logo, a brass rule, a white card and the footer.
@@ -52,7 +52,7 @@ def send_branded(to, subject, template, context=None, attachments=None, fail_sil
         body=strip_tags(html).strip(),
         from_email=f"{site.sender_name} <{settings.DEFAULT_FROM_EMAIL.split('<')[-1].rstrip('>')}>",
         to=recipients,
-        reply_to=[site.reply_to],
+        reply_to=[reply_to or site.reply_to],
         logo=_logo_bytes(site),
     )
     message.attach_alternative(html, "text/html")

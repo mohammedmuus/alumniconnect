@@ -1,0 +1,7 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<p style="margin:0 0 12px">Hello {{ m.name }},</p>
+<p style="margin:0 0 12px">Thank you for writing to us. We have your message and will reply soon.</p>
+<p style="margin:0 0 6px;color:#6B5F5C">Your message:</p>
+<div style="padding:12px 14px;border-radius:12px;background:#FBF5EE;color:#4A403E">{{ m.message|linebreaksbr }}</div>
+{% endblock %}

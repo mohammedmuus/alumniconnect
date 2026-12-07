@@ -214,5 +214,29 @@
 </section>
 {% endif %}
 
+<section id="contact" class="wrap contact" aria-label="Contact us">
+<div class="ct-info">
+<h2>Contact <br><span class="soft">us</span></h2>
+<p>Questions about joining, events, giving or your account. Write to us and we will reply by email.</p>
+<ul class="ct-list">
+{% if site.email %}<li>{% icon "mail" 18 %}<a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+{% if site.phone %}<li>{% icon "phone" 18 %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a></li>{% endif %}
+{% if site.whatsapp_link %}<li>{% icon "whatsapp" 18 %}<a href="{{ site.whatsapp_link }}" target="_blank" rel="noopener">Chat on WhatsApp</a></li>{% endif %}
+{% if site.office_hours %}<li>{% icon "clock" 18 %}<span>{{ site.office_hours }}</span></li>{% endif %}
+{% if site.address %}<li>{% icon "pin" 18 %}{% if site.map_link %}<a href="{{ site.map_link }}" target="_blank" rel="noopener">{{ site.address }}</a>{% else %}<span>{{ site.address }}</span>{% endif %}</li>{% endif %}
+</ul>
+</div>
+<form method="post" action="{% url 'website:contact' %}#contact" class="form ct-form" data-busy novalidate>
+{% csrf_token %}
+{% if contact_form.non_field_errors %}<div class="note bad">{{ contact_form.non_field_errors.0 }}</div>{% endif %}
+<div class="row2"><label>Your name<input type="text" name="name" value="{{ contact_form.name.value|default:'' }}" maxlength="120" required autocomplete="name">{% for e in contact_form.name.errors %}<span class="err">{{ e }}</span>{% endfor %}</label><label>Email<input type="email" name="email" value="{{ contact_form.email.value|default:'' }}" maxlength="254" required autocomplete="email">{% for e in contact_form.email.errors %}<span class="err">{{ e }}</span>{% endfor %}</label></div>
+<div class="row2"><label>Phone<input type="tel" name="phone" value="{{ contact_form.phone.value|default:'' }}" maxlength="20" autocomplete="tel" placeholder="0712 345 678">{% for e in contact_form.phone.errors %}<span class="err">{{ e }}</span>{% endfor %}</label><label>Subject<input type="text" name="subject" value="{{ contact_form.subject.value|default:'' }}" maxlength="150">{% for e in contact_form.subject.errors %}<span class="err">{{ e }}</span>{% endfor %}</label></div>
+<label>Message<textarea name="message" rows="5" maxlength="3000" required>{{ contact_form.message.value|default:'' }}</textarea>{% for e in contact_form.message.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="nickname" tabindex="-1" autocomplete="off"></label></div>
+<input type="hidden" name="stamp" value="{{ contact_stamp }}">
+<button class="btn maroon" type="submit" style="justify-content:center">Send message</button>
+</form>
+</section>
+
 {{ calendar|json_script:"cal-data" }}
 {% endblock %}

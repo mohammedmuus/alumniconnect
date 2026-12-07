@@ -7,6 +7,7 @@ from . import views_content as content
 from . import views_events as events
 from . import views_interests as interests
 from . import views_members as members
+from . import views_messages as inbox
 from . import views_platform as platform
 from . import views_posts as posts
 from . import views_work as work
@@ -64,6 +65,8 @@ urlpatterns = [
     path("work/tests/<int:pk>/edit/", work.work_test_form, name="work_test_edit"),
     path("work/tests/<int:pk>/delete/", work.work_test_delete, name="work_test_delete"),
     path("work/answers/<int:pk>/", work.work_marking, name="work_marking"),
+    path("messages/", inbox.inbox, name="inbox"),
+    path("messages/<int:pk>/", inbox.inbox_action, name="inbox_action"),
     path("posts/", posts.posts, name="posts"),
     path("posts/<uuid:pk>/", posts.post_view, name="post_view"),
     path("posts/<uuid:pk>/<str:action>/", posts.post_action, name="post_action"),

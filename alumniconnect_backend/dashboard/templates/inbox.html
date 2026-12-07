@@ -1,0 +1,28 @@
+{% extends "base_management.html" %}
+{% load ui %}
+{% block title %}Messages{% endblock %}
+{% block crumb %} / Messages{% endblock %}
+{% block heading %}Messages{% endblock %}
+{% block content %}
+<div class="stack swap" data-list>
+<div class="chips">{% for key, l, n in tabs %}<a class="chip{% if key == tab %} on{% endif %}" href="?tab={{ key }}">{{ l }} <small>{{ n }}</small></a>{% endfor %}</div>
+<div class="cd pad">
+<div class="cd-h"><form method="get" class="filters" style="margin:0;flex:1" data-filters><input type="hidden" name="tab" value="{{ tab }}"><label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Search messages" placeholder="Name, email, phone or words"></label></form></div>
+<div class="list-body" style="margin-top:10px">
+{% for m in page %}<details class="row" style="display:block">
+<summary style="display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none"><span style="flex:1;min-width:0"><b style="display:block">{{ m.name }}</b><small style="color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ m.subject|default:m.message|truncatechars:110 }}</small></span><small style="color:var(--muted);white-space:nowrap">{{ m.created_at|date:"j M Y, H:i" }}</small>{% if m.handled_at %}<span class="tag g">Answered</span>{% else %}<span class="tag w">New</span>{% endif %}</summary>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+<p style="margin:0 0 8px"><a href="mailto:{{ m.email }}">{{ m.email }}</a>{% if m.phone %}, <a href="tel:{{ m.phone|cut:' ' }}">{{ m.phone }}</a>{% endif %}</p>
+{% if m.subject %}<p style="margin:0 0 8px"><b>{{ m.subject }}</b></p>{% endif %}
+<div style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow-y:auto">{{ m.message }}</div>
+{% if m.handled_at %}<p style="margin:10px 0 0;color:var(--muted);font-size:13px">Answered {{ m.handled_at|date:"j M Y" }}{% if m.handled_by %} by {{ m.handled_by }}{% endif %}</p>{% endif %}
+<div class="acts" style="margin-top:12px"><a class="btn sm p" href="mailto:{{ m.email }}?subject={{ m.subject|default:'Your message'|urlencode }}">Reply by email</a>
+<form method="post" action="{% url 'dashboard:inbox_action' m.pk %}">{% csrf_token %}<input type="hidden" name="tab" value="{{ tab }}">{% if m.handled_at %}<button class="btn sm" type="submit" name="action" value="reopen">Mark as new</button>{% else %}<button class="btn sm" type="submit" name="action" value="done">Mark as answered</button>{% endif %}</form></div>
+</div>
+</details>
+{% empty %}<div class="empty"><b>{% if tab == "new" %}No new messages{% else %}Nothing here{% endif %}</b>Messages sent from the contact form on the website show here.</div>{% endfor %}
+</div>
+{% include "partials/pager.html" %}
+</div>
+</div>
+{% endblock %}

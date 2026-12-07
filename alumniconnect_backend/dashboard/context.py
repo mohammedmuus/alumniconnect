@@ -5,6 +5,7 @@ from events.models import Event
 from feed.models import PostReport
 from network.models import MemberReport
 from profiles.models import Profile
+from siteconfig.models import ContactMessage
 
 # key, label, url name, area, icon path
 NAV = [
@@ -19,6 +20,7 @@ NAV = [
         ("report", "Events report", "dashboard:events_report", "events", "M4 20V10M10 20V4M16 20v-7M22 20H2"),
         ("applications", "Applications", "dashboard:applications", "content", "M9 4h6l1 2h3v14H5V6h3zM9 11h6M9 15h4"),
         ("work", "Hiring and mentoring", "dashboard:work", "content", "M4 7h16v12H4zM9 7V5h6v2M4 12h16M11 12v2h2v-2"),
+        ("inbox", "Messages", "dashboard:inbox", "content", "M4 5h16v14H4zM4 7l8 6 8-6"),
         ("posts", "Member posts", "dashboard:posts", "content", "M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5"),
         ("content", "Content", "dashboard:content_home", "content", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"),
         ("interests", "Interests", "dashboard:interests", "content", "M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10zM9 11h6"),
@@ -48,12 +50,13 @@ def nav(request):
         name = match.url_name or ""
         current = next((key for key, words in [
             ("schools", ("school",)), ("approvals", ("approval",)), ("report", ("events_report",)), ("members", ("member",)), ("events", ("event", "registration")),
-            ("content", ("content",)), ("interests", ("interest",)), ("work", ("work",)), ("posts", ("post",)), ("applications", ("application",)), ("giving", ("giving", "campaign", "donation", "pledge", "bank")), ("app", ("app_control",)), ("site", ("site_settings",)),
+            ("content", ("content",)), ("interests", ("interest",)), ("work", ("work",)), ("posts", ("post",)), ("inbox", ("inbox",)), ("applications", ("application",)), ("giving", ("giving", "campaign", "donation", "pledge", "bank")), ("app", ("app_control",)), ("site", ("site_settings",)),
             ("staff", ("staff", "group")), ("security", ("security",)), ("backups", ("backup",)), ("audit", ("audit",)), ("overview", ("overview",)),
         ] if any(name.startswith(w) for w in words)), "overview")
     pending = Event.objects.filter(status="pending").count() if user.can("events") else 0
     reported = PostReport.objects.filter(resolved_at__isnull=True).values("post").distinct().count() if user.can("content") else 0
     people_reported = MemberReport.objects.filter(resolved_at__isnull=True).count() if user.can("members") else 0
+    unread = ContactMessage.objects.filter(handled_at__isnull=True).count() if user.can("content") else 0
     waiting = Profile.objects.filter(approved_at__isnull=True, user__is_active=True).exclude(member_id=None).count() if user.can("members") else 0
     groups, flat = [], []
     for title, items in NAV:
@@ -63,7 +66,7 @@ def nav(request):
                 continue
             if area and area != "superuser" and not user.can(area):
                 continue
-            entry = {"key": key, "label": label, "url": reverse(url), "icon": icon, "on": key == current, "count": pending if key == "events" and pending else (reported if key == "posts" and reported else (people_reported if key == "members" and people_reported else (waiting if key == "approvals" and waiting else None)))}
+            entry = {"key": key, "label": label, "url": reverse(url), "icon": icon, "on": key == current, "count": pending if key == "events" and pending else (reported if key == "posts" and reported else (people_reported if key == "members" and people_reported else (waiting if key == "approvals" and waiting else (unread if key == "inbox" and unread else None))))}
             shown.append(entry)
             flat.append(entry)
         if shown:

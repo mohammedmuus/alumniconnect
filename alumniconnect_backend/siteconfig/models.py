@@ -260,3 +260,24 @@ class PaymentKeys(Singleton):
     def hint(self, field):
         value = self.reveal(field)
         return f"Saved, ends in {value[-4:]}" if len(value) >= 8 else ("Saved" if value else "Not set")
+
+
+# ─────────────────────────────────────────────────────────────
+# MESSAGES FROM THE WEBSITE CONTACT FORM
+# ─────────────────────────────────────────────────────────────
+class ContactMessage(models.Model):
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    phone = models.CharField(max_length=20, blank=True)
+    subject = models.CharField(max_length=150, blank=True)
+    message = models.TextField(max_length=3000)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    handled_at = models.DateTimeField(null=True, blank=True)
+    handled_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name}: {self.subject or self.message[:40]}"
+

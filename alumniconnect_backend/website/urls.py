@@ -17,6 +17,7 @@ urlpatterns = [
     path("give/azampay/callback/<str:token>/", views.azampay_callback, name="azampay_callback"),
     path("give/selcom/return/<uuid:pk>/", views.selcom_return, name="selcom_return"),
     path("give/selcom/webhook/<str:token>/", views.selcom_webhook, name="selcom_webhook"),
+    path("contact/", views.contact, name="contact"),
     path("privacy/", views.privacy, name="privacy"),
     path("terms/", views.terms, name="terms"),
     path("community-rules/", views.community, name="community"),

@@ -28,7 +28,11 @@ from giving.models import Campaign, Donation, Payment, Pledge
 from giving.services import create_pledge, settle_payment, start_selcom
 from profiles.models import Profile
 from siteconfig import policies
-from siteconfig.models import AppControl, SiteSettings
+from alumniconnect.ratelimit import over_limit
+from emails.utils import send_branded
+from siteconfig.models import AppControl, ContactMessage, SiteSettings
+
+from .forms import ContactForm, contact_stamp
 
 LIST_CAP = 60
 
@@ -64,7 +68,7 @@ def site_closed(request):
 # ─────────────────────────────────────────────────────────────
 # HOME
 # ─────────────────────────────────────────────────────────────
-def home(request):
+def home(request, contact_form=None):
     site = SiteSettings.load()
     if not site.site_open:
         return site_closed(request)
@@ -140,8 +144,38 @@ def home(request):
         "blog_topics": Topic.objects.filter(kind="blog", blogpost__is_published=True).distinct(),
         "calendar": calendar,
         "json_ld": _safe_json(graph),
+        "contact_form": contact_form or ContactForm(),
+        "contact_stamp": contact_stamp(),
     }
     return render(request, "home.html", context)
+
+
+# ─────────────────────────────────────────────────────────────
+# CONTACT FORM
+# The team gets the message by email with reply-to set to the sender,
+# the sender gets a short note that it arrived, and it is kept for the
+# Messages page in management.
+# ─────────────────────────────────────────────────────────────
+def contact(request):
+    home_url = reverse("website:home") + "#contact"
+    if request.method != "POST":
+        return redirect(home_url)
+    if not SiteSettings.load().site_open:
+        return site_closed(request)
+    if over_limit(f"contact:{client_ip(request)}", 5, 3600):
+        messages.error(request, "Too many messages. Please wait a little and try again.")
+        return redirect(home_url)
+    form = ContactForm(request.POST)
+    if not form.is_valid():
+        return home(request, contact_form=form)
+    data = form.cleaned_data
+    m = ContactMessage.objects.create(name=data["name"], email=data["email"], phone=data["phone"], subject=data["subject"], message=data["message"])
+    site = SiteSettings.load()
+    if site.email:
+        send_branded(site.email, f"Website message from {m.name}", "contact_team", {"m": m}, reply_to=m.email)
+    send_branded(m.email, "We received your message", "contact_received", {"m": m})
+    messages.success(request, "Thank you. Your message was sent and we will reply soon.")
+    return redirect(home_url)
 
 
 # ─────────────────────────────────────────────────────────────

@@ -30,7 +30,7 @@
 <div class="top-in">
 <a class="brand glass island" href="{% url 'website:home' %}" aria-label="{{ site.site_name }} home">{% logo_mark "light" %}Alumni<span class="c">Connect</span></a>
 <nav class="navc glass island" aria-label="Main">
-<a href="{% url 'website:home' %}#network">Network</a><a href="{% url 'website:home' %}#events">Events</a><a href="{% url 'website:home' %}#jobs">Jobs</a><a href="{% url 'website:home' %}#mentors">Mentoring</a><a href="{% url 'website:home' %}#stories">Stories</a><a href="{% url 'website:home' %}#giving">Giving</a>
+<a href="{% url 'website:home' %}#network">Network</a><a href="{% url 'website:home' %}#events">Events</a><a href="{% url 'website:home' %}#jobs">Jobs</a><a href="{% url 'website:home' %}#mentors">Mentoring</a><a href="{% url 'website:home' %}#stories">Stories</a><a href="{% url 'website:home' %}#giving">Giving</a><a href="{% url 'website:home' %}#contact">Contact</a>
 </nav>
 <div class="acts glass island"><a class="sin" href="/portal/">Sign in</a>{% if site.joining_open %}<a class="join" href="/portal/join/">Join</a>{% endif %}</div>
 <div class="mnav" id="mnav">
@@ -39,7 +39,7 @@
 <button type="button" class="mbtn" id="mbtn" aria-label="Open menu" aria-expanded="false" aria-controls="mpanel"><span></span><span></span></button>
 </div>
 <div class="mpanel" id="mpanel">
-<nav aria-label="Main"><a href="{% url 'website:home' %}#network">Network</a><a href="{% url 'website:home' %}#events">Events</a><a href="{% url 'website:home' %}#jobs">Jobs</a><a href="{% url 'website:home' %}#mentors">Mentoring</a><a href="{% url 'website:home' %}#stories">Stories</a><a href="{% url 'website:home' %}#giving">Giving</a><a href="{% url 'website:home' %}#app">Get the app</a></nav>
+<nav aria-label="Main"><a href="{% url 'website:home' %}#network">Network</a><a href="{% url 'website:home' %}#events">Events</a><a href="{% url 'website:home' %}#jobs">Jobs</a><a href="{% url 'website:home' %}#mentors">Mentoring</a><a href="{% url 'website:home' %}#stories">Stories</a><a href="{% url 'website:home' %}#giving">Giving</a><a href="{% url 'website:home' %}#app">Get the app</a><a href="{% url 'website:home' %}#contact">Contact</a></nav>
 {% if site.joining_open %}<a class="mcta" href="/portal/join/">Join the network</a><a class="msin" href="/portal/">Sign in</a>{% else %}<a class="mcta" href="/portal/">Sign in</a>{% endif %}
 </div>
 </div>
@@ -70,7 +70,7 @@
 <div><b>Network</b><a href="/portal/">Directory</a><a href="/portal/">Chapters</a><a href="{% url 'website:home' %}#mentors">Mentoring</a></div>
 <div><b>Happening</b><a href="{% url 'website:home' %}#events">Events</a><a href="{% url 'website:home' %}#jobs">Jobs</a><a href="{% url 'website:home' %}#stories">Stories</a></div>
 <div><b>Account</b><a href="/portal/">Sign in</a>{% if site.joining_open %}<a href="/portal/join/">Join</a>{% endif %}<a href="{% url 'website:home' %}#app">Get the app</a></div>
-<div><b>About</b><a href="mailto:{{ site.email }}">Contact</a><a href="{% url 'website:privacy' %}">Privacy</a><a href="{% url 'website:terms' %}">Terms</a><a href="{% url 'website:community' %}">Community rules</a><a href="{% url 'website:delete_account' %}">Delete your account</a></div>
+<div><b>About</b><a href="{% url 'website:home' %}#contact">Contact</a><a href="{% url 'website:privacy' %}">Privacy</a><a href="{% url 'website:terms' %}">Terms</a><a href="{% url 'website:community' %}">Community rules</a><a href="{% url 'website:delete_account' %}">Delete your account</a></div>
 </div>
 </div>
 </footer>
