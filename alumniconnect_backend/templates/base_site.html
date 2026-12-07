@@ -33,6 +33,16 @@
 <a href="{% url 'website:home' %}#network">Network</a><a href="{% url 'website:home' %}#events">Events</a><a href="{% url 'website:home' %}#jobs">Jobs</a><a href="{% url 'website:home' %}#mentors">Mentoring</a><a href="{% url 'website:home' %}#stories">Stories</a><a href="{% url 'website:home' %}#giving">Giving</a>
 </nav>
 <div class="acts glass island"><a class="sin" href="/portal/">Sign in</a>{% if site.joining_open %}<a class="join" href="/portal/join/">Join</a>{% endif %}</div>
+<div class="mnav" id="mnav">
+<div class="mbar glass">
+<a class="brand" href="{% url 'website:home' %}" aria-label="{{ site.site_name }} home">{% logo_mark "light" %}Alumni<span class="c">Connect</span></a>
+<button type="button" class="mbtn" id="mbtn" aria-label="Open menu" aria-expanded="false" aria-controls="mpanel"><span></span><span></span></button>
+</div>
+<div class="mpanel" id="mpanel">
+<nav aria-label="Main"><a href="{% url 'website:home' %}#network">Network</a><a href="{% url 'website:home' %}#events">Events</a><a href="{% url 'website:home' %}#jobs">Jobs</a><a href="{% url 'website:home' %}#mentors">Mentoring</a><a href="{% url 'website:home' %}#stories">Stories</a><a href="{% url 'website:home' %}#giving">Giving</a><a href="{% url 'website:home' %}#app">Get the app</a></nav>
+{% if site.joining_open %}<a class="mcta" href="/portal/join/">Join the network</a><a class="msin" href="/portal/">Sign in</a>{% else %}<a class="mcta" href="/portal/">Sign in</a>{% endif %}
+</div>
+</div>
 </div>
 </header>
 <div class="loadbar" id="loadbar" aria-hidden="true"></div>
@@ -68,14 +78,6 @@
 <button type="button" class="up" id="toTop" aria-label="Back to top">{% icon "up" 20 2.2 %}</button>
 {% if site.whatsapp_link %}<a class="wa" href="{{ site.whatsapp_link }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">{% icon "whatsapp" 24 1.9 %}</a>{% endif %}
 </div>
-<nav class="dock glass" aria-label="Main" id="dock">
-<span class="tdot" id="tdot"></span>
-<a href="{% url 'website:home' %}#top" data-col="1" style="grid-column:1" class="on"><span class="ic">{% icon "home" %}</span>Home</a>
-<a href="{% url 'website:home' %}#events" data-col="2" style="grid-column:2"><span class="ic">{% icon "calendar" %}</span>Events</a>
-<a href="/portal/join/" class="mid" style="grid-column:3"><span class="ic">{% icon "join" 20 2.2 %}</span>Join</a>
-<a href="{% url 'website:home' %}#giving" data-col="4" style="grid-column:4"><span class="ic">{% icon "cash" %}</span>Giving</a>
-<a href="/portal/" style="grid-column:5"><span class="ic">{% icon "user" %}</span>Sign in</a>
-</nav>
 <script src="{% asset 'js/site.js' %}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
