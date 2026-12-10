@@ -16,6 +16,8 @@ class Store {
   static const _unlock = 'unlock_on';
   static const _asked = 'unlock_asked';
   static const _user = 'user';
+  static const _pin = 'unlock_pin';
+  static const _pinFails = 'unlock_pin_fails';
 
   Future<String?> refreshToken() => _read(_refresh);
 
@@ -40,6 +42,17 @@ class Store {
 
   Future<void> markUnlockAsked() => _box.write(key: _asked, value: '1');
 
+  /// The 4 digit PIN that opens the app on phones without fingerprint or
+  /// face unlock. It sits in the Keystore or Keychain like the sign in, and
+  /// it only opens the app on this phone: the password stays the account's.
+  Future<String?> pin() => _read(_pin);
+
+  Future<void> setPin(String? value) => value == null ? _box.delete(key: _pin) : _box.write(key: _pin, value: value);
+
+  Future<int> pinFails() async => int.tryParse(await _read(_pinFails) ?? '') ?? 0;
+
+  Future<void> setPinFails(int n) => _box.write(key: _pinFails, value: '$n');
+
   Future<Map<String, dynamic>?> user() async {
     final raw = await _read(_user);
     if (raw == null) return null;
@@ -55,7 +68,7 @@ class Store {
 
   /// Signing out forgets the account but keeps the install id.
   Future<void> forgetAccount() async {
-    for (final key in [_refresh, _unlock, _asked, _user]) {
+    for (final key in [_refresh, _unlock, _asked, _user, _pin, _pinFails]) {
       await _box.delete(key: key);
     }
   }

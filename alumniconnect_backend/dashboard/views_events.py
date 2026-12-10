@@ -175,7 +175,7 @@ def registrations(request, pk):
         return pdf(build_pdf(title, story, wide=True), f"{title}.pdf")
     summary = list(event.registrations.values("status").annotate(n=Count("id"), people=Sum("people")).order_by("status"))
     context = {
-        "event": event, "page": paginate(request, qs, 50), "statuses": event.event_type.status_list, "summary": summary,
+        "event": event, "by_school": f"event-{event.pk}", "page": paginate(request, qs, 50), "statuses": event.event_type.status_list, "summary": summary,
         "pay_statuses": PAYMENT_STATUS if event.is_paid else [], "total": event.registrations.count(),
         "collected": event.registrations.filter(payment_status="paid").aggregate(n=Sum("amount"))["n"] or 0,
     }

@@ -30,6 +30,12 @@ class AppConfig {
 
   static const Duration timeout = Duration(seconds: 25);
 
+  /// Sign in with Google. The web client ID from Google Cloud makes the ID
+  /// token the server checks. The iPhone also needs its own client ID.
+  /// Without these at build time the Google button does not show.
+  static const String googleServerClientId = String.fromEnvironment('AC_GOOGLE_SERVER_CLIENT_ID');
+  static const String googleIosClientId = String.fromEnvironment('AC_GOOGLE_IOS_CLIENT_ID');
+
   /// Ask for fingerprint or face again after this long in the background.
   static const Duration lockAfter = Duration(minutes: 5);
 }

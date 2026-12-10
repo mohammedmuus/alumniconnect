@@ -8,6 +8,7 @@ from django.db.models import Sum
 from django.urls import reverse
 from django.utils.text import slugify
 
+from alumniconnect.storage import private_storage
 from alumniconnect.validators import max_5mb
 
 DONATION_STATUS = [("pending", "Waiting"), ("paid", "Paid"), ("failed", "Failed")]
@@ -31,6 +32,8 @@ class Campaign(models.Model):
     impact_value = models.PositiveIntegerField(null=True, blank=True)
     cover = models.ImageField(upload_to="campaigns/", blank=True, validators=[max_5mb, FileExtensionValidator(["jpg", "jpeg", "png", "webp"])])
     is_active = models.BooleanField(default=True)
+    pledge_deadline = models.DateField(null=True, blank=True, verbose_name="Pledges due by",
+                                       help_text="Members with open pledges get a reminder email each day until the day before this date.")
     order = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -106,6 +109,11 @@ class Donation(models.Model):
         return "Anonymous" if self.anonymous else self.name
 
 
+def proof_path(instance, filename):
+    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else "bin"
+    return f"pledge-proofs/{instance.pk}/{secrets.token_hex(8)}.{ext}"
+
+
 class Pledge(models.Model):
     """
     A promise to give later: in person at the alumni office, or by bank
@@ -126,6 +134,12 @@ class Pledge(models.Model):
     reference = models.CharField(max_length=20, unique=True, editable=False)
     donation = models.OneToOneField(Donation, null=True, blank=True, on_delete=models.SET_NULL, related_name="pledge")
     note = models.CharField(max_length=240, blank=True)
+    proof = models.FileField(upload_to=proof_path, storage=private_storage, blank=True, max_length=200,
+                             validators=[max_5mb, FileExtensionValidator(["jpg", "jpeg", "png", "webp", "pdf"])])
+    proof_note = models.CharField(max_length=240, blank=True)
+    proof_at = models.DateTimeField(null=True, blank=True)
+    reminded_at = models.DateTimeField(null=True, blank=True)
+    reminders_sent = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     closed_at = models.DateTimeField(null=True, blank=True)
     closed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")

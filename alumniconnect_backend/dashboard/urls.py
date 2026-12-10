@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import views_auth as auth
+from . import views_cohorts as cohorts
 from . import views_applications as applications
 from . import views_approvals as approvals
 from . import views_content as content
@@ -22,6 +23,7 @@ urlpatterns = [
 
     path("", members.overview, name="overview"),
     path("members/", members.member_list, name="members"),
+    path("members/schools/", cohorts.members_by_school, name="members_by_school"),
     path("members/new/", members.member_add, name="member_add"),
     path("members/invite/", members.member_invite, name="member_invite"),
     path("members/bulk/", members.member_bulk, name="member_bulk"),
@@ -29,8 +31,13 @@ urlpatterns = [
     path("members/<int:pk>/", members.member_detail, name="member_detail"),
     path("members/<int:pk>/card.<str:kind>", members.member_card, name="member_card"),
     path("schools/", members.school_list, name="schools"),
+    path("lists/<str:source>/", cohorts.cohort_schools, name="cohort_schools"),
+    path("lists/<str:source>/<int:school>/", cohorts.cohort_years, name="cohort_years"),
+    path("lists/<str:source>/<int:school>/<int:year>/", cohorts.cohort_people, name="cohort_people"),
     path("approvals/", approvals.approvals, name="approvals"),
     path("approvals/<int:pk>/", approvals.approval_school, name="approval_school"),
+    path("approvals/<int:pk>/<int:year>/", approvals.approval_year, name="approval_year"),
+    path("approvals/<int:pk>/<int:year>/action/", approvals.approval_year_action, name="approval_year_action"),
     path("approvals/<int:pk>/<int:year>/<str:level>/", approvals.approval_batch, name="approval_batch"),
     path("approvals/<int:pk>/<int:year>/<str:level>/action/", approvals.approval_action, name="approval_action"),
     path("schools/new/", members.school_edit, name="school_add"),
@@ -87,6 +94,7 @@ urlpatterns = [
     path("giving/pledges/", content.pledges, name="pledges"),
     path("giving/pledges/<uuid:pk>/receive/", content.pledge_receive, name="pledge_receive"),
     path("giving/pledges/<uuid:pk>/cancel/", content.pledge_cancel, name="pledge_cancel"),
+    path("giving/pledges/<uuid:pk>/proof/", content.pledge_proof, name="pledge_proof"),
 
     path("app/", platform.app_control, name="app_control"),
     path("site/", platform.site_settings, name="site_settings"),

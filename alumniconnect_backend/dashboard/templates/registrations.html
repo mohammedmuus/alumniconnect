@@ -14,7 +14,7 @@
 <div class="cd pad" data-list>
 <div class="cd-h">
 <div class="chips"><a class="chip{% if not request.GET.status %} on{% endif %}" href="?">All</a>{% for s in statuses %}<a class="chip{% if request.GET.status == s %} on{% endif %}" href="?status={{ s|urlencode }}">{{ s }}</a>{% endfor %}</div>
-<div class="acts"><a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=pdf" data-download>PDF</a><a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel" data-download>Excel</a><a class="btn p" href="{% url 'dashboard:registration_add' event.pk %}">Add person</a></div>
+<div class="acts"><a class="btn" href="{% url 'dashboard:cohort_schools' by_school %}">By school</a><a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=pdf" data-download>PDF</a><a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel" data-download>Excel</a><a class="btn p" href="{% url 'dashboard:registration_add' event.pk %}">Add person</a></div>
 </div>
 <form method="get" class="filters" data-filters>{% if request.GET.status %}<input type="hidden" name="status" value="{{ request.GET.status }}">{% endif %}
 <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ request.GET.q }}" aria-label="Search registrations" placeholder="Name, phone, member ID or ticket"></label>

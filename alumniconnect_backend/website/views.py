@@ -19,13 +19,14 @@ from django.views.decorators.http import require_GET, require_POST
 
 from audit.utils import client_ip
 from content.models import BlogPost, FeaturedProfile, Partner, Question, Story, Testimonial, Topic
-from events.models import Event, EventType
+from events.checkin import can_check, tally
+from events.models import Event, EventType, Registration
 from giving import azampay, keys, selcom
 from jobs.models import JOB_KINDS, Job
 from mentoring.models import MentorOffer
-from giving.forms import DonateForm, PledgeForm, form_stamp
+from giving.forms import DonateForm, PledgeForm, PledgeProofForm, form_stamp
 from giving.models import Campaign, Donation, Payment, Pledge
-from giving.services import create_pledge, settle_payment, start_selcom
+from giving.services import create_pledge, pledge_from_token, pledge_paid_link, proof_received, settle_payment, start_selcom
 from profiles.models import Profile
 from siteconfig import policies
 from alumniconnect.ratelimit import over_limit
@@ -276,7 +277,31 @@ def pledge_done(request, pk):
     if str(pk) not in request.session.get("pledges", []):
         raise Http404()
     pledge = get_object_or_404(Pledge.objects.select_related("campaign"), pk=pk)
-    return render(request, "pledge_done.html", {"pledge": pledge})
+    return render(request, "pledge_done.html", {"pledge": pledge, "paid_link": pledge_paid_link(pledge) if pledge.channel != "office" else ""})
+
+
+def pledge_paid(request, token):
+    """The "I have paid" link from pledge emails: the member sends proof of a bank or mobile money payment."""
+    pledge = pledge_from_token(token)
+    if pledge is None:
+        return render(request, "pledge_paid.html", {"error": "This link has expired. Reply to any of our emails and we will help."}, status=404)
+    if pledge.status != "open" or pledge.channel == "office":
+        return render(request, "pledge_paid.html", {"pledge": pledge, "closed": True})
+    form = PledgeProofForm(request.POST or None, request.FILES or None)
+    if request.method == "POST":
+        if over_limit(f"pledge-proof:{client_ip(request)}", 10, 3600):
+            messages.error(request, "Too many tries. Please wait a little and try again.")
+            return redirect(request.path)
+        if form.is_valid():
+            if pledge.proof:
+                pledge.proof.delete(save=False)
+            pledge.proof = form.cleaned_data["proof"]
+            pledge.proof_note = form.cleaned_data["note"]
+            pledge.proof_at = timezone.now()
+            pledge.save(update_fields=["proof", "proof_note", "proof_at"])
+            proof_received(pledge)
+            return render(request, "pledge_paid.html", {"pledge": pledge, "sent": True})
+    return render(request, "pledge_paid.html", {"pledge": pledge, "form": form})
 
 
 def _own_payment(request, pk):
@@ -469,3 +494,37 @@ def retired_worker(request):
     response = HttpResponse(RETIRED_WORKER, content_type="application/javascript")
     response["Cache-Control"] = "no-cache"
     return response
+
+
+# ─────────────────────────────────────────────────────────────
+# TICKET CHECK AT THE DOOR
+# The QR on every ticket opens this page. Only a superadmin or a class
+# representative of the ticket holder's class can see or change it.
+# ─────────────────────────────────────────────────────────────
+def ticket_check(request, code):
+    code = (code or "").strip().upper()[:12]
+    if not request.user.is_authenticated:
+        nxt = request.get_full_path()
+        return render(request, "ticket_check.html", {"signin": True, "member_signin": f"{reverse('portal:signin')}?next={nxt}",
+                                                     "staff_signin": f"{reverse('dashboard:login')}?next={nxt}"})
+    if over_limit(f"ticket:{request.user.pk}", 300, 3600):
+        return render(request, "ticket_check.html", {"error": "Too many tickets checked in a short time. Please wait a little."}, status=429)
+    reg = Registration.objects.select_related("event__event_type", "user__profile").filter(ticket_code=code).first()
+    if reg is None:
+        return render(request, "ticket_check.html", {"error": "This ticket was not found. Check the code and try again."}, status=404)
+    if not can_check(request.user, reg):
+        return render(request, "ticket_check.html", {"error": "Only an alumni superadmin or a class representative of this member's class can check this ticket."}, status=403)
+    statuses = reg.event.event_type.status_list
+    if request.method == "POST":
+        new = request.POST.get("status", "")
+        if new in statuses and new != reg.status:
+            old = reg.status
+            reg.status = new
+            reg.save(update_fields=["status", "updated_at"])
+            from audit.utils import log
+            log(request, "changed", f"Registration {reg.ticket_code}", f"{reg.event.title}: {old} to {new}, checked at the door")
+            messages.success(request, f"{reg.name} is now {new}.")
+        return redirect("website:ticket_check", code=reg.ticket_code)
+    final = statuses[-1] if statuses else ""
+    return render(request, "ticket_check.html", {"reg": reg, "event": reg.event, "statuses": statuses, "final": final, "done": reg.status == final,
+                                                 "tally": tally(reg.event), "unpaid": reg.event.is_paid and reg.payment_status != "paid"})

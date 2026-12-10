@@ -283,3 +283,14 @@ h1,h2,h3{margin:0}
 .rep-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 a.batch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:inherit;text-decoration:none}
 a.batch:hover span:first-child{text-decoration:underline}
+
+/* export school picker and clickable list rows */
+.xport{position:relative}
+.xport>summary{list-style:none;cursor:pointer}
+.xport>summary::-webkit-details-marker{display:none}
+.xport-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:min(320px,86vw);display:grid;gap:10px;padding:14px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line);box-shadow:0 18px 40px rgba(28,4,9,.14)}
+.xport-pop label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.xport-pop select{width:100%}
+.xport-pop .sub{margin:0}
+.tbl tr.go td>a{color:inherit;text-decoration:none}
+.tbl tr.go:hover td{background:rgba(110,20,35,.04)}

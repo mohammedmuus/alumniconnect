@@ -29,7 +29,7 @@ RESEND_SECONDS = 60
 
 def _safe_next(request, value):
     if value and url_has_allowed_host_and_scheme(value, {request.get_host()}, require_https=request.is_secure()):
-        if value.startswith(f"/{settings.MANAGEMENT_PATH}/"):
+        if value.startswith((f"/{settings.MANAGEMENT_PATH}/", "/ticket/")):
             return value
     return reverse("dashboard:overview")
 

@@ -8,6 +8,7 @@ from django.utils import timezone
 from rest_framework.decorators import api_view, parser_classes
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 
+from events.checkin import ticket_url
 from events.models import Event, EventType, Registration
 from giving import azampay, selcom
 from giving.models import MNO_PROVIDERS, Payment
@@ -129,7 +130,7 @@ def ticket(request, slug):
 @api_view(["GET"])
 def ticket_qr(request, slug):
     reg = get_object_or_404(Registration, event__slug=slug, user=request.user)
-    image = qrcode.make(f"Alumni Connect ticket {reg.ticket_code}", box_size=10, border=2)
+    image = qrcode.make(ticket_url(reg.ticket_code), box_size=10, border=2)
     out = io.BytesIO()
     image.save(out, "PNG")
     response = HttpResponse(out.getvalue(), content_type="image/png")

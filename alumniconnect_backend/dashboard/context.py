@@ -11,7 +11,7 @@ from siteconfig.models import ContactMessage
 NAV = [
     ("Main", [
         ("overview", "Overview", "dashboard:overview", None, "M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"),
-        ("members", "Members", "dashboard:members", "members", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c.8-4 3.6-6 7-6s6.2 2 7 6M17 11a3 3 0 1 0 0-6M18 15c2.4.4 3.6 2.3 4 6"),
+        ("members", "Members", "dashboard:members_by_school", "members", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c.8-4 3.6-6 7-6s6.2 2 7 6M17 11a3 3 0 1 0 0-6M18 15c2.4.4 3.6 2.3 4 6"),
         ("schools", "Schools", "dashboard:schools", "members", "M2 9l10-5 10 5-10 5zM6 11v5c0 2 12 2 12 0v-5"),
         ("approvals", "Approvals", "dashboard:approvals", "members", "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"),
     ]),

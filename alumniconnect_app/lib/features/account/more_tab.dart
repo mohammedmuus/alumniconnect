@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../auth/pin_screens.dart';
 import '../../core/api.dart';
 import '../../core/config.dart';
 import '../../core/glass.dart';
@@ -96,6 +97,17 @@ class _MoreTabState extends State<MoreTab> with TabReselect<MoreTab> {
     final ok = await SessionScope.read(context).setUnlock(on);
     if (!mounted) return;
     if (!ok) toast(context, 'Fingerprint or face check did not work.');
+  }
+
+  Future<void> _togglePin(bool on) async {
+    final session = SessionScope.read(context);
+    if (!on) {
+      await session.turnOffUnlock();
+      if (mounted) toast(context, 'PIN turned off.');
+      return;
+    }
+    final set = await Navigator.of(context).push<bool>(GlassRoute(builder: (_) => const SecureView(child: PinSetupScreen())));
+    if (set == true && mounted) toast(context, 'Your PIN is set.');
   }
 
   Future<void> _open(String link) async {
@@ -251,7 +263,7 @@ class _MoreTabState extends State<MoreTab> with TabReselect<MoreTab> {
                 children: [
                   if (_canUnlock == true) ...[
                     SwitchListTile(
-                      value: session.unlockOn,
+                      value: session.unlockOn && !session.pinOn,
                       onChanged: _toggleUnlock,
                       secondary: const _Icon(Icons.fingerprint_rounded),
                       title: Text('Fingerprint or face unlock', style: text.titleSmall),
@@ -259,6 +271,15 @@ class _MoreTabState extends State<MoreTab> with TabReselect<MoreTab> {
                     ),
                     const Divider(indent: 64),
                   ],
+                  SwitchListTile(
+                    value: session.pinOn,
+                    onChanged: _togglePin,
+                    secondary: const _Icon(Icons.pin_outlined),
+                    title: Text('Open with a 4 digit PIN', style: text.titleSmall),
+                    subtitle: Text('Your password stays the same. Five wrong PINs ask for the password.', style: text.bodySmall),
+                  ),
+                  if (session.pinOn) ...[const Divider(indent: 64), _Row(icon: Icons.password_rounded, title: 'Change PIN', onTap: () => _togglePin(true))],
+                  const Divider(indent: 64),
                   _Row(
                     icon: Icons.lock_outline_rounded,
                     title: 'Change password',

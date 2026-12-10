@@ -1,5 +1,6 @@
 import hashlib
 import secrets
+import uuid
 from datetime import timedelta
 
 from django.core import signing
@@ -40,13 +41,37 @@ def pair(session, refresh):
     return {"access": access_for(session), "refresh": refresh, "expires_in": ACCESS_SECONDS}
 
 
+MAX_ACCESS = 400
+MAX_REFRESH = 100
+
+
+def _session_id(data):
+    """The session ID inside a checked access token, or None when the payload is not the shape this server makes."""
+    if not isinstance(data, dict) or set(data) != {"s"} or not isinstance(data["s"], str):
+        return None
+    try:
+        return uuid.UUID(data["s"])
+    except ValueError:
+        return None
+
+
 def read_access(token):
-    """The live session behind an access token, or None."""
+    """
+    The live session behind an access token, or None. The token must be short,
+    carry this server's signature, be under 10 minutes old, name a session that
+    has not ended or expired, belong to an active account and match the
+    account's current password.
+    """
+    if not isinstance(token, str) or not token or len(token) > MAX_ACCESS or not token.isascii():
+        return None
     try:
         data = signing.loads(token, salt=SALT, max_age=ACCESS_SECONDS)
     except signing.BadSignature:
         return None
-    session = AppSession.objects.select_related("user__profile").filter(pk=data.get("s"), ended_at__isnull=True).first()
+    sid = _session_id(data)
+    if sid is None:
+        return None
+    session = AppSession.objects.select_related("user__profile").filter(pk=sid, ended_at__isnull=True).first()
     if session is None or session.expires_at < timezone.now() or not session.user.is_active:
         return None
     if session.password_mark != password_mark(session.user):
@@ -57,7 +82,7 @@ def read_access(token):
 
 def rotate(raw, request):
     """Swaps a refresh token for a new pair. Reusing an old refresh token ends that session for good."""
-    if not raw:
+    if not raw or not isinstance(raw, str) or len(raw) > MAX_REFRESH or not raw.isascii():
         return None, None
     digest = _hash(raw)
     with transaction.atomic():
@@ -91,7 +116,7 @@ def pulse_key(session):
 
 def read_pulse_key(raw):
     """The live session behind a background key, or None."""
-    if not raw or len(raw) > 100:
+    if not raw or not isinstance(raw, str) or len(raw) > MAX_REFRESH or not raw.isascii():
         return None
     session = AppSession.objects.select_related("user__profile").filter(pulse_hash=_hash(raw), ended_at__isnull=True).first()
     if session is None or session.expires_at < timezone.now() or not session.user.is_active:

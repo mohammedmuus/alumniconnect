@@ -111,11 +111,7 @@ TITLE_FONT = Font(bold=True, size=14, color="3D0A14")
 THIN = Border(bottom=Side(style="thin", color="E7DDD2"))
 
 
-def build_workbook(title, headers, rows, notes=None, money_columns=()):
-    """One styled sheet with the rows and a Notes sheet describing what was exported."""
-    wb = Workbook()
-    ws = wb.active
-    ws.title = title[:31]
+def _fill_sheet(ws, title, headers, rows, money_columns=()):
     ws["A1"] = title
     ws["A1"].font = TITLE_FONT
     ws["A2"] = f"Alumni Connect. Exported {timezone.localtime().strftime('%d %b %Y %H:%M')}"
@@ -142,8 +138,32 @@ def build_workbook(title, headers, rows, notes=None, money_columns=()):
         width = max([len(str(headers[c - 1]))] + [len(str(row[c - 1] or "")) for row in rows[:300]])
         ws.column_dimensions[get_column_letter(c)].width = min(max(width + 3, 10), 48)
     ws.freeze_panes = ws.cell(row=start + 1, column=1)
+
+
+def sheet_name(text, taken=()):
+    """A worksheet name Excel accepts: at most 31 characters, none of []:*?/\\, unique in the book."""
+    base = "".join("_" if ch in '[]:*?/\\' else ch for ch in str(text)).strip() or "Sheet"
+    name, n = base[:31], 2
+    while name.lower() in {t.lower() for t in taken}:
+        tail = f" ({n})"
+        name, n = base[:31 - len(tail)] + tail, n + 1
+    return name
+
+
+def build_book(sheets, notes=None, money_columns=()):
+    """Several styled sheets in one workbook. Each sheet is (name, title, headers, rows)."""
+    wb = Workbook()
+    taken = []
+    for i, (name, title, headers, rows) in enumerate(sheets):
+        ws = wb.active if i == 0 else wb.create_sheet()
+        ws.title = sheet_name(name, taken)
+        taken.append(ws.title)
+        _fill_sheet(ws, title, headers, rows, money_columns)
+    if not sheets:
+        wb.active.title = "Empty"
+        wb.active["A1"] = "Nothing to export for this choice."
     if notes:
-        ns = wb.create_sheet("Notes")
+        ns = wb.create_sheet(sheet_name("Notes", taken))
         for i, line in enumerate(notes, 1):
             ns.cell(row=i, column=1, value=line)
         ns.column_dimensions["A"].width = 100
@@ -152,4 +172,9 @@ def build_workbook(title, headers, rows, notes=None, money_columns=()):
     return buffer.getvalue()
 
 
-__all__ = ["build_pdf", "pdf_table", "pdf_title", "styles", "build_workbook", "Image", "Paragraph", "Spacer", "A4"]
+def build_workbook(title, headers, rows, notes=None, money_columns=()):
+    """One styled sheet with the rows and a Notes sheet describing what was exported."""
+    return build_book([(title, title, headers, rows)], notes=notes, money_columns=money_columns)
+
+
+__all__ = ["build_pdf", "pdf_table", "pdf_title", "styles", "build_workbook", "build_book", "sheet_name", "Image", "Paragraph", "Spacer", "A4"]

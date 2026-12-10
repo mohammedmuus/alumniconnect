@@ -1,0 +1,35 @@
+{% extends "base_site.html" %}
+{% block title %}Ticket check | {{ site.site_name }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page"><div class="wrap narrow-wrap">
+<div class="panel tcheck">
+{% if signin %}
+<h1>Ticket check</h1>
+<p>Sign in to check this ticket. Class representatives use their member account. Alumni admins use the management sign in.</p>
+<div class="tc-acts"><a class="btn maroon" href="{{ member_signin }}">Member sign in</a><a class="btn" href="{{ staff_signin }}">Admin sign in</a></div>
+{% elif error %}
+<h1>Ticket check</h1>
+<p>{{ error }}</p>
+{% else %}
+<small class="tc-event">{{ event.title }}, {{ event.starts_at|date:"j M Y" }}</small>
+<h1>{{ reg.name }}</h1>
+<dl class="tc-dl">
+<dt>Ticket</dt><dd class="mono">{{ reg.ticket_code }}</dd>
+{% if reg.member_id %}<dt>Member ID</dt><dd>{{ reg.member_id }}</dd>{% endif %}
+{% with p=reg.user.profile %}{% if p and p.class_label %}<dt>Class</dt><dd>{{ p.class_label }}</dd>{% endif %}{% endwith %}
+<dt>Places</dt><dd>{{ reg.people }}</dd>
+<dt>Status</dt><dd><span class="tc-tag{% if done %} ok{% endif %}">{{ reg.status }}</span></dd>
+{% if event.is_paid %}<dt>Payment</dt><dd>{{ reg.get_payment_status_display }}</dd>{% endif %}
+</dl>
+{% if unpaid %}<p class="tc-warn">This ticket is not paid yet.</p>{% endif %}
+{% if done %}<p class="tc-ok">Already marked {{ final }}.</p>{% else %}
+<form method="post" data-busy>{% csrf_token %}<input type="hidden" name="status" value="{{ final }}"><button class="btn maroon tc-main" type="submit">Mark as {{ final }}</button></form>{% endif %}
+{% if statuses|length > 2 %}<form method="post" class="tc-other" data-busy>{% csrf_token %}<label>Other status<select name="status">{% for s in statuses %}<option value="{{ s }}"{% if s == reg.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label><button class="btn" type="submit">Save</button></form>
+{% elif done %}<form method="post" class="tc-other" data-busy>{% csrf_token %}<input type="hidden" name="status" value="{{ statuses.0 }}"><button class="btn" type="submit">Undo, mark as {{ statuses.0 }}</button></form>{% endif %}
+<h2>Count so far</h2>
+<ul class="tc-tally">{% for t in tally %}<li><span>{{ t.status }}</span><b>{{ t.n }}</b><small>{{ t.people }} place{{ t.people|pluralize }}</small></li>{% endfor %}</ul>
+{% endif %}
+</div>
+</div></section>
+{% endblock %}

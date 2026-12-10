@@ -1,6 +1,7 @@
 {% extends "emails/layout.html" %}
 {% block body %}
-<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">{{ subject }}</h1>
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">{{ heading|default:subject }}</h1>
 <p style="margin:0 0 18px">Hello {{ name }}, enter this code. It works for 10 minutes.</p>
-<div style="font-size:34px;font-weight:bold;letter-spacing:10px;color:#6E1423;padding:14px 0;text-align:center;background:#FBF5EE;border-radius:14px">{{ code }}</div>
+<div style="font-size:34px;font-weight:bold;letter-spacing:10px;color:#6E1423;padding:14px 0;text-align:center;background:#FBF5EE;border-radius:14px;font-family:Menlo,Consolas,monospace;-webkit-user-select:all;user-select:all">{{ code }}</div>
+<p style="margin:10px 0 0;text-align:center;color:#6B5F5C;font-size:13px">Press and hold the code to copy it.</p>
 {% endblock %}

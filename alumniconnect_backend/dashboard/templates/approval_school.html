@@ -4,23 +4,20 @@
 {% block heading %}{{ school.name }}{% endblock %}
 {% block content %}
 <div class="cd pad swap" data-list>
-<div class="cd-h"><div><b>Classes by year</b><div class="sub">Form 4 / Year 10 and A-level / Year 12-13 are separate batches, because some members joined the school only for A-level.</div></div>
+<div class="cd-h"><div><b>Classes by year</b><div class="sub">Each class is the Form 4 / Year 10 year. Members who did only A-level / Year 12-13 here sit with the class that finished Form 4 two years before them. Open a year to see its members.</div></div>
 <div class="acts"><a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel" data-download>Export to Excel</a></div></div>
 <form method="get" class="filters" data-filters>
 <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ q }}" inputmode="numeric" maxlength="4" aria-label="Search years" placeholder="Year, for example 2014"></label>
 <select name="only" aria-label="Show"><option value="">All years</option><option value="waiting"{% if only == "waiting" %} selected{% endif %}>Only years with members waiting</option></select>
 </form>
 <div class="list-body">
-<div class="tw tbl-d"><table class="tbl" style="min-width:640px"><thead><tr><th>Year</th><th>Form 4 / Year 10</th><th>A-level / Year 12-13</th></tr></thead><tbody>
-{% for r in page %}<tr><td><b>{{ r.year }}</b></td>
-<td>{% if r.olevel %}<a class="batch" href="{% url 'dashboard:approval_batch' school.pk r.year 'olevel' %}"><span>{{ r.olevel.total }} members{% if r.olevel.reps %}, {{ r.olevel.reps }} rep{{ r.olevel.reps|pluralize }}{% endif %}</span>{% if r.olevel.waiting %}<span class="tag w">{{ r.olevel.waiting }} waiting</span>{% endif %}</a>{% else %}<span class="muted">None</span>{% endif %}</td>
-<td>{% if r.alevel %}<a class="batch" href="{% url 'dashboard:approval_batch' school.pk r.year 'alevel' %}"><span>{{ r.alevel.total }} members{% if r.alevel.reps %}, {{ r.alevel.reps }} rep{{ r.alevel.reps|pluralize }}{% endif %}</span>{% if r.alevel.waiting %}<span class="tag w">{{ r.alevel.waiting }} waiting</span>{% endif %}</a>{% else %}<span class="muted">None</span>{% endif %}</td></tr>
-{% empty %}<tr><td colspan="3"><div class="empty"><b>No classes found</b>Members show here by the year they finished.</div></td></tr>{% endfor %}
+<div class="tw tbl-d"><table class="tbl" style="min-width:640px"><thead><tr><th>Class of</th><th>Members</th><th>Form 4 / Year 10</th><th>A-level only</th><th>Waiting</th><th>Class representatives</th><th></th></tr></thead><tbody>
+{% for r in page %}{% url 'dashboard:approval_year' school.pk r.year as go %}<tr class="go"><td><a href="{{ go }}"><b>{{ r.year }}</b></a></td><td>{{ r.total }}</td><td>{{ r.olevel }}</td><td>{{ r.alevel }}</td>
+<td>{% if r.waiting %}<span class="tag w">{{ r.waiting }} waiting</span>{% else %}<span class="tag g">None</span>{% endif %}</td><td>{{ r.reps }}</td><td class="r"><a class="btn sm" href="{{ go }}">Open</a></td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty"><b>No classes found</b>Members show here by the year they finished Form 4 / Year 10.</div></td></tr>{% endfor %}
 </tbody></table></div>
-<div class="cards-m">{% for r in page %}<div class="mcard"><div class="l1"><b>{{ r.year }}</b></div>
-{% if r.olevel %}<a class="btn sm" style="margin-top:8px" href="{% url 'dashboard:approval_batch' school.pk r.year 'olevel' %}">Form 4 / Year 10: {{ r.olevel.total }}{% if r.olevel.waiting %}, {{ r.olevel.waiting }} waiting{% endif %}</a>{% endif %}
-{% if r.alevel %}<a class="btn sm" style="margin-top:8px" href="{% url 'dashboard:approval_batch' school.pk r.year 'alevel' %}">A-level / Year 12-13: {{ r.alevel.total }}{% if r.alevel.waiting %}, {{ r.alevel.waiting }} waiting{% endif %}</a>{% endif %}</div>
-{% empty %}<div class="empty"><b>No classes found</b>Members show here by the year they finished.</div>{% endfor %}</div>
+<div class="cards-m">{% for r in page %}<a class="mcard" href="{% url 'dashboard:approval_year' school.pk r.year %}"><div class="l1"><b>Class of {{ r.year }}</b>{% if r.waiting %}<span class="tag w">{{ r.waiting }} waiting</span>{% else %}<span class="tag g">None waiting</span>{% endif %}</div><div class="l2">{{ r.total }} members. {{ r.reps }} class representative{{ r.reps|pluralize }}.</div></a>
+{% empty %}<div class="empty"><b>No classes found</b>Members show here by the year they finished Form 4 / Year 10.</div>{% endfor %}</div>
 </div>
 {% include "partials/pager.html" %}
 </div>

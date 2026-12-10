@@ -41,7 +41,8 @@ def _member(identifier):
 
 def _send_code(user, purpose, subject, template="member_code"):
     _, code = LoginCode.issue(user, purpose=purpose)
-    send_branded(user.email, subject, template, {"code": code, "name": user.first_name})
+    # The code leads the subject, so phones offer to copy it straight from the notification.
+    send_branded(user.email, f"{code} is your Alumni Connect code", template, {"code": code, "name": user.first_name, "heading": subject})
 
 
 def _signed_in(request, user, how):
@@ -79,6 +80,7 @@ def config(request):
         "terms_url": request.build_absolute_uri(reverse("website:terms")), "privacy_url": request.build_absolute_uri(reverse("website:privacy")),
         "community_url": request.build_absolute_uri(reverse("website:community")), "delete_url": request.build_absolute_uri(reverse("website:delete_account")),
         "site_url": settings.SITE_URL,
+        "google": bool(settings.GOOGLE_CLIENT_ID),
         # When the server can send pushes, the apps register for them and stop showing their own background checks.
         "push": push_enabled(),
         # The sign in screen shows the same photo and story as the portal's.
@@ -120,6 +122,29 @@ def signin(request):
         return _signed_in(request, user, "password")
     note_failure(request._request, user, label="Member app sign in")
     return fail("The email, phone or password is not right.", 401)
+
+
+@api_view(["POST"])
+@public
+def google_signin(request):
+    """Sign in with a Google ID token from the app. Only for members who already have an account with that email."""
+    from accounts import google
+
+    if not google.enabled():
+        return fail("Sign in with Google is not available.", 404)
+    if limited(request, "google", 20, 900):
+        return fail("Too many attempts. Please wait a few minutes.", 429)
+    try:
+        claims = google.verify_id_token(request.data.get("id_token"))
+    except google.GoogleError as exc:
+        note_failure(request._request, label="Member app Google sign in", block=False)
+        return fail(str(exc), 401)
+    user = google.member_for(claims)
+    if user is None:
+        return fail("No member account uses this Google email. Join first, or sign in with your password.", 404)
+    if user.is_locked():
+        return fail("This account is locked for a short time after wrong passwords. Try again later.", 423)
+    return _signed_in(request, user, "Google")
 
 
 @api_view(["POST"])

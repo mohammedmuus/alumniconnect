@@ -11,10 +11,11 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from accounts.models import LoginCode, User
 from accounts.security import note_failure
+from alumniconnect.ratelimit import over_limit
 from audit.models import StaffDevice
 from audit.utils import client_ip, device_label, log
 from content.models import Story
@@ -34,7 +35,7 @@ DEVICE_COOKIE = "ac_member_device"
 # HELPERS
 # ─────────────────────────────────────────────────────────────
 def safe_next(request, value):
-    if value and value.startswith("/portal/") and url_has_allowed_host_and_scheme(value, {request.get_host()}, require_https=request.is_secure()):
+    if value and value.startswith(("/portal/", "/ticket/")) and url_has_allowed_host_and_scheme(value, {request.get_host()}, require_https=request.is_secure()):
         return value
     return reverse("portal:home")
 
@@ -42,12 +43,14 @@ def safe_next(request, value):
 def _auth_context(request, **extra):
     site = SiteSettings.load()
     story = Story.objects.filter(is_published=True).exclude(photo="").first()
-    return {"hero_url": site.hero_image.url if site.hero_image else f"{settings.STATIC_URL}img/hero.webp", "story": story, **extra}
+    return {"hero_url": site.hero_image.url if site.hero_image else f"{settings.STATIC_URL}img/hero.webp", "story": story,
+            "google_on": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET), **extra}
 
 
 def _send_code(user, purpose, subject, template="member_code"):
     _, code = LoginCode.issue(user, purpose=purpose)
-    send_branded(user.email, subject, template, {"code": code, "name": user.first_name})
+    # The code leads the subject, so phones offer to copy it straight from the notification.
+    send_branded(user.email, f"{code} is your Alumni Connect code", template, {"code": code, "name": user.first_name, "heading": subject})
 
 
 def _set_pending(request, user, purpose, **extra):
@@ -86,6 +89,55 @@ def finish_member_login(request, user, remember, next_url):
         if had_devices and SecuritySettings.load().new_device_alert:
             send_branded(user.email, "New sign in to Alumni Connect", "staff_new_device", {"device": device_label(request), "when": timezone.localtime(), "ip": client_ip(request)})
     return response
+
+
+# ─────────────────────────────────────────────────────────────
+# SIGN IN WITH GOOGLE
+# For members who already have an account with that email.
+# ─────────────────────────────────────────────────────────────
+def _google_back_url():
+    return settings.SITE_URL + reverse("portal:google_back")
+
+
+@require_GET
+def google_start(request):
+    from accounts import google
+
+    if not google.web_enabled():
+        return redirect("portal:signin")
+    if over_limit(f"google-web:{client_ip(request)}", 30, 900):
+        messages.error(request, "Too many attempts. Please wait a few minutes.")
+        return redirect("portal:signin")
+    url = google.start_url(request, _google_back_url())
+    request.session["google_next"] = safe_next(request, request.GET.get("next", ""))
+    request.session["google_remember"] = request.GET.get("remember") == "1"
+    return redirect(url)
+
+
+@require_GET
+def google_back(request):
+    from accounts import google
+
+    nxt = request.session.pop("google_next", reverse("portal:home"))
+    remember = request.session.pop("google_remember", False)
+    if not google.web_enabled() or request.GET.get("error"):
+        if request.GET.get("error") and request.GET.get("error") != "access_denied":
+            messages.error(request, "Google did not complete the sign in. Please try again.")
+        return redirect("portal:signin")
+    try:
+        claims = google.finish(request, _google_back_url())
+    except google.GoogleError as exc:
+        note_failure(request, label="Member Google sign in", block=False)
+        messages.error(request, str(exc))
+        return redirect("portal:signin")
+    user = google.member_for(claims)
+    if user is None:
+        messages.error(request, "No member account uses this Google email. Join first, or sign in with your password.")
+        return redirect("portal:signin")
+    if user.is_locked():
+        messages.error(request, "This account is locked for a short time after wrong passwords. Try again later.")
+        return redirect("portal:signin")
+    return finish_member_login(request, user, remember, safe_next(request, nxt))
 
 
 # ─────────────────────────────────────────────────────────────

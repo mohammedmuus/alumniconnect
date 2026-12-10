@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../core/api.dart';
+import '../../core/config.dart';
+import '../../core/forms.dart';
 import '../../core/glass.dart';
 import '../../core/layout.dart';
 import '../../core/session.dart';
@@ -48,11 +51,7 @@ class _SignInScreenState extends State<SignInScreen> {
     }
     final session = _session;
     await _run(() async {
-      final data = await session.api.post('/auth/signin/', auth: false, body: {
-        'identifier': id,
-        'password': _password.text,
-        ...await session.deviceFields(),
-      });
+      final data = await session.api.post('/auth/signin/', auth: false, body: {'identifier': id, 'password': _password.text, ...await session.deviceFields()});
       TextInput.finishAutofillContext();
       await session.accept(data);
     });
@@ -83,14 +82,48 @@ class _SignInScreenState extends State<SignInScreen> {
     }
     final session = _session;
     await _run(() async {
-      final data = await session.api.post('/auth/code/verify/', auth: false, body: {
-        'identifier': _identifier.text.trim(),
-        'code': code,
-        ...await session.deviceFields(),
-      });
+      final data = await session.api.post(
+        '/auth/code/verify/',
+        auth: false,
+        body: {'identifier': _identifier.text.trim(), 'code': code, ...await session.deviceFields()},
+      );
       await session.accept(data);
     });
   }
+
+  /// Shown only when the build has a Google client ID for this platform and the server has Google sign in set up.
+  bool get _googleOn {
+    if (AppConfig.googleServerClientId.isEmpty || _session.config['google'] != true) return false;
+    return AppConfig.platform != 'ios' || AppConfig.googleIosClientId.isNotEmpty;
+  }
+
+  Future<void> _google() async {
+    final session = _session;
+    await _run(() async {
+      final google = GoogleSignIn.instance;
+      try {
+        if (!_googleReady) {
+          await google.initialize(clientId: AppConfig.platform == 'ios' ? AppConfig.googleIosClientId : null, serverClientId: AppConfig.googleServerClientId);
+          _googleReady = true;
+        }
+        final account = await google.authenticate();
+        final token = account.authentication.idToken;
+        await google.signOut();
+        if (token == null || token.isEmpty) {
+          if (mounted) setState(() => _error = 'Google did not confirm the sign in. Please try again.');
+          return;
+        }
+        final data = await session.api.post('/auth/google/', auth: false, body: {'id_token': token, ...await session.deviceFields()});
+        await session.accept(data);
+      } on ApiError {
+        rethrow;
+      } catch (_) {
+        // Closing the Google window is not an error worth showing.
+      }
+    });
+  }
+
+  static bool _googleReady = false;
 
   Future<void> _run(Future<void> Function() work) async {
     setState(() => _error = null);
@@ -152,9 +185,16 @@ class _SignInScreenState extends State<SignInScreen> {
               onSelectionChanged: (s) => _switch(s.first),
             ),
             const SizedBox(height: 18),
-            if (_error != null) ...[Notice(_error!), const SizedBox(height: 14)]
-            else if (_note != null) ...[Notice(_note!, good: true), const SizedBox(height: 14)]
-            else if (notice != null) ...[Notice(notice, error: false), const SizedBox(height: 14)],
+            if (_error != null) ...[
+              Notice(_error!),
+              const SizedBox(height: 14),
+            ] else if (_note != null) ...[
+              Notice(_note!, good: true),
+              const SizedBox(height: 14),
+            ] else if (notice != null) ...[
+              Notice(notice, error: false),
+              const SizedBox(height: 14),
+            ],
             AppField(
               controller: _identifier,
               label: 'Email',
@@ -176,10 +216,7 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: _forgot,
-                  child: const Text('Forgot password?'),
-                ),
+                child: TextButton(onPressed: _forgot, child: const Text('Forgot password?')),
               ),
               const SizedBox(height: 4),
               BusyButton(label: 'Sign in', onPressed: _signIn),
@@ -198,9 +235,36 @@ class _SignInScreenState extends State<SignInScreen> {
                 autofocus: true,
                 onSubmitted: (_) => _checkCode(),
               ),
+              PasteCodeButton(controller: _code, onPasted: _checkCode),
               const SizedBox(height: 16),
               BusyButton(label: 'Sign in', onPressed: _checkCode),
               TextButton(onPressed: _sendCode, child: const Text('Send a new code')),
+            ],
+            if (_googleOn) ...[
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Text('or', style: text.bodySmall?.copyWith(color: Brand.muted)),
+                  ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _google,
+                icon: const Icon(Icons.account_circle_outlined, size: 20),
+                label: const Text('Continue with Google'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Brand.ink,
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: Brand.line),
+                  minimumSize: const Size.fromHeight(48),
+                  shape: const StadiumBorder(),
+                ),
+              ),
             ],
             const SizedBox(height: 26),
             if (session.joiningOpen)
@@ -252,13 +316,18 @@ class AuthLayout extends StatelessWidget {
             body: wide
                 ? Row(
                     children: [
-                      const Expanded(child: Padding(padding: EdgeInsets.all(14), child: _Hero(tall: true))),
+                      const Expanded(
+                        child: Padding(padding: EdgeInsets.all(14), child: _Hero(tall: true)),
+                      ),
                       Expanded(
                         child: SafeArea(
                           child: Center(
                             child: SingleChildScrollView(
                               padding: const EdgeInsets.all(24),
-                              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: Reveal(child: form)),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 440),
+                                child: Reveal(child: form),
+                              ),
                             ),
                           ),
                         ),
@@ -328,11 +397,7 @@ class _HeroState extends State<_Hero> with TickerProviderStateMixin {
               builder: (context, child) {
                 final settle = Curves.easeOutCubic.transform(_settle.value);
                 final drift = Curves.easeInOut.transform(_c.value);
-                return Transform.scale(
-                  scale: 1.16 - .1 * settle + .04 * drift,
-                  alignment: Alignment(-.2 + .4 * drift, -.3),
-                  child: child,
-                );
+                return Transform.scale(scale: 1.16 - .1 * settle + .04 * drift, alignment: Alignment(-.2 + .4 * drift, -.3), child: child);
               },
               child: Image.asset('assets/images/hero.jpg', fit: BoxFit.cover, alignment: const Alignment(0, -.4)),
             ),
@@ -362,10 +427,15 @@ class _HeroState extends State<_Hero> with TickerProviderStateMixin {
                       Image.asset('assets/images/logo_light.png', width: 28, height: 28),
                       const SizedBox(width: 6),
                       const Text.rich(
-                        TextSpan(children: [
-                          TextSpan(text: 'Alumni '),
-                          TextSpan(text: 'Connect', style: TextStyle(color: Brand.gold)),
-                        ]),
+                        TextSpan(
+                          children: [
+                            TextSpan(text: 'Alumni '),
+                            TextSpan(
+                              text: 'Connect',
+                              style: TextStyle(color: Brand.gold),
+                            ),
+                          ],
+                        ),
                         style: TextStyle(fontFamily: 'Marcellus', fontSize: 17, color: Colors.white),
                       ),
                     ],
@@ -385,17 +455,19 @@ class _HeroState extends State<_Hero> with TickerProviderStateMixin {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text.rich(
-                      const TextSpan(children: [
-                        TextSpan(text: 'WELCOME\n'),
-                        TextSpan(text: 'BACK HOME', style: TextStyle(color: Brand.gold)),
-                      ]),
+                      const TextSpan(
+                        children: [
+                          TextSpan(text: 'WELCOME\n'),
+                          TextSpan(
+                            text: 'BACK HOME',
+                            style: TextStyle(color: Brand.gold),
+                          ),
+                        ],
+                      ),
                       style: TextStyle(fontFamily: 'Marcellus', fontSize: big ? 52 : 36, height: 1.02, color: Colors.white),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      'Your classmates, events and jobs are one step away.',
-                      style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 14.5),
-                    ),
+                    Text('Your classmates, events and jobs are one step away.', style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 14.5)),
                   ],
                 ),
               ),

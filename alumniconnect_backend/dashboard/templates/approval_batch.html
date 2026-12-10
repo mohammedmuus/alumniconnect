@@ -1,7 +1,7 @@
 {% extends "base_management.html" %}
-{% block title %}{{ school.code }} {{ year }} {{ level_label }}{% endblock %}
+{% block title %}{{ school.code }} {% if level %}{{ year }} {{ level_label }}{% else %}class of {{ year }}{% endif %}{% endblock %}
 {% block crumb %} / <a href="{% url 'dashboard:approvals' %}">Approvals</a> / <a href="{% url 'dashboard:approval_school' school.pk %}">{{ school.code }}</a> / {{ year }}{% endblock %}
-{% block heading %}{{ school.name }}, {{ year }}, {{ level_label }}{% endblock %}
+{% block heading %}{{ school.name }}, {% if level %}{{ year }}, {{ level_label }}{% else %}class of {{ year }}{% endif %}{% endblock %}
 {% block content %}
 <div class="cd pad swap" style="margin-bottom:14px"><b>Class representatives</b>
 {% if reps %}<div class="rep-chips">{% for r in reps %}<a class="tag g" href="{% url 'dashboard:member_detail' r.pk %}">{{ r.user.get_full_name }}</a>{% endfor %}</div>{% else %}<p class="sub" style="margin-top:6px">None yet. Tick members below and choose Make class representative. New members of this batch are then sent to them to approve.</p>{% endif %}</div>
@@ -13,7 +13,7 @@
 <form method="get" class="filters" data-filters><input type="hidden" name="status" value="{{ status }}">
 <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ q }}" aria-label="Search members" placeholder="Name, email, phone or member ID"></label>
 </form>
-<form method="post" action="{% url 'dashboard:approval_action' school.pk year level %}" data-select>{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+<form method="post" action="{% if level %}{% url 'dashboard:approval_action' school.pk year level %}{% else %}{% url 'dashboard:approval_year_action' school.pk year %}{% endif %}" data-select>{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
 <div class="sel-bar" hidden data-sel-bar><b><span data-sel-count>0</span> selected</b>
 <button type="submit" name="action" value="approve" class="btn sm p">Approve</button>
 <button type="submit" name="action" value="rep_on" class="btn sm">Make class representative</button>
@@ -23,7 +23,7 @@
 {% for p in page %}<tr><td><input type="checkbox" class="chk" name="ids" value="{{ p.pk }}" aria-label="Select {{ p.user }}"></td>
 <td><div class="person"><span class="av t{% cycle '0' '1' '2' %}">{{ p.user.initials }}</span><div><b>{{ p.user }}</b><small>{{ p.user.email }}</small></div></div></td>
 <td class="mono">{{ p.member_id }}</td><td>{{ p.user.phone }}</td>
-<td>{% if p.approved_at %}<span class="tag g">Approved</span>{% else %}<span class="tag w">Waiting {{ p.created_at|timesince }}</span>{% endif %}{% if level == "olevel" and p.rep_olevel or level == "alevel" and p.rep_alevel %} <span class="tag">Representative</span>{% endif %}</td>
+<td>{% if p.approved_at %}<span class="tag g">Approved</span>{% else %}<span class="tag w">Waiting {{ p.created_at|timesince }}</span>{% endif %}{% if level == "olevel" and p.rep_olevel or level == "alevel" and p.rep_alevel or not level and p.is_rep %} <span class="tag">Representative</span>{% endif %}</td>
 <td style="color:var(--muted)">{{ p.created_at|date:"j M Y" }}</td>
 <td class="r"><a class="btn sm" href="{% url 'dashboard:member_detail' p.pk %}">Open</a></td></tr>
 {% empty %}<tr><td colspan="7"><div class="empty"><b>No members here</b>Try another tab or search.</div></td></tr>{% endfor %}

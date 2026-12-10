@@ -1,0 +1,14 @@
+{% extends "emails/layout.html" %}
+{% load humanize %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">A pledge payment to confirm</h1>
+<p style="margin:0 0 16px">{{ pledge.name }} says they paid pledge {{ pledge.reference }} and sent proof of the transaction.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;background:#FBF5EE;border-radius:14px">
+<tr><td style="padding:10px 14px;color:#6B5F5C">Pledge ID</td><td style="padding:10px 14px;text-align:right;font-weight:bold">{{ pledge.reference }}</td></tr>
+<tr><td style="padding:10px 14px;color:#6B5F5C">Amount</td><td style="padding:10px 14px;text-align:right;font-weight:bold">TSh {{ pledge.amount|intcomma }}</td></tr>
+<tr><td style="padding:10px 14px;color:#6B5F5C">Campaign</td><td style="padding:10px 14px;text-align:right">{{ pledge.campaign.title }}</td></tr>
+{% if pledge.proof_note %}<tr><td style="padding:10px 14px;color:#6B5F5C">Their note</td><td style="padding:10px 14px;text-align:right">{{ pledge.proof_note }}</td></tr>{% endif %}
+</table>
+<p style="margin:20px 0 0"><a href="{{ link }}" style="display:inline-block;background:#6E1423;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Open the pledge</a></p>
+<p style="margin:14px 0 0;color:#6B5F5C;font-size:13px">Check the money arrived, then mark the pledge received. They get a thank you email and receipt.</p>
+{% endblock %}

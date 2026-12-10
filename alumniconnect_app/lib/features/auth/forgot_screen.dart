@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/api.dart';
+import '../../core/forms.dart';
 import '../../core/glass.dart';
 import '../../core/layout.dart';
 import '../../core/session.dart';
@@ -66,12 +67,11 @@ class _ForgotScreenState extends State<ForgotScreen> {
       _fields = const {};
     });
     try {
-      final data = await SessionScope.read(context).api.post('/auth/reset/', auth: false, body: {
-        'identifier': _identifier.text.trim(),
-        'code': _code.text.trim(),
-        'password1': _password1.text,
-        'password2': _password2.text,
-      });
+      final data = await SessionScope.read(context).api.post(
+        '/auth/reset/',
+        auth: false,
+        body: {'identifier': _identifier.text.trim(), 'code': _code.text.trim(), 'password1': _password1.text, 'password2': _password2.text},
+      );
       if (mounted) Navigator.of(context).pop('${data['message'] ?? 'Your password is changed. Sign in with the new password.'}');
     } on ApiError catch (e) {
       if (mounted) {
@@ -97,8 +97,13 @@ class _ForgotScreenState extends State<ForgotScreen> {
               style: text.bodyMedium?.copyWith(color: Brand.muted),
             ),
             const SizedBox(height: 20),
-            if (_error != null) ...[Notice(_error!), const SizedBox(height: 14)]
-            else if (_note != null) ...[Notice(_note!, good: true), const SizedBox(height: 14)],
+            if (_error != null) ...[
+              Notice(_error!),
+              const SizedBox(height: 14),
+            ] else if (_note != null) ...[
+              Notice(_note!, good: true),
+              const SizedBox(height: 14),
+            ],
             AppField(
               controller: _identifier,
               label: 'Email',
@@ -120,6 +125,7 @@ class _ForgotScreenState extends State<ForgotScreen> {
                 formatters: [FilteringTextInputFormatter.digitsOnly],
                 maxLength: 6,
               ),
+              PasteCodeButton(controller: _code),
               const SizedBox(height: 12),
               AppField(
                 controller: _password1,

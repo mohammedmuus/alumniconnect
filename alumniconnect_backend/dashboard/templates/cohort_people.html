@@ -1,0 +1,20 @@
+{% extends "base_management.html" %}
+{% block title %}{% if school %}{{ school.code }} {{ year }}{% else %}Not linked{% endif %} {{ source.title }}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:cohort_schools' source.slug %}{% if filters %}?{{ filters }}{% endif %}">{{ source.title }}</a>{% if school %} / <a href="{% url 'dashboard:cohort_years' source.slug school.pk %}{% if filters %}?{{ filters }}{% endif %}">{{ school.code }}</a> / {{ year }}{% else %} / Not linked{% endif %}{% endblock %}
+{% block heading %}{% if school %}{{ school.name }}, class of {{ year }}{% else %}Not linked to a school{% endif %}{% endblock %}
+{% block content %}
+<div class="cd pad swap" data-list>
+<div class="cd-h"><div><b>{{ source.title }}</b><div class="sub">{{ page.paginator.count }} found.</div></div>
+<div class="acts">{% if school %}{% with fixed_school=school.pk|stringformat:"s" fixed_label=school.name %}{% include "partials/cohort_export.html" %}{% endwith %}{% else %}{% with fixed_school="0" fixed_label="Not linked to a school" %}{% include "partials/cohort_export.html" %}{% endwith %}{% endif %}</div></div>
+{% include "partials/cohort_tools.html" %}
+<div class="list-body">
+<div class="tw tbl-d"><table class="tbl" style="min-width:820px"><thead><tr>{% for h in source.headers %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead><tbody>
+{% for it in page.items %}<tr>{% for c in it.cells %}<td>{{ c|default_if_none:"" }}</td>{% endfor %}<td class="r">{% if it.link %}<a class="btn sm" href="{{ it.link }}">Open</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="{{ source.headers|length|add:1 }}"><div class="empty"><b>Nobody here</b>Try another search or filter.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for it in page.items %}{% if it.link %}<a class="mcard" href="{{ it.link }}">{% else %}<div class="mcard">{% endif %}<div class="l1"><b>{{ it.name }}</b><span class="tag">{{ it.status }}</span></div><div class="l2">{{ it.sub }}</div>{% if it.link %}</a>{% else %}</div>{% endif %}
+{% empty %}<div class="empty"><b>Nobody here</b>Try another search or filter.</div>{% endfor %}</div>
+</div>
+{% include "partials/pager.html" %}
+</div>
+{% endblock %}

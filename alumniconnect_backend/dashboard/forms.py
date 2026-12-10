@@ -321,8 +321,8 @@ class MentorOfferForm(forms.ModelForm):
 class CampaignForm(forms.ModelForm):
     class Meta:
         model = Campaign
-        fields = ["title", "summary", "goal", "impact_label", "impact_value", "cover", "order", "is_active", "description"]
-        widgets = {"summary": forms.Textarea(attrs={"rows": 3}), "description": forms.Textarea(attrs={"rows": 6})}
+        fields = ["title", "summary", "goal", "pledge_deadline", "impact_label", "impact_value", "cover", "order", "is_active", "description"]
+        widgets = {"summary": forms.Textarea(attrs={"rows": 3}), "description": forms.Textarea(attrs={"rows": 6}), "pledge_deadline": forms.DateInput(attrs={"type": "date"})}
         labels = {"goal": "Goal in TSh", "is_active": "Open for giving"}
 
 

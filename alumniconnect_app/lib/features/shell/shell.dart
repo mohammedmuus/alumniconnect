@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/shield.dart';
+import '../auth/pin_screens.dart';
 import '../../core/alerts.dart';
 import '../../core/glass.dart';
 import '../../core/layout.dart';
@@ -163,20 +165,39 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   Future<void> _maybeOfferUnlock() async {
     final session = SessionScope.read(context);
     if (!session.offerUnlock || !mounted) return;
+    final bio = await session.biometrics.available();
+    if (!mounted) return;
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: Colors.white.withValues(alpha: .94),
         title: const Text('Open the app faster'),
-        content: const Text('Use your fingerprint or face to open Alumni Connect next time.'),
+        content: Text(
+          bio
+              ? 'Use your fingerprint or face to open Alumni Connect next time.'
+              : 'Set a 4 digit PIN to open Alumni Connect next time, instead of typing your password.',
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Not now')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Turn on')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(bio ? 'Turn on' : 'Set PIN')),
         ],
       ),
     );
-    await session.answerUnlockOffer(yes ?? false);
-    if (mounted && session.unlockOn) toast(context, 'Fingerprint or face unlock is on.');
+    if (!mounted) return;
+    if (bio) {
+      await session.answerUnlockOffer(yes ?? false);
+      if (mounted && session.unlockOn) toast(context, 'Fingerprint or face unlock is on.');
+      return;
+    }
+    if (yes == true) {
+      final set = await Navigator.of(context).push<bool>(GlassRoute(builder: (_) => const SecureView(child: PinSetupScreen())));
+      if (!mounted) return;
+      if (set == true) {
+        toast(context, 'Your PIN is set.');
+        return;
+      }
+    }
+    await session.declineUnlockOffer();
   }
 
   /// Tapping the tab you are on scrolls its list to the top and refreshes.

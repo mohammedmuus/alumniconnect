@@ -92,3 +92,33 @@ class PledgeForm(forms.Form):
             if bad or data.get("nickname"):
                 raise forms.ValidationError("Please try that again.")
         return data
+
+
+class PledgeProofForm(forms.Form):
+    proof = forms.FileField(label="Receipt or transaction message", help_text="A photo, screenshot or PDF, up to 5 MB.")
+    note = forms.CharField(label="Note", max_length=240, required=False, help_text="For example the bank, date or transaction ID.")
+
+    def clean_proof(self):
+        f = self.cleaned_data["proof"]
+        if f.size > 5 * 1024 * 1024:
+            raise forms.ValidationError("The file is larger than 5 MB.")
+        ext = f.name.rsplit(".", 1)[-1].lower() if "." in f.name else ""
+        head = f.read(16)
+        f.seek(0)
+        if ext == "pdf":
+            if not head.startswith(b"%PDF"):
+                raise forms.ValidationError("This PDF could not be read.")
+            return f
+        if ext not in ("jpg", "jpeg", "png", "webp"):
+            raise forms.ValidationError("Send a photo, screenshot or PDF.")
+        from PIL import Image
+
+        try:
+            Image.open(f).verify()
+        except Exception:
+            raise forms.ValidationError("This picture could not be read.")
+        f.seek(0)
+        return f
+
+    def clean_note(self):
+        return " ".join(self.cleaned_data.get("note", "").split())

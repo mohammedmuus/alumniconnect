@@ -7,6 +7,7 @@
 <div class="cd-h">
 <div class="seg" role="tablist" aria-label="Member status">{% for key, label in tabs %}<a role="tab" href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&{% endif %}tab={{ key }}" class="{% if tab == key %}on{% endif %}"{% if tab == key %} aria-selected="true"{% endif %}>{{ label }}</a>{% endfor %}</div>
 <div class="acts">
+<a class="btn" href="{% url 'dashboard:members_by_school' %}">By school</a>
 <a class="btn" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=excel" data-download>Export to Excel</a>
 <a class="btn" href="{% url 'dashboard:member_reports' %}">Reports</a>
 <a class="btn" href="{% url 'dashboard:member_invite' %}">Invite</a>

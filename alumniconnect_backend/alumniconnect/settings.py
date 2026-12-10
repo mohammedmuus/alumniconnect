@@ -236,7 +236,6 @@ AZAMPAY_CLIENT_ID = env("AZAMPAY_CLIENT_ID")
 AZAMPAY_CLIENT_SECRET = env("AZAMPAY_CLIENT_SECRET")
 AZAMPAY_API_KEY = env("AZAMPAY_API_KEY")
 AZAMPAY_CALLBACK_TOKEN = env("AZAMPAY_CALLBACK_TOKEN")
-
 # Selcom checkout: cards and mobile money on Selcom's own page.
 SELCOM_BASE_URL = env("SELCOM_BASE_URL", "https://apigw.selcommobile.com")
 SELCOM_VENDOR = env("SELCOM_VENDOR")
@@ -247,6 +246,18 @@ SELCOM_WEBHOOK_TOKEN = env("SELCOM_WEBHOOK_TOKEN")
 # Firebase push for Android and iPhone: the full path of the service
 # account JSON file from Firebase. Leave empty to keep push off.
 FIREBASE_CREDENTIALS = env("FIREBASE_CREDENTIALS")
+
+# Sign in with Google. The web client ID and secret come from Google Cloud,
+# APIs and Services, Credentials, an OAuth client of type Web application.
+# The apps send ID tokens made for the web client ID, or for an extra client
+# ID listed in GOOGLE_APP_CLIENT_IDS (the iPhone client ID, for example).
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET")
+GOOGLE_APP_CLIENT_IDS = env_list("GOOGLE_APP_CLIENT_IDS")
+
+# Secret part of the link a free outside scheduler opens to send pledge
+# reminders, for hosting without scheduled tasks. Empty turns the link off.
+TASK_KEY = env("TASK_KEY")
 
 # ─────────────────────────────────────────────────────────────
 # SECURITY

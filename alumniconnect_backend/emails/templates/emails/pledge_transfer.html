@@ -8,17 +8,6 @@
 <tr><td style="padding:10px 14px;color:#6B5F5C">Amount</td><td style="padding:10px 14px;text-align:right;font-weight:bold">TSh {{ pledge.amount|intcomma }}</td></tr>
 <tr><td style="padding:10px 14px;color:#6B5F5C">Campaign</td><td style="padding:10px 14px;text-align:right">{{ pledge.campaign.title }}</td></tr>
 </table>
-{% with banks=site.bank_accounts %}{% if banks %}<h2 style="margin:22px 0 8px;font-size:16px">Bank transfer</h2>
-{% for b in banks %}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border:1px solid #EFE6DA;border-radius:14px;margin:0 0 10px">
-<tr><td style="padding:9px 14px;color:#6B5F5C">Bank</td><td style="padding:9px 14px;text-align:right">{{ b.bank_name }}{% if banks|length > 1 or b.currency != "TZS" %} ({{ b.currency }}){% endif %}</td></tr>
-<tr><td style="padding:9px 14px;color:#6B5F5C">Account name</td><td style="padding:9px 14px;text-align:right">{{ b.account_name }}</td></tr>
-<tr><td style="padding:9px 14px;color:#6B5F5C">Account number</td><td style="padding:9px 14px;text-align:right;font-weight:bold">{{ b.account_number }}</td></tr>
-{% if b.branch %}<tr><td style="padding:9px 14px;color:#6B5F5C">Branch</td><td style="padding:9px 14px;text-align:right">{{ b.branch }}</td></tr>{% endif %}
-{% if b.swift %}<tr><td style="padding:9px 14px;color:#6B5F5C">SWIFT code</td><td style="padding:9px 14px;text-align:right">{{ b.swift }}</td></tr>{% endif %}
-</table>{% endfor %}{% endif %}
-{% if site.mobile_money %}<h2 style="margin:22px 0 8px;font-size:16px">Mobile money</h2>
-<p style="margin:0;line-height:1.7">{{ site.mobile_money|linebreaksbr }}</p>{% endif %}
-{% if not banks and not site.mobile_money %}<p style="margin:18px 0 0">Our team will send you the payment details shortly. You can also call {{ site.phone|default:site.email }}.</p>{% endif %}
-{% endwith %}
+{% include "emails/_pledge_pay.html" %}
 <p style="margin:18px 0 0;color:#6B5F5C;font-size:13px">You will get a receipt by email once the office confirms your gift.</p>
 {% endblock %}

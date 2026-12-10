@@ -144,3 +144,48 @@ def cancel_pledge(pledge, by):
 
     updated = Pledge.objects.filter(pk=pledge.pk, status="open").update(status="cancelled", closed_at=timezone.now(), closed_by=by)
     return bool(updated)
+
+
+# ─────────────────────────────────────────────────────────────
+# PLEDGE REMINDERS AND PROOF OF PAYMENT
+# ─────────────────────────────────────────────────────────────
+PAID_SALT = "giving.pledge.paid"
+PAID_LINK_DAYS = 120
+
+
+def pledge_paid_link(pledge):
+    from django.core import signing
+
+    token = signing.dumps(str(pledge.pk), salt=PAID_SALT, compress=True)
+    return settings.SITE_URL + reverse("website:pledge_paid", args=[token])
+
+
+def pledge_from_token(token):
+    from django.core import signing
+
+    from .models import Pledge
+
+    try:
+        pk = signing.loads(token, salt=PAID_SALT, max_age=PAID_LINK_DAYS * 86400)
+    except signing.BadSignature:
+        return None
+    return Pledge.objects.select_related("campaign").filter(pk=pk).first()
+
+
+def remind_pledge(pledge):
+    from notifications.models import notify
+
+    send_branded(pledge.email, f"Reminder: your pledge {pledge.reference}", "pledge_reminder", {"pledge": pledge, "paid_link": pledge_paid_link(pledge)})
+    if pledge.user_id:
+        due = pledge.campaign.pledge_deadline.strftime("%d %b %Y")
+        notify(pledge.user, "giving", f"Your pledge {pledge.reference} of TSh {pledge.amount:,} is due by {due}.", reverse("portal:giving"))
+    type(pledge).objects.filter(pk=pledge.pk).update(reminded_at=timezone.now(), reminders_sent=pledge.reminders_sent + 1)
+
+
+def proof_received(pledge):
+    """Tells every superadmin that a member sent proof of payment for a pledge."""
+    from accounts.models import User
+
+    link = settings.SITE_URL + reverse("dashboard:pledges") + f"?q={pledge.reference}"
+    for email in User.objects.filter(is_superuser=True, is_active=True).exclude(email="").values_list("email", flat=True):
+        send_branded(email, f"Pledge {pledge.reference} paid, please confirm", "pledge_proof_admin", {"pledge": pledge, "link": link})

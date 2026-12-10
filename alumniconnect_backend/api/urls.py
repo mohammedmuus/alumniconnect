@@ -23,6 +23,7 @@ urlpatterns = [
     path(V1 + "config/", auth.config, name="config"),
     path(V1 + "choices/", auth.choices, name="choices"),
     path(V1 + "auth/signin/", auth.signin, name="signin"),
+    path(V1 + "auth/google/", auth.google_signin, name="google_signin"),
     path(V1 + "auth/code/send/", auth.code_send, name="code_send"),
     path(V1 + "auth/code/verify/", auth.code_verify, name="code_verify"),
     path(V1 + "auth/refresh/", auth.refresh, name="refresh"),

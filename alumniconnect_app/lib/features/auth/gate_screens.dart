@@ -8,6 +8,7 @@ import '../../core/layout.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import 'pin_screens.dart';
 
 /// Looks exactly like the system splash (the same maroon and the same mark
 /// in the same place), so the two read as one screen while the app checks
@@ -152,12 +153,20 @@ class _LockScreenState extends State<LockScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _unlock());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!SessionScope.read(context).pinOn) _unlock();
+    });
   }
 
   Future<void> _unlock() async {
     final ok = await SessionScope.read(context).unlock();
     if (!ok && mounted) setState(() => _failed = true);
+  }
+
+  Future<String?> _pin(String pin) async {
+    final left = await SessionScope.read(context).unlockWithPin(pin);
+    if (left == Session.pinTries || left == 0) return null;
+    return left == 1 ? 'Wrong PIN. One try left before you sign in with your password.' : 'Wrong PIN. $left tries left.';
   }
 
   @override
@@ -174,14 +183,18 @@ class _LockScreenState extends State<LockScreen> {
           ),
           const SizedBox(height: 12),
           Text(session.firstName.isEmpty ? 'Welcome back' : 'Welcome back, ${session.firstName}', textAlign: TextAlign.center, style: text.headlineSmall),
-          const SizedBox(height: 6),
-          Text(
-            _failed ? 'That did not work. Try again.' : 'Use your fingerprint or face to open the app.',
-            textAlign: TextAlign.center,
-            style: text.bodyMedium?.copyWith(color: _failed ? Brand.red : Brand.muted),
-          ),
-          const SizedBox(height: 20),
-          BusyButton(label: 'Unlock', icon: Icons.fingerprint_rounded, onPressed: _unlock),
+          const SizedBox(height: 14),
+          if (session.pinOn)
+            PinPad(title: 'Enter your PIN', onDone: _pin)
+          else ...[
+            Text(
+              _failed ? 'That did not work. Try again.' : 'Use your fingerprint or face to open the app.',
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(color: _failed ? Brand.red : Brand.muted),
+            ),
+            const SizedBox(height: 20),
+            BusyButton(label: 'Unlock', icon: Icons.fingerprint_rounded, onPressed: _unlock),
+          ],
           const SizedBox(height: 6),
           TextButton(onPressed: () => session.signOut(), child: const Text('Sign in with a password instead')),
         ],

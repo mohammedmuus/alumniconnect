@@ -17,6 +17,7 @@ from django.views.decorators.http import require_GET, require_POST
 from alumniconnect.queries import keep, match_words
 from alumniconnect.ratelimit import over_limit
 from dashboard.forms import EventForm
+from events.checkin import ticket_url
 from events.models import PAY_WHEN, Event, EventType, Registration
 from events.notify import event_created, registration_received, remind_reps
 from feed.services import share_event
@@ -303,7 +304,7 @@ def ticket(request, slug):
 @require_GET
 def ticket_qr(request, slug):
     reg = get_object_or_404(Registration, event__slug=slug, user=request.user)
-    image = qrcode.make(f"Alumni Connect ticket {reg.ticket_code}", box_size=10, border=2)
+    image = qrcode.make(ticket_url(reg.ticket_code), box_size=10, border=2)
     out = io.BytesIO()
     image.save(out, "PNG")
     response = HttpResponse(out.getvalue(), content_type="image/png")

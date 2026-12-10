@@ -56,6 +56,7 @@
 <section id="events" class="dark open-up">
 <div class="wrap" data-filter data-limit="3">
 <div class="head"><h2>Coming <br><span>up</span></h2><a class="calendar-link" href="#calendar">Calendar</a></div>
+<div class="ev-split"><div class="ev-main">
 {% if events %}
 <div class="bar">
 <label class="search">{% icon "search" 16 %}<input type="search" aria-label="Search events or places" placeholder="Search events or places" data-q></label>
@@ -71,6 +72,13 @@
 {% else %}
 <p class="empty" style="text-align:left">New events will show here soon.</p>
 {% endif %}
+</div>
+<div class="cal" id="calendar" aria-label="Events calendar">
+<div class="cal-h"><button type="button" data-cal="-1" aria-label="Previous month">{% icon "left" 16 %}</button><b data-cal-title></b><button type="button" data-cal="1" aria-label="Next month">{% icon "right" 16 %}</button></div>
+<div class="cal-g" data-cal-grid></div>
+<div class="cal-list" data-cal-list></div>
+</div>
+</div>
 </div></section>
 
 
@@ -144,11 +152,6 @@
 <div class="stats">{% if c.impact_label and c.impact_value is not None %}<div><b>{{ c.impact_value|intcomma }}</b><small>{{ c.impact_label }}</small></div>{% endif %}<div><b>{{ c.givers|intcomma }}</b><small>People giving</small></div><div><b>{{ c.percent }}%</b><small>Of the goal</small></div><a class="btn maroon" href="{{ c.get_absolute_url }}">Give now</a></div>
 </div>{% empty %}<p class="lead" style="margin-top:0">There is no open campaign right now.</p>{% endfor %}
 {% include "partials/hub.html" %}
-<div class="cal" id="calendar" aria-label="Events calendar">
-<div class="cal-h"><button type="button" data-cal="-1" aria-label="Previous month">{% icon "left" 16 %}</button><b data-cal-title></b><button type="button" data-cal="1" aria-label="Next month">{% icon "right" 16 %}</button></div>
-<div class="cal-g" data-cal-grid></div>
-<div class="cal-list" data-cal-list></div>
-</div>
 </div>
 </div></section>
 

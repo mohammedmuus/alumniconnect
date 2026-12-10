@@ -28,7 +28,13 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
   Map<String, dynamic> user = const {};
   String? notice;
   bool unlockOn = false;
+
+  /// True when the app opens with the 4 digit PIN instead of a fingerprint or face.
+  bool pinOn = false;
   bool offerUnlock = false;
+
+  /// Wrong PINs in a row before the app asks for the password again.
+  static const pinTries = 5;
   DateTime? _leftAt;
 
   String get name => '${user['name'] ?? ''}';
@@ -71,6 +77,7 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
     }
     user = await store.user() ?? const {};
     unlockOn = await store.unlockOn();
+    pinOn = unlockOn && await store.pin() != null;
     if (unlockOn) {
       _go(Stage.locked);
       return;
@@ -133,7 +140,7 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
       await store.saveUser(person);
     }
     notice = null;
-    offerUnlock = !await store.unlockAsked() && await biometrics.available();
+    offerUnlock = !await store.unlockAsked();
     _go(Stage.signedIn);
   }
 
@@ -151,6 +158,8 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
     await store.markUnlockAsked();
     if (yes && await biometrics.check()) {
       unlockOn = true;
+      pinOn = false;
+      await store.setPin(null);
       await store.setUnlock(true);
     }
     notifyListeners();
@@ -159,6 +168,8 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
   Future<bool> setUnlock(bool on) async {
     if (on && !await biometrics.check()) return false;
     unlockOn = on;
+    pinOn = false;
+    await store.setPin(null);
     await store.setUnlock(on);
     await store.markUnlockAsked();
     notifyListeners();
@@ -169,6 +180,65 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
     if (!await biometrics.check()) return false;
     await _resume();
     return true;
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // 4 DIGIT PIN, for phones without fingerprint or face unlock
+  // ─────────────────────────────────────────────────────────────
+  static bool validPin(String pin) => RegExp(r'^\d{4}$').hasMatch(pin);
+
+  Future<void> setPin(String pin) async {
+    if (!validPin(pin)) return;
+    await store.setPin(pin);
+    await store.setPinFails(0);
+    await store.setUnlock(true);
+    await store.markUnlockAsked();
+    unlockOn = true;
+    pinOn = true;
+    offerUnlock = false;
+    notifyListeners();
+  }
+
+  Future<void> turnOffUnlock() async {
+    await store.setPin(null);
+    await store.setUnlock(false);
+    await store.markUnlockAsked();
+    unlockOn = false;
+    pinOn = false;
+    notifyListeners();
+  }
+
+  Future<void> declineUnlockOffer() async {
+    offerUnlock = false;
+    await store.markUnlockAsked();
+    notifyListeners();
+  }
+
+  /// Checks the PIN. Returns how many tries are left, or 0 after the last
+  /// wrong try, when the app signs out and asks for the password.
+  Future<int> unlockWithPin(String pin) async {
+    final saved = await store.pin();
+    if (saved != null && validPin(pin) && _same(saved, pin)) {
+      await store.setPinFails(0);
+      await _resume();
+      return pinTries;
+    }
+    final fails = await store.pinFails() + 1;
+    await store.setPinFails(fails);
+    if (fails >= pinTries) {
+      await _signedOutLocally('Too many wrong PINs. Please sign in with your password.');
+      return 0;
+    }
+    return pinTries - fails;
+  }
+
+  static bool _same(String a, String b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+    }
+    return diff == 0;
   }
 
   @override
@@ -209,6 +279,7 @@ class Session extends ChangeNotifier with WidgetsBindingObserver {
     await store.forgetAccount();
     user = const {};
     unlockOn = false;
+    pinOn = false;
     offerUnlock = false;
     notice = message;
     _go(Stage.signedOut);

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api.dart';
 import '../../core/glass.dart';
@@ -290,6 +291,14 @@ class _CampaignScreenState extends State<CampaignScreen> {
     }
   }
 
+  /// Giving now happens on the payment page of the website, in the browser.
+  Future<void> _giveOnWeb(String link) async {
+    final uri = Uri.tryParse(link);
+    if (uri == null || !(uri.scheme == 'https' || uri.scheme == 'http')) return;
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) toast(context, 'Could not open the payment page.');
+  }
+
   Future<void> _sheet(bool pledge) async {
     final done = await showModalBottomSheet<bool>(
       context: context,
@@ -357,8 +366,10 @@ class _CampaignScreenState extends State<CampaignScreen> {
                   if (c['complete'] == true)
                     const Notice('This campaign has reached its goal. Thank you.', good: true, error: false)
                   else ...[
-                    if (d['online'] == true) BusyButton(label: 'Give now', icon: Icons.favorite_rounded, onPressed: () => _sheet(false)),
-                    const SizedBox(height: 8),
+                    if ('${c['share_url'] ?? ''}'.isNotEmpty) ...[
+                      BusyButton(label: 'Give now', icon: Icons.favorite_rounded, onPressed: () => _giveOnWeb('${c['share_url']}')),
+                      const SizedBox(height: 8),
+                    ],
                     OutlinedButton.icon(
                       onPressed: () => _sheet(true),
                       icon: const Icon(Icons.handshake_outlined, size: 18),

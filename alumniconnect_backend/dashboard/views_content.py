@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.db.models import Count, Q, Sum
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -146,6 +146,8 @@ def pledges(request):
         qs = qs.filter(campaign_id=int(g["campaign"]))
     if g.get("status") in dict(PLEDGE_STATUS):
         qs = qs.filter(status=g["status"])
+    elif g.get("status") == "proof":
+        qs = qs.filter(status="open", proof_at__isnull=False)
     if g.get("channel") in dict(PLEDGE_CHANNELS):
         qs = qs.filter(channel=g["channel"])
     q = g.get("q", "").strip()[:80]
@@ -165,7 +167,8 @@ def pledges(request):
         return pdf(build_pdf("Pledges", story, wide=True), f"{title}.pdf")
     waiting = Pledge.objects.filter(status="open")
     totals = {"waiting": waiting.aggregate(n=Sum("amount"))["n"] or 0, "open": waiting.count(),
-              "office": waiting.filter(channel="office").count(), "transfer": waiting.filter(channel="transfer").count()}
+              "office": waiting.filter(channel="office").count(), "transfer": waiting.filter(channel="transfer").count(),
+              "proof": waiting.filter(proof_at__isnull=False).count()}
     return render(request, "pledges.html", {"page": paginate(request, qs), "totals": totals, "campaigns": Campaign.objects.all(),
                                             "statuses": PLEDGE_STATUS, "channels": PLEDGE_CHANNELS})
 
@@ -186,6 +189,23 @@ def pledge_receive(request, pk):
         return redirect("dashboard:pledges")
     return render(request, "form_page.html", {"form": form, "title": f"Receive pledge {pledge.reference}", "back": "dashboard:pledges", "crumb": "Pledges",
                                               "note": f"{pledge.name} pledged {pledge.amount:,} TSh to {pledge.campaign.title}, {pledge.get_channel_display().lower()}. Saving records a paid gift and emails the receipt."})
+
+
+@staff_can("giving")
+def pledge_proof(request, pk):
+    """The proof of payment a member sent for a pledge. Only staff who look after giving can open it."""
+    pledge = get_object_or_404(Pledge, pk=pk)
+    if not pledge.proof:
+        raise Http404
+    ext = pledge.proof.name.rsplit(".", 1)[-1].lower()
+    kind = {"pdf": "application/pdf", "png": "image/png", "webp": "image/webp"}.get(ext, "image/jpeg")
+    with pledge.proof.open("rb") as fh:
+        response = HttpResponse(fh.read(), content_type=kind)
+    response["Content-Disposition"] = f'inline; filename="{pledge.reference} proof.{ext}"'
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox"
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @staff_can("giving", "change")

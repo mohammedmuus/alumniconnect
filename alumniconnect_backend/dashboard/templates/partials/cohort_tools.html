@@ -1,0 +1,7 @@
+<form method="get" class="filters" data-filters>
+{% if keep_find %}<input type="hidden" name="find" value="{{ find }}">{% endif %}
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="q" value="{{ q }}" aria-label="Search people" placeholder="Name, email, phone or reference"></label>
+{% if source.statuses %}<select name="status" aria-label="Status"><option value="">Any status</option>{% for v, l in source.statuses %}<option value="{{ v }}"{% if status == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endif %}
+{% if campaigns %}<select name="campaign" aria-label="Campaign"><option value="">All campaigns</option>{% for v, l in campaigns %}<option value="{{ v }}"{% if campaign == v|stringformat:"s" %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endif %}
+{% if source.event.is_paid %}<select name="payment" aria-label="Payment"><option value="">All payments</option>{% for v, l in pay_statuses %}<option value="{{ v }}"{% if payment == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endif %}
+</form>

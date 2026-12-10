@@ -15,7 +15,7 @@
 <p class="muted-p">Give the pledge ID at the office. Your receipt comes by email once your gift is recorded.</p>
 {% else %}
 <h2>Pay by bank or mobile money</h2>
-<p class="muted-p">Write {{ pledge.reference }} as the reference so we can match your gift.</p>
+<p class="muted-p">Write {{ pledge.reference }} as the reference so we can match your gift. Once you pay, use <a href="{{ paid_link }}">I have paid</a> to send us the receipt.</p>
 {% with banks=site.bank_accounts %}{% if banks %}<h3>Bank transfer</h3>{% for b in banks %}<dl class="bank"><dt>Bank</dt><dd>{{ b.bank_name }}{% if banks|length > 1 or b.currency != "TZS" %} ({{ b.currency }}){% endif %}</dd><dt>Account name</dt><dd>{{ b.account_name }}</dd><dt>Account number</dt><dd><b>{{ b.account_number }}</b></dd>{% if b.branch %}<dt>Branch</dt><dd>{{ b.branch }}</dd>{% endif %}{% if b.swift %}<dt>SWIFT code</dt><dd>{{ b.swift }}</dd>{% endif %}</dl>{% endfor %}{% endif %}{% endwith %}
 {% if site.mobile_money %}<h3>Mobile money</h3><p>{{ site.mobile_money|linebreaksbr }}</p>{% endif %}
 {% endif %}

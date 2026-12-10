@@ -1,0 +1,22 @@
+{% extends "base_management.html" %}
+{% block title %}{{ school.name }} {{ source.title }}{% endblock %}
+{% block crumb %} / <a href="{% url 'dashboard:cohort_schools' source.slug %}{% if filters %}?{{ filters }}{% endif %}">{{ source.title }}</a> / {{ school.code }}{% endblock %}
+{% block heading %}{{ school.name }}{% endblock %}
+{% block content %}
+<div class="cd pad swap" data-list>
+<div class="cd-h"><div><b>Classes by year</b><div class="sub">Each class is the Form 4 / Year 10 year. Members who did only A-level / Year 12-13 here sit with the class that finished Form 4 two years before them.</div></div>
+<div class="acts">{% with fixed_school=school.pk|stringformat:"s" fixed_label=school.name %}{% include "partials/cohort_export.html" %}{% endwith %}</div></div>
+{% include "partials/cohort_tools.html" %}
+<form method="get" class="filters" data-filters>{% for k, v in request.GET.items %}{% if k != "year" and k != "page" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="year" value="{{ year_find }}" inputmode="numeric" maxlength="4" aria-label="Search years" placeholder="Year, for example 2014"></label></form>
+<div class="list-body">
+<div class="tw tbl-d"><table class="tbl" style="min-width:520px"><thead><tr><th>Class of</th><th>In total</th><th>Form 4 / Year 10</th><th>A-level only</th><th></th></tr></thead><tbody>
+{% for r in page %}{% url 'dashboard:cohort_people' source.slug school.pk r.year as go %}
+<tr class="go"><td><a href="{{ go }}{% if filters %}?{{ filters }}{% endif %}"><b>{{ r.year }}</b></a></td><td>{{ r.total }}</td><td>{{ r.olevel }}</td><td>{{ r.alevel }}</td><td class="r"><a class="btn sm" href="{{ go }}{% if filters %}?{{ filters }}{% endif %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="5"><div class="empty"><b>No classes found</b>Nothing here matches these filters.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for r in page %}{% url 'dashboard:cohort_people' source.slug school.pk r.year as go %}<a class="mcard" href="{{ go }}{% if filters %}?{{ filters }}{% endif %}"><div class="l1"><b>Class of {{ r.year }}</b><span class="tag">{{ r.total }}</span></div><div class="l2">Form 4 / Year 10: {{ r.olevel }}. A-level only: {{ r.alevel }}.</div></a>{% empty %}<div class="empty"><b>No classes found</b>Nothing here matches these filters.</div>{% endfor %}</div>
+</div>
+{% include "partials/pager.html" %}
+</div>
+{% endblock %}

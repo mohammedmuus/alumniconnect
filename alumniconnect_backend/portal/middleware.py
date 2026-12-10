@@ -3,7 +3,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import Resolver404, resolve, reverse
 
-OPEN_PATHS = ("/portal/join/", "/portal/verify/", "/portal/code/", "/portal/forgot/", "/portal/reset/",
+OPEN_PATHS = ("/portal/join/", "/portal/google/", "/portal/verify/", "/portal/code/", "/portal/forgot/", "/portal/reset/",
               "/portal/manifest.webmanifest", "/portal/sw.js", "/portal/offline/", "/portal/signout/")
 
 

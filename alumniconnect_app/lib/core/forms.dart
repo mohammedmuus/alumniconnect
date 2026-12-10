@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared bits for the app's forms: a date and time picker field and a
@@ -35,12 +36,7 @@ class DateTimeField extends StatelessWidget {
   Future<void> _pick(BuildContext context) async {
     final now = DateTime.now();
     final start = value ?? now.add(const Duration(days: 7));
-    final day = await showDatePicker(
-      context: context,
-      initialDate: start,
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 5),
-    );
+    final day = await showDatePicker(context: context, initialDate: start, firstDate: DateTime(now.year - 1), lastDate: DateTime(now.year + 5));
     if (day == null || !context.mounted) return;
     if (!withTime) {
       onChanged(DateTime(day.year, day.month, day.day));
@@ -54,7 +50,11 @@ class DateTimeField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = value;
-    final text = v == null ? '' : withTime ? '${readableDay(v)}, ${readableTime(TimeOfDay.fromDateTime(v))}' : readableDay(v);
+    final text = v == null
+        ? ''
+        : withTime
+        ? '${readableDay(v)}, ${readableTime(TimeOfDay.fromDateTime(v))}'
+        : readableDay(v);
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () => _pick(context),
@@ -93,7 +93,11 @@ class PickField extends StatelessWidget {
       decoration: InputDecoration(labelText: label, errorText: error),
       items: [
         if (emptyLabel != null) DropdownMenuItem(value: '', child: Text(emptyLabel!)),
-        for (final (v, l) in options) DropdownMenuItem(value: v, child: Text(l, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        for (final (v, l) in options)
+          DropdownMenuItem(
+            value: v,
+            child: Text(l, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
       ],
       onChanged: onChanged,
     );
@@ -120,6 +124,36 @@ class AreaField extends StatelessWidget {
       maxLength: maxLength,
       textCapitalization: TextCapitalization.sentences,
       decoration: InputDecoration(labelText: label, hintText: hint, errorText: error, alignLabelWithHint: true),
+    );
+  }
+}
+
+/// Fills a code box from the clipboard, for codes copied from the email.
+/// Only a 6 digit number is taken; anything else leaves the box as it was.
+class PasteCodeButton extends StatelessWidget {
+  const PasteCodeButton({super.key, required this.controller, this.onPasted});
+
+  final TextEditingController controller;
+  final VoidCallback? onPasted;
+
+  Future<void> _paste(BuildContext context) async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final match = RegExp(r'(?<!\d)\d{6}(?!\d)').firstMatch(data?.text ?? '');
+    if (!context.mounted) return;
+    if (match == null) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(content: Text('Copy the 6 digit code from the email first.')));
+      return;
+    }
+    controller.text = match.group(0)!;
+    controller.selection = TextSelection.collapsed(offset: controller.text.length);
+    onPasted?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: TextButton.icon(onPressed: () => _paste(context), icon: const Icon(Icons.content_paste_rounded, size: 18), label: const Text('Paste code')),
     );
   }
 }

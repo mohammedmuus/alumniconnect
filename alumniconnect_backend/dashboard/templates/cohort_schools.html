@@ -1,0 +1,21 @@
+{% extends "base_management.html" %}
+{% block title %}{{ source.title }} by school{% endblock %}
+{% block crumb %} / {{ source.title }}{% endblock %}
+{% block heading %}{{ source.title }}{% endblock %}
+{% block content %}
+<div class="cd pad swap" data-list>
+<div class="cd-h"><div><b>By school</b><div class="sub">{{ total }} in total. Open a school to see its classes.</div></div>
+<div class="acts">{% if source.back_url %}<a class="btn" href="{{ source.back_url }}">{{ source.back_label }}</a>{% endif %}{% include "partials/cohort_export.html" %}</div></div>
+{% include "partials/cohort_tools.html" with keep_find=True %}
+<form method="get" class="filters" data-filters>{% for k, v in request.GET.items %}{% if k != "find" and k != "page" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" name="find" value="{{ find }}" aria-label="Search schools" placeholder="School name or code"></label></form>
+<div class="list-body">
+<div class="tw tbl-d"><table class="tbl" style="min-width:520px"><thead><tr><th>School</th><th>Code</th><th>{{ source.title }}</th><th></th></tr></thead><tbody>
+{% for r in rows %}{% if r.school %}{% url 'dashboard:cohort_years' source.slug r.school.pk as go %}{% else %}{% url 'dashboard:cohort_people' source.slug 0 0 as go %}{% endif %}
+<tr class="go"><td><a href="{{ go }}{% if filters %}?{{ filters }}{% endif %}"><b>{% if r.school %}{{ r.school.name }}{% else %}Not linked to a school{% endif %}</b></a></td><td class="mono">{{ r.school.code|default:"" }}</td><td>{{ r.count }}</td><td class="r"><a class="btn sm" href="{{ go }}{% if filters %}?{{ filters }}{% endif %}">Open</a></td></tr>
+{% empty %}<tr><td colspan="4"><div class="empty"><b>No schools found</b>Try another search.</div></td></tr>{% endfor %}
+</tbody></table></div>
+<div class="cards-m">{% for r in rows %}{% if r.school %}{% url 'dashboard:cohort_years' source.slug r.school.pk as go %}{% else %}{% url 'dashboard:cohort_people' source.slug 0 0 as go %}{% endif %}<a class="mcard" href="{{ go }}{% if filters %}?{{ filters }}{% endif %}"><div class="l1"><b>{% if r.school %}{{ r.school.name }}{% else %}Not linked to a school{% endif %}</b><span class="tag">{{ r.count }}</span></div></a>{% empty %}<div class="empty"><b>No schools found</b>Try another search.</div>{% endfor %}</div>
+</div>
+</div>
+{% endblock %}

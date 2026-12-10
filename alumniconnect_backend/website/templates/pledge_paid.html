@@ -1,0 +1,25 @@
+{% extends "base_site.html" %}
+{% load ui %}
+{% block title %}Pledge payment | {{ site.site_name }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block content %}
+<section class="page"><div class="wrap narrow-wrap">
+<div class="panel pledge-done">
+{% if error %}<h1>Link expired</h1><p>{{ error }}</p>
+{% elif closed %}<h1>Pledge {{ pledge.reference }}</h1>
+<p>{% if pledge.status == "received" %}We already received this pledge. Thank you.{% elif pledge.status == "cancelled" %}This pledge was cancelled.{% else %}This pledge is paid at the alumni office. The team records it when you pay.{% endif %}</p>
+{% elif sent %}<h1>Thank you, {{ pledge.name }}</h1>
+<p>We received your proof of payment for pledge {{ pledge.reference }}. The team will check it and email your receipt once it is confirmed.</p>
+{% else %}<h1>I have paid</h1>
+<p>Send the receipt or transaction message for pledge {{ pledge.reference }}, {{ pledge.amount|tsh }} to {{ pledge.campaign.title }}.</p>
+{% if pledge.proof_at %}<p class="muted-p">You already sent proof on {{ pledge.proof_at|date:"j M Y" }}. Sending again replaces it.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="form" data-busy novalidate>{% csrf_token %}
+{% if form.non_field_errors %}<div class="note bad">{{ form.non_field_errors.0 }}</div>{% endif %}
+<label>{{ form.proof.label }}<input type="file" name="proof" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" required><small>{{ form.proof.help_text }}</small>{% for e in form.proof.errors %}<span class="err">{{ e }}</span>{% endfor %}</label>
+<label>{{ form.note.label }}<input type="text" name="note" maxlength="240" value="{{ form.note.value|default:'' }}"><small>{{ form.note.help_text }}</small></label>
+<button class="btn maroon" type="submit">Send</button>
+</form>
+{% endif %}
+</div>
+</div></section>
+{% endblock %}

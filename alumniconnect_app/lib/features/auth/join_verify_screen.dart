@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/api.dart';
+import '../../core/forms.dart';
 import '../../core/glass.dart';
 import '../../core/layout.dart';
 import '../../core/session.dart';
@@ -45,11 +46,11 @@ class _JoinVerifyScreenState extends State<JoinVerifyScreen> {
     setState(() => _error = null);
     final session = SessionScope.read(context);
     try {
-      final data = await session.api.post('/auth/join/verify/', auth: false, body: {
-        'email': widget.email,
-        'code': _code.text.trim(),
-        ...await session.deviceFields(),
-      });
+      final data = await session.api.post(
+        '/auth/join/verify/',
+        auth: false,
+        body: {'email': widget.email, 'code': _code.text.trim(), ...await session.deviceFields()},
+      );
       await session.accept(data);
     } on ApiError catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -78,8 +79,13 @@ class _JoinVerifyScreenState extends State<JoinVerifyScreen> {
           const SizedBox(height: 6),
           Text('We sent a 6 digit code to ${widget.email}.', style: text.bodyMedium?.copyWith(color: Brand.muted)),
           const SizedBox(height: 20),
-          if (_error != null) ...[Notice(_error!), const SizedBox(height: 14)]
-          else if (_note != null) ...[Notice(_note!, good: true), const SizedBox(height: 14)],
+          if (_error != null) ...[
+            Notice(_error!),
+            const SizedBox(height: 14),
+          ] else if (_note != null) ...[
+            Notice(_note!, good: true),
+            const SizedBox(height: 14),
+          ],
           AppField(
             controller: _code,
             label: '6 digit code',
@@ -91,6 +97,7 @@ class _JoinVerifyScreenState extends State<JoinVerifyScreen> {
             action: TextInputAction.done,
             onSubmitted: (_) => _verify(),
           ),
+          PasteCodeButton(controller: _code, onPasted: _verify),
           const SizedBox(height: 18),
           BusyButton(label: 'Confirm and continue', onPressed: _verify),
           TextButton(onPressed: _resend, child: const Text('Send a new code')),

@@ -1,0 +1,12 @@
+<details class="xport"><summary class="btn">Export to Excel</summary>
+<form method="get" class="xport-pop">
+{% for k, v in request.GET.items %}{% if k != "school" and k != "export" and k != "page" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+<input type="hidden" name="export" value="excel">
+<label>Which school<select name="school">
+{% if fixed_school %}<option value="{{ fixed_school }}" selected>{{ fixed_label }}</option>{% endif %}
+<option value="all"{% if not fixed_school %} selected{% endif %}>All schools{% if not source.all_in_one_book %} (zip, a folder for each school){% else %} (one sheet for each class){% endif %}</option>
+{% for s in schools_all %}{% if s.pk|stringformat:"s" != fixed_school %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endif %}{% endfor %}
+</select></label>
+<p class="sub">Each class year gets its own sheet.</p>
+<button class="btn p" type="submit" data-download>Download</button>
+</form></details>
