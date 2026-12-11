@@ -18,6 +18,7 @@ from alumniconnect.queries import keep, match_words
 from alumniconnect.ratelimit import over_limit
 from dashboard.forms import EventForm
 from events.checkin import ticket_url
+from events.followup import thank
 from events.models import PAY_WHEN, Event, EventType, Registration
 from events.notify import event_created, registration_received, remind_reps
 from feed.services import share_event
@@ -488,6 +489,7 @@ def update_person(event, reg, status, paid, by):
         if reg.user:
             notify(reg.user, "event", f"The organiser confirmed your payment for {event.title}.", reverse("portal:ticket", args=[event.slug]), actor=by)
     reg.save(update_fields=fields)
+    thank(reg)
     return True, f"{reg.name} updated."
 
 

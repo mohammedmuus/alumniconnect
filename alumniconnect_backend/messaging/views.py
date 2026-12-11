@@ -8,6 +8,7 @@ from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils.http import urlencode
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.http import content_disposition_header
@@ -274,13 +275,15 @@ def thread_shared(request, public_id):
     conv = Conversation.find(me, other)
     kind = request.GET.get("kind", "media")
     kind = kind if kind in dict(SHARED_TABS) else "media"
-    rows = _with_quotes(shared(conv, me, kind)) if conv else Message.objects.none()
+    q = " ".join((request.GET.get("q") or "").split())[:80] if kind != "media" else ""
+    rows = _with_quotes(shared(conv, me, kind, q)) if conv else Message.objects.none()
     page = Paginator(rows, 30 if kind == "media" else 20).get_page(request.GET.get("page"))
     for m in page.object_list:
         m.found_links = links_in(m.body) if kind == "links" else []
     tabs = [(k, label, shared(conv, me, k).count() if conv else 0) for k, label in SHARED_TABS]
     return render(request, "chat_shared.html", {"other": other, "kind": kind, "tabs": tabs, "page": page, "items": page.object_list,
-                                                "keep": f"kind={kind}", "nav_key": "messages", "reasons": REPORT_REASONS})
+                                                "keep": urlencode({"kind": kind, **({"q": q} if q else {})}), "q": q, "nav_key": "messages",
+                                                "reasons": REPORT_REASONS})
 
 
 @require_GET

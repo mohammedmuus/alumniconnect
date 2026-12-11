@@ -1,5 +1,6 @@
 from django.urls import path
 
+from events import tasks as event_tasks
 from giving import tasks
 
 from . import views
@@ -23,6 +24,7 @@ urlpatterns = [
     path("contact/", views.contact, name="contact"),
     path("ticket/<str:code>/", views.ticket_check, name="ticket_check"),
     path("tasks/pledge-reminders/<str:key>/", tasks.pledge_reminders, name="pledge_reminders_task"),
+    path("tasks/event-followups/<str:key>/", event_tasks.event_followups, name="event_followups_task"),
     path("privacy/", views.privacy, name="privacy"),
     path("terms/", views.terms, name="terms"),
     path("community-rules/", views.community, name="community"),

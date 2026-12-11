@@ -20,6 +20,7 @@ from django.views.decorators.http import require_GET, require_POST
 from audit.utils import client_ip
 from content.models import BlogPost, FeaturedProfile, Partner, Question, Story, Testimonial, Topic
 from events.checkin import can_check, tally
+from events.followup import thank
 from events.models import Event, EventType, Registration
 from giving import azampay, keys, selcom
 from jobs.models import JOB_KINDS, Job
@@ -521,10 +522,11 @@ def ticket_check(request, code):
             old = reg.status
             reg.status = new
             reg.save(update_fields=["status", "updated_at"])
+            thank(reg)
             from audit.utils import log
             log(request, "changed", f"Registration {reg.ticket_code}", f"{reg.event.title}: {old} to {new}, checked at the door")
             messages.success(request, f"{reg.name} is now {new}.")
         return redirect("website:ticket_check", code=reg.ticket_code)
-    final = statuses[-1] if statuses else ""
+    final = reg.event.event_type.done_status
     return render(request, "ticket_check.html", {"reg": reg, "event": reg.event, "statuses": statuses, "final": final, "done": reg.status == final,
                                                  "tally": tally(reg.event), "unpaid": reg.event.is_paid and reg.payment_status != "paid"})

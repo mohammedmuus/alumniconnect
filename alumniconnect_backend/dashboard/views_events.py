@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 
 from alumniconnect.branding import build_pdf, build_workbook, pdf_table, pdf_title, styles
 from audit.utils import log
+from events.followup import thank, thank_many
 from events.models import EVENT_STATUS, PAYMENT_STATUS, Event, EventPayout, EventType, Registration
 from events.notify import event_reviewed, payout_sent, remind_reps
 from notifications.models import notify
@@ -192,6 +193,7 @@ def registrations_bulk(request, pk):
         messages.error(request, "Choose people and a status.")
     else:
         count = event.registrations.filter(pk__in=ids).update(status=status, updated_at=timezone.now())
+        thank_many(event.registrations.filter(pk__in=ids, status=event.event_type.done_status, thanked_at__isnull=True).select_related("user", "event__event_type"))
         log(request, "changed", f"Registrations: {event}", f"{count} marked {status}")
         messages.success(request, f"{count} {'person' if count == 1 else 'people'} marked {status}.")
     query = QueryDict(request.POST.get("qs", "").lstrip("?")).urlencode()
@@ -211,6 +213,7 @@ def registration_edit(request, pk, rid=None):
         if not event.is_paid:
             reg.payment_status = "none"
         reg.save()
+        thank(reg)
         log(request, "changed" if rid else "created", f"Registration: {reg.name}", f"{event}. {reg.status}")
         messages.success(request, f"{reg.name} saved.")
         return redirect("dashboard:registrations", pk=event.pk)

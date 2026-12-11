@@ -54,6 +54,18 @@ class EventType(models.Model):
         items = [s.strip() for s in self.statuses.split(",") if s.strip()]
         return items or ["Registered"]
 
+    @property
+    def done_status(self):
+        """The status for someone who came or collected: the second one, for example Attended or Collected."""
+        items = self.status_list
+        return items[1] if len(items) > 1 else items[0]
+
+    @property
+    def missed_status(self):
+        """The status for someone who did not come: the third one, for example Did not attend. None when the kind has no such status."""
+        items = self.status_list
+        return items[2] if len(items) > 2 else None
+
 
 class Event(models.Model):
     id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
@@ -175,6 +187,8 @@ class Registration(models.Model):
     ticket_code = models.CharField(max_length=12, unique=True, editable=False)
     note = models.CharField(max_length=240, blank=True)
     added_by_staff = models.BooleanField(default=False)
+    thanked_at = models.DateTimeField(null=True, blank=True)
+    missed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

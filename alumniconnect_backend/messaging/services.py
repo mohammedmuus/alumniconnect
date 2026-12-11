@@ -279,13 +279,16 @@ def purge(conv):
         Message.objects.filter(pk=msg.pk).update(body="", file="", file_name="", file_type="", file_size=None, seconds=None, comment=None, reply_to=None)
 
 
-def shared(conv, user, kind):
-    """Photos, documents or links the two people shared, newest first."""
+def shared(conv, user, kind, q=""):
+    """Photos, documents or links shared in a conversation, newest first. q finds documents by name and links by their text."""
     qs = visible(conv, user).filter(deleted_at__isnull=True)
+    q = " ".join(str(q or "").split())[:80]
     if kind == "docs":
-        return qs.exclude(file="").exclude(file_type__startswith="image/").exclude(file_type__startswith="audio/").order_by("-pk")
+        qs = qs.exclude(file="").exclude(file_type__startswith="image/").exclude(file_type__startswith="audio/")
+        return (qs.filter(file_name__icontains=q) if q else qs).order_by("-pk")
     if kind == "links":
-        return qs.filter(body__iregex=LINK).order_by("-pk")
+        qs = qs.filter(body__iregex=LINK)
+        return (qs.filter(body__icontains=q) if q else qs).order_by("-pk")
     return qs.exclude(file="").filter(file_type__startswith="image/").order_by("-pk")
 
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -686,6 +687,47 @@ class _GroupEditScreenState extends State<GroupEditScreen> {
       ),
     );
   }
+}
+
+/// Shown once a group is made: the invite link to copy or share straight away.
+Future<void> showInviteLink(BuildContext context, String name, String link) {
+  return showDialog<void>(
+    context: context,
+    builder: (context) {
+      final text = Theme.of(context).textTheme;
+      return AlertDialog(
+        backgroundColor: Colors.white.withValues(alpha: .96),
+        title: const Text('Your group is ready'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Share this link so people can join $name.', style: text.bodyMedium),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(color: Brand.cream, borderRadius: BorderRadius.circular(12), border: Border.all(color: Brand.line)),
+              child: SelectableText(link, style: text.bodySmall),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: link));
+              if (context.mounted) toast(context, 'Link copied.');
+            },
+            child: const Text('Copy'),
+          ),
+          TextButton(
+            onPressed: () => SharePlus.instance.share(ShareParams(text: 'Join $name on Alumni Connect\n$link', subject: name)),
+            child: const Text('Share'),
+          ),
+          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Open group')),
+        ],
+      );
+    },
+  );
 }
 
 /// Where an invite link opens in the app: the group and a button to join.

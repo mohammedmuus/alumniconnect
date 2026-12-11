@@ -38,7 +38,7 @@ def groups(request):
         grp, error = svc.create(me, request.data.get("name", ""), str(request.data.get("kind", "")), str(request.data.get("batch", "")), people)
         if error:
             return fail(error)
-        return ok({"group": serial.group(grp, request=request)}, "Group created.", code=201)
+        return ok({"group": {**serial.group(grp, request=request), "link": invite_link(grp)}}, "Group created.", code=201)
     page, meta = page_of(request, svc.group_rows(me, request.query_params.get("kind", ""), request.query_params.get("q", "")))
     items = svc.describe_groups(page.object_list, me)
     return ok({"groups": [{**serial.group(g, g.size, request), "preview": g.preview, "unread": g.unread, "last_at": serial.stamp(g.last_at) if g.last_at else None,
@@ -178,7 +178,7 @@ def group_shared(request, public_id):
     kind = kind if kind in ("media", "docs", "links") else "media"
     if grp is None:
         return ok({"items": [], "kind": kind, "has_more": False, "page": 1, "total": 0})
-    page, meta = page_of(request, _quotes(shared(grp.conversation, me, kind)), 30 if kind == "media" else 20)
+    page, meta = page_of(request, _quotes(shared(grp.conversation, me, kind, request.query_params.get("q", ""))), 30 if kind == "media" else 20)
     rows = []
     for m in page.object_list:
         row = {"id": m.pk, "mine": m.sender_id == me.pk, "created_at": serial.stamp(m.created_at)}

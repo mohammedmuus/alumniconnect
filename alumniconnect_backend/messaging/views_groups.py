@@ -162,7 +162,8 @@ def group_info(request, public_id):
     size = grp.members.count()
     link = request.build_absolute_uri(reverse("messaging:join", args=[grp.invite_code]))
     return render(request, "group_info.html", {"group": grp, "member": member, "people": people, "size": size, "nav_key": "messages",
-                                               "room": max(0, grp.limit - size), "q": q, "keep": keep(q=q), "link": link})
+                                               "room": max(0, grp.limit - size), "q": q, "keep": keep(q=q), "link": link,
+                                               "created": request.GET.get("created") == "1"})
 
 
 def photo_response(grp, size):
@@ -245,7 +246,8 @@ def group_create(request):
         if error:
             messages.error(request, error)
         else:
-            return redirect("messaging:group", public_id=grp.public_id)
+            messages.success(request, f"{grp.name} is ready. Share the invite link so people can join.")
+            return redirect(reverse("messaging:group_info", args=[grp.public_id]) + "?created=1#invite")
     return render(request, "group_create.html", {"kind": kind, "batches": batches, "limit": GROUP_LIMITS[kind], "nav_key": "messages",
                                                  "name": request.POST.get("name", ""), "batch": request.POST.get("batch", batches[0][0] if batches else "")})
 

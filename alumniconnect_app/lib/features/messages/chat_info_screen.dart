@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -34,6 +36,11 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
   };
   final Map<String, int> _totals = {'media': 0, 'docs': 0, 'links': 0};
 
+  /// Search words for documents and links, kept apart so each tab keeps its own search.
+  final Map<String, String> _query = {'docs': '', 'links': ''};
+  final _search = TextEditingController();
+  Timer? _typing;
+
   Pager<Map<String, dynamic>> get _pager => _pagers[_kind]!;
 
   @override
@@ -55,6 +62,8 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
     for (final p in _pagers.values) {
       p.dispose();
     }
+    _typing?.cancel();
+    _search.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -68,10 +77,22 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
   }
 
   Future<(List<Map<String, dynamic>>, bool)> _fetch(String kind, int page) async {
-    final data = await SessionScope.read(context).api.get('/${widget.scope}/${widget.id}/shared/', query: {'kind': kind, 'page': '$page'});
-    _totals[kind] = (data['total'] as int?) ?? 0;
+    final q = _query[kind] ?? '';
+    final data = await SessionScope.read(context).api
+        .get('/${widget.scope}/${widget.id}/shared/', query: {'kind': kind, 'page': '$page', if (q.isNotEmpty) 'q': q});
+    if (q.isEmpty) _totals[kind] = (data['total'] as int?) ?? 0;
     final rows = [for (final r in (data['items'] as List?) ?? const []) Map<String, dynamic>.from(r as Map)];
     return (rows, data['has_more'] == true);
+  }
+
+  void _searchChanged(String text) {
+    _typing?.cancel();
+    _typing = Timer(const Duration(milliseconds: 350), () {
+      final words = text.trim();
+      if (words == _query[_kind]) return;
+      _query[_kind] = words;
+      _pager.reload();
+    });
   }
 
   Future<void> _openLink(String raw) async {
@@ -176,12 +197,21 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
                   items: [('media', 'Photos', _totals['media']!), ('docs', 'Documents', _totals['docs']!), ('links', 'Links', _totals['links']!)],
                   value: _kind,
                   onChanged: (k) {
+                    _typing?.cancel();
                     setState(() => _kind = k);
+                    _search.text = _query[k] ?? '';
                     if (_scroll.hasClients) _scroll.jumpTo(0);
                   },
                 ),
               ),
             ),
+            if (_kind != 'media')
+              SliverPadding(
+                padding: pad.copyWith(bottom: 10),
+                sliver: SliverToBoxAdapter(
+                  child: SearchBox(controller: _search, hint: _kind == 'docs' ? 'Search documents by name' : 'Search links', onChanged: _searchChanged),
+                ),
+              ),
             if (rows == null)
               _pager.error != null
                   ? SliverFillRemaining(
@@ -218,11 +248,13 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
                     'links' => Icons.link_rounded,
                     _ => Icons.photo_outlined,
                   },
-                  title: switch (_kind) {
-                    'docs' => 'No documents yet',
-                    'links' => 'No links yet',
-                    _ => 'No photos yet',
-                  },
+                  title: (_query[_kind] ?? '').isNotEmpty
+                      ? 'Nothing matches "${_query[_kind]}"'
+                      : switch (_kind) {
+                          'docs' => 'No documents yet',
+                          'links' => 'No links yet',
+                          _ => 'No photos yet',
+                        },
                 ),
               )
             else

@@ -17,7 +17,7 @@
 </form></details>{% endif %}
 </section>
 <section class="cd pad">
-<h2 class="h3">Invite link</h2>
+<h2 class="h3" id="invite">Invite link</h2>{% if created %}<p class="note-ok">The group is ready. Copy or share this link so people can join.</p>{% endif %}
 <p class="muted small">{% if group.kind == "classmates" %}Anyone from {{ group.batch_label|default:"this class" }} can join with this link.{% else %}People connected to someone in the group can join with this link.{% endif %}</p>
 <div class="link-row"><input type="text" value="{{ link }}" readonly aria-label="Invite link" data-select-all><button type="button" class="btn-line sm" data-share-out="{{ link }}" data-share-title="Join {{ group.name }} on Alumni Connect">{% icon "share" 15 %}Share</button></div>
 {% if member.admin %}<form method="post" class="inline-gap">{% csrf_token %}<input type="hidden" name="action" value="link"><button class="linkbtn small" type="submit" data-confirm="Make a new link? The old one will stop working.">Make a new link</button></form>{% endif %}

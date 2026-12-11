@@ -1,0 +1,9 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">We missed you, {{ reg.name }}</h1>
+<p style="margin:0 0 12px">You registered for {{ event.title }}{% if event.starts_at %} on {{ event.starts_at|date:"j F Y" }}{% endif %}, but we did not see you there.</p>
+<p style="margin:0 0 12px">Please visit the alumni office and we will help you with anything you missed.</p>
+{% if site.address %}<p style="margin:0 0 4px">{{ site.address }}</p>{% endif %}
+{% if site.office_hours %}<p style="margin:0 0 4px;color:#6B5F5C">Open {{ site.office_hours }}</p>{% endif %}
+{% if site.phone %}<p style="margin:0;color:#6B5F5C">Phone {{ site.phone }}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "emails/layout.html" %}
+{% block body %}
+<h1 style="margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:24px">Thank you, {{ reg.name }}</h1>
+<p style="margin:0 0 12px">Thank you for being part of {{ event.title }}{% if event.starts_at %} on {{ event.starts_at|date:"j F Y" }}{% endif %}. It meant a lot to have you with us.</p>
+<p style="margin:0">We hope to see you at the next one.</p>
+{% endblock %}

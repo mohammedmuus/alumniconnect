@@ -229,7 +229,7 @@ def thread_shared(request, public_id):
     kind = kind if kind in ("media", "docs", "links") else "media"
     if not conv:
         return ok({"items": [], "kind": kind, "has_more": False, "page": 1, "total": 0})
-    page, meta = page_of(request, _quotes(shared(conv, me, kind)), 30 if kind == "media" else 20)
+    page, meta = page_of(request, _quotes(shared(conv, me, kind, request.query_params.get("q", ""))), 30 if kind == "media" else 20)
     rows = []
     for m in page.object_list:
         row = {"id": m.pk, "mine": m.sender_id == me.pk, "created_at": serial.stamp(m.created_at)}

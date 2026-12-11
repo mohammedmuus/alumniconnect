@@ -118,7 +118,11 @@ class _MessagesScreenState extends State<MessagesScreen> {
   Future<void> _new() async {
     if (_tab != 'chats') {
       final group = await Navigator.of(context).push<Map<String, dynamic>>(GlassRoute(builder: (_) => NewGroupScreen(kind: _tab)));
-      if (group != null && mounted) await _open({'id': group['id'], 'name': group['name'], 'initials': group['initials']}, group: true);
+      if (group != null && mounted) {
+        final link = '${group['link'] ?? ''}';
+        if (link.isNotEmpty) await showInviteLink(context, '${group['name'] ?? ''}', link);
+        if (mounted) await _open({'id': group['id'], 'name': group['name'], 'initials': group['initials']}, group: true);
+      }
       if (mounted) await _pager.reload();
       return;
     }
