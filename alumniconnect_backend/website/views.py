@@ -503,11 +503,16 @@ def retired_worker(request):
 # representative of the ticket holder's class can see or change it.
 # ─────────────────────────────────────────────────────────────
 def ticket_check(request, code):
+    """
+    Served twice: at /ticket/ for class representatives signed in to the
+    member portal, and under the management path for admins, because each
+    area keeps its own session cookie.
+    """
     code = (code or "").strip().upper()[:12]
     if not request.user.is_authenticated:
         nxt = request.get_full_path()
         return render(request, "ticket_check.html", {"signin": True, "member_signin": f"{reverse('portal:signin')}?next={nxt}",
-                                                     "staff_signin": f"{reverse('dashboard:login')}?next={nxt}"})
+                                                     "staff_signin": reverse("dashboard:ticket_check", args=[code])})
     if over_limit(f"ticket:{request.user.pk}", 300, 3600):
         return render(request, "ticket_check.html", {"error": "Too many tickets checked in a short time. Please wait a little."}, status=429)
     reg = Registration.objects.select_related("event__event_type", "user__profile").filter(ticket_code=code).first()
@@ -526,7 +531,7 @@ def ticket_check(request, code):
             from audit.utils import log
             log(request, "changed", f"Registration {reg.ticket_code}", f"{reg.event.title}: {old} to {new}, checked at the door")
             messages.success(request, f"{reg.name} is now {new}.")
-        return redirect("website:ticket_check", code=reg.ticket_code)
+        return redirect(request.path)
     final = reg.event.event_type.done_status
     return render(request, "ticket_check.html", {"reg": reg, "event": reg.event, "statuses": statuses, "final": final, "done": reg.status == final,
                                                  "tally": tally(reg.event), "unpaid": reg.event.is_paid and reg.payment_status != "paid"})

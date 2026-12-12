@@ -1,5 +1,7 @@
 from django.urls import path
 
+from website.views import ticket_check
+
 from . import views_auth as auth
 from . import views_cohorts as cohorts
 from . import views_applications as applications
@@ -31,6 +33,7 @@ urlpatterns = [
     path("members/<int:pk>/", members.member_detail, name="member_detail"),
     path("members/<int:pk>/card.<str:kind>", members.member_card, name="member_card"),
     path("schools/", members.school_list, name="schools"),
+    path("ticket/<str:code>/", ticket_check, name="ticket_check"),
     path("lists/<str:source>/", cohorts.cohort_schools, name="cohort_schools"),
     path("lists/<str:source>/<int:school>/", cohorts.cohort_years, name="cohort_years"),
     path("lists/<str:source>/<int:school>/<int:year>/", cohorts.cohort_people, name="cohort_people"),

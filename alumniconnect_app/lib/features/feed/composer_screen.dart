@@ -63,21 +63,59 @@ class _ComposerScreenState extends State<ComposerScreen> {
     return name.endsWith('.mp4') || name.endsWith('.mov') || name.endsWith('.m4v');
   }
 
+  /// Asks where the photo or video comes from: the camera now, or the gallery.
   Future<void> _pick() async {
+    final left = _maxPhotos - _photos.length;
+    if (left <= 0) return;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(leading: const Icon(Icons.photo_camera_outlined), title: const Text('Take a photo'), onTap: () => Navigator.pop(context, 'photo')),
+              ListTile(leading: const Icon(Icons.videocam_outlined), title: const Text('Record a video'), onTap: () => Navigator.pop(context, 'video')),
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: const Text('Choose from gallery'),
+                onTap: () => Navigator.pop(context, 'gallery'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
     try {
-      final left = _maxPhotos - _photos.length;
-      if (left <= 0) return;
       final picker = ImagePicker();
       final List<XFile> files;
-      if (left >= 2) {
-        files = await picker.pickMultipleMedia(maxWidth: 2000, maxHeight: 2000, imageQuality: 85, limit: left);
-      } else {
-        final one = await picker.pickMedia(maxWidth: 2000, maxHeight: 2000, imageQuality: 85);
-        files = one == null ? const [] : [one];
+      switch (choice) {
+        case 'photo':
+          final shot = await picker.pickImage(source: ImageSource.camera, maxWidth: 2000, maxHeight: 2000, imageQuality: 85);
+          files = shot == null ? const [] : [shot];
+        case 'video':
+          final clip = await picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(minutes: 2));
+          files = clip == null ? const [] : [clip];
+        default:
+          if (left >= 2) {
+            files = await picker.pickMultipleMedia(maxWidth: 2000, maxHeight: 2000, imageQuality: 85, limit: left);
+          } else {
+            final one = await picker.pickMedia(maxWidth: 2000, maxHeight: 2000, imageQuality: 85);
+            files = one == null ? const [] : [one];
+          }
       }
       if (files.isNotEmpty && mounted) setState(() => _photos.addAll(files.take(left)));
     } catch (_) {
-      if (mounted) toast(context, 'Could not open your photos and videos. Check the app permissions.');
+      if (mounted) {
+        toast(
+          context,
+          choice == 'gallery' ? 'Could not open your photos and videos. Check the app permissions.' : 'Could not open the camera. Check the app permissions.',
+        );
+      }
     }
   }
 
